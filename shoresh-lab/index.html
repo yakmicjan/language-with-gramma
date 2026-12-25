@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shoresh Lab — Hebrew Roots, Prefixes &amp; Tenses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-ico">🧪</span>
+      <div>
+        <strong>Shoresh Lab</strong>
+        <small>50 Hebrew Verbs • Roots, Prefixes &amp; Time Machine</small>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a class="nav-link-pill" href="../grade3-reading/index.html" title="Open Story Explorer Club">📚 Stories</a>
+      <button id="nikudotBtn" class="pill-btn pill-teal" type="button">עִם נִקּוּד (ON)</button>
+      <div class="seg-mini" id="levelSeg" aria-label="Word pool">
+        <button type="button" data-lvl="1">Starter 20</button>
+        <button type="button" class="active" data-lvl="2">All 50</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Score & Mode Tabs -->
+    <div class="mode-row">
+      <nav class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="time" type="button">⏳ Time Machine</button>
+        <button class="mode-tab" data-mode="shoresh" type="button">🔎 Shoresh Detective</button>
+        <button class="mode-tab" data-mode="prefix" type="button">🧅 Prefix Peeler</button>
+        <button class="mode-tab" data-mode="explorer" type="button">📖 50-Verb Explorer</button>
+      </nav>
+      <div class="stats-pill">
+        <span>⭐ <strong id="scoreVal">0</strong></span>
+        <span>🔥 <strong id="streakVal">0</strong></span>
+        <button id="resetScoreBtn" class="tiny-reset" type="button" title="Reset score">↺</button>
+      </div>
+    </div>
+
+    <!-- MODE 1: VERB TIME MACHINE (Past / Present / Future) -->
+    <section id="panel-time" class="panel active">
+      <div class="prompt-card">
+        <div class="eyebrow">When does this happen? Pick the right time portal!</div>
+        <div class="word-hero-row">
+          <button id="tmHearBtn" class="hear-circle" type="button" title="Hear verb">🔊</button>
+          <div id="tmWord" class="he-hero" dir="rtl">אָפְתָה</div>
+        </div>
+        <div class="meta-clues">
+          <span id="tmWhoChip" class="clue-chip">She / הִיא</span>
+          <button id="tmHintBtn" class="clue-btn" type="button">💡 Show Meaning</button>
+          <span id="tmMeaning" class="clue-chip meaning hidden">to bake</span>
+        </div>
+      </div>
+
+      <div class="portal-grid">
+        <button class="portal-btn portal-past" data-tense="past" type="button">
+          <span class="portal-ico">⏪</span>
+          <strong>Past • עָבָר</strong>
+          <small>Yesterday / אֶתְמוֹל</small>
+        </button>
+        <button class="portal-btn portal-present" data-tense="present" type="button">
+          <span class="portal-ico">▶️</span>
+          <strong>Present • הוֹוֶה</strong>
+          <small>Today / הַיּוֹם</small>
+        </button>
+        <button class="portal-btn portal-future" data-tense="future" type="button">
+          <span class="portal-ico">⏩</span>
+          <strong>Future • עָתִיד</strong>
+          <small>Tomorrow / מָחָר</small>
+        </button>
+      </div>
+
+      <div id="tmFeedback" class="feedback-card hidden"></div>
+      <div class="center-next">
+        <button id="tmNextBtn" class="cta-btn hidden" type="button">Next Verb →</button>
+      </div>
+    </section>
+
+    <!-- MODE 2: SHORESH DETECTIVE -->
+    <section id="panel-shoresh" class="panel">
+      <div class="prompt-card">
+        <div class="eyebrow">Spot the 3-letter Shoresh (root) hiding inside this verb!</div>
+        <div class="word-hero-row">
+          <button id="sdHearBtn" class="hear-circle" type="button" title="Hear verb">🔊</button>
+          <div id="sdWord" class="he-hero" dir="rtl">יִכְתֹּב</div>
+        </div>
+        <div class="meta-clues">
+          <span id="sdTenseChip" class="clue-chip">Future • He</span>
+          <span id="sdBinyanChip" class="clue-chip">Pa'al</span>
+          <button id="sdHintBtn" class="clue-btn" type="button">💡 Show Meaning</button>
+          <span id="sdMeaning" class="clue-chip meaning hidden">to write</span>
+        </div>
+      </div>
+
+      <div id="sdChoices" class="root-choices-grid"></div>
+      <div id="sdFeedback" class="feedback-card hidden"></div>
+      <div class="center-next">
+        <button id="sdNextBtn" class="cta-btn hidden" type="button">Next Mystery →</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: PREFIX PEELER -->
+    <section id="panel-prefix" class="panel">
+      <div class="prompt-card">
+        <div class="eyebrow">Peel off the prefix letter(s) stuck to the front of this word!</div>
+        <div class="word-hero-row">
+          <button id="ppHearBtn" class="hear-circle" type="button" title="Hear word">🔊</button>
+          <div id="ppWord" class="he-hero" dir="rtl">וְהַיְּלָדִים</div>
+        </div>
+        <div class="meta-clues">
+          <span id="ppProgressChip" class="clue-chip">Peel 2 prefix stickers!</span>
+          <span id="ppMeaningChip" class="clue-chip meaning">Meaning: and the children</span>
+        </div>
+      </div>
+
+      <div id="ppStickers" class="prefix-stickers-grid"></div>
+      <div id="ppFeedback" class="feedback-card hidden"></div>
+      <div class="center-next">
+        <button id="ppNextBtn" class="cta-btn hidden" type="button">Next Word →</button>
+      </div>
+    </section>
+
+    <!-- MODE 4: 50-VERB EXPLORER -->
+    <section id="panel-explorer" class="panel">
+      <div class="explorer-bar">
+        <input id="exSearch" type="search" class="search-input" placeholder="Search English or Hebrew (e.g., bake, write, אפה)…" />
+        <div class="seg-mini" id="binyanFilter">
+          <button type="button" class="active" data-bin="all">All</button>
+          <button type="button" data-bin="Pa'al">Pa'al</button>
+          <button type="button" data-bin="Pi'el">Pi'el</button>
+          <button type="button" data-bin="Hif'il">Hif'il</button>
+          <button type="button" data-bin="Hitpa'el">Hitpa'el</button>
+        </div>
+      </div>
+      <div id="exCount" class="ex-count">Showing 50 verbs</div>
+      <div id="exGrid" class="explorer-grid"></div>
+    </section>
+  </main>
+
+  <script src="data/verbs50.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

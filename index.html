@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letter Playground — Language with Gramma</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Cheerful sunlit sky background -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-wrap">
+      <div class="sun-rays"></div>
+      <div class="sun-core"></div>
+    </div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+    <div class="meadow">
+      <div class="hill hill-back"></div>
+      <div class="hill hill-front"></div>
+      <div class="flowers" id="flowersLayer"></div>
+    </div>
+  </div>
+
+  <!-- Particle / Confetti canvas -->
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ========================================================
+       MAIN HOME SCREEN (All games & game management live here!)
+       ======================================================== -->
+  <main id="titleScreen" class="screen screen-title active">
+    <div class="title-topbar">
+      <button id="titleStickersBtn" class="pill-btn pill-yellow" type="button" title="Open Prize Box">
+        <span class="btn-emoji">🏆</span>
+        <span>Prize Box</span>
+        <span id="titleStickerCount" class="count-chip">0/68</span>
+      </button>
+      <div class="title-topbar-right">
+        <button id="titleMusicBtn" class="icon-circle-btn" type="button" title="Music On/Off" aria-label="Toggle Background Music">🎵</button>
+        <button id="titleMuteBtn" class="icon-circle-btn" type="button" title="Sound On/Off" aria-label="Toggle Sound">🔊</button>
+        <button id="titleSettingsBtn" class="pill-btn pill-white" type="button" title="Manage Games &amp; Parent Settings">
+          <span class="btn-emoji">⚙️</span>
+          <span>Manage Games</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="title-center hub-center">
+      <div class="hub-hero">
+        <div class="title-badges compact-badges" aria-hidden="true">
+          <span class="mini-float-bubble b-en">A</span>
+          <span class="mini-float-bubble b-he" dir="rtl">א</span>
+          <span class="mini-float-bubble b-en2">b</span>
+          <span class="mini-float-bubble b-he2" dir="rtl">ב</span>
+        </div>
+
+        <h1 class="game-logo hub-logo">
+          <span class="logo-line logo-top">Letter</span>
+          <span class="logo-line logo-bottom">Playground!</span>
+        </h1>
+        <p class="subtitle hub-subtitle">Language with Gramma • Pick a Fun Game to Play!</p>
+
+        <div id="activeConfigPill" class="config-summary-pill hub-summary-pill">
+          English + Hebrew • 12 Letters • 4 Games Ready
+        </div>
+      </div>
+
+      <!-- Dynamic Grid of Enabled Games -->
+      <div id="homeGamesGrid" class="home-games-grid" role="list" aria-label="Available letter games"></div>
+    </div>
+
+    <!-- Decorative drifting bubbles on title screen -->
+    <div id="titleBubblesLayer" class="title-bubbles-layer" aria-hidden="true"></div>
+  </main>
+
+  <!-- ========================================================
+       ACTIVE GAME SCREEN (Kid-clean HUD — no settings button!)
+       ======================================================== -->
+  <section id="gameScreen" class="screen screen-game" aria-label="Letter Game">
+    <header class="game-hud">
+      <div class="hud-left">
+        <button id="homeBtn" class="pill-btn pill-white compact" type="button" title="Back to Home Screen" aria-label="Home">
+          <span class="btn-emoji">🏠</span>
+          <span>Games</span>
+        </button>
+        <button id="gameStickersBtn" class="pill-btn pill-yellow compact" type="button" title="View Prizes">
+          <span id="gamePrizeEmoji" class="btn-emoji">⭐</span>
+          <span id="gameStickerCount">0</span>
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="star-meter" id="starMeter" aria-label="Prize progress"></div>
+      </div>
+
+      <div class="hud-right">
+        <button id="gameMusicBtn" class="icon-circle-btn" type="button" title="Music On/Off" aria-label="Toggle Background Music">🎵</button>
+        <button id="gameMuteBtn" class="icon-circle-btn" type="button" title="Sound On/Off" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Target Prompt Cloud Banner -->
+    <div class="prompt-banner-wrap" id="promptBannerWrap">
+      <div id="promptBanner" class="prompt-banner">
+        <div id="mascot" class="mascot state-idle" aria-hidden="true">
+          <svg viewBox="0 0 96 86" class="mascot-svg">
+            <ellipse cx="48" cy="78" rx="28" ry="6" fill="rgba(56,189,248,0.25)" />
+            <g class="mascot-body">
+              <circle cx="27" cy="48" r="19" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+              <circle cx="69" cy="48" r="19" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+              <circle cx="48" cy="34" r="24" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+              <circle cx="48" cy="49" r="25" fill="#ffffff"/>
+              <ellipse cx="38" cy="24" rx="10" ry="5" fill="#e0f2fe" transform="rotate(-18 38 24)" />
+              <ellipse cx="29" cy="52" rx="6" ry="4" fill="#fda4af" opacity="0.7" />
+              <ellipse cx="67" cy="52" rx="6" ry="4" fill="#fda4af" opacity="0.7" />
+              <g class="mascot-eyes">
+                <circle cx="37" cy="44" r="4.5" fill="#1e293b"/>
+                <circle cx="38.5" cy="42.5" r="1.6" fill="#ffffff"/>
+                <circle cx="59" cy="44" r="4.5" fill="#1e293b"/>
+                <circle cx="60.5" cy="42.5" r="1.6" fill="#ffffff"/>
+              </g>
+              <path class="mascot-mouth" d="M40 53 Q48 61 56 53" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M48 10 L50 4 L56 2 L50 0 L48 -6 L46 0 L40 2 L46 4 Z" transform="translate(0, 8) scale(0.75) translate(16, -2)" fill="#fbbf24"/>
+            </g>
+          </svg>
+        </div>
+
+        <button id="replayPromptBtn" class="speak-btn" type="button" title="Hear letter again (Space)" aria-label="Hear letter again">
+          <span class="speak-icon">🔊</span>
+          <span class="speak-label">Hear</span>
+        </button>
+
+        <div class="prompt-text-area">
+          <div id="promptHeadline" class="prompt-headline">Find the letter!</div>
+          <div id="promptSubline" class="prompt-subline">Click the matching bubble</div>
+        </div>
+
+        <div id="targetBadge" class="target-badge">
+          <span id="targetGlyph" class="target-glyph">A</span>
+          <span id="targetCue" class="target-cue"></span>
+        </div>
+
+        <button id="peekBtn" class="peek-btn hidden" type="button" title="Peek at the letter">
+          👀 Peek
+        </button>
+
+        <div id="seekCounterChip" class="seek-counter-chip hidden">0 / 3</div>
+        <button id="memoryResetBtn" class="peek-btn memory-new-btn hidden" type="button" title="Deal a fresh board">
+          🔀 New Cards
+        </button>
+      </div>
+
+      <div id="praiseToast" class="praise-toast hidden" aria-live="polite"></div>
+    </div>
+
+    <!-- STAGE 1: Bubble Pop -->
+    <div id="bubbleStage" class="game-stage bubble-stage" role="group" aria-label="Floating letter bubbles"></div>
+
+    <!-- STAGE 2: Hungry Frog Pond -->
+    <div id="frogStage" class="game-stage frog-stage hidden" role="group" aria-label="Hungry Frog Pond">
+      <div class="pond-water" aria-hidden="true">
+        <div class="pond-ripple r1"></div>
+        <div class="pond-ripple r2"></div>
+        <div class="pond-lily lily-left">🪷</div>
+        <div class="pond-lily lily-right">🪷</div>
+      </div>
+
+      <!-- Winged letter snacks hover here -->
+      <div id="frogBugsLayer" class="frog-bugs-layer"></div>
+
+      <!-- Stretchy animated pink tongue SVG overlay -->
+      <svg id="frogTongueSvg" class="frog-tongue-svg" aria-hidden="true">
+        <line id="frogTongueLine" x1="0" y1="0" x2="0" y2="0" stroke="#fb7185" stroke-width="14" stroke-linecap="round" class="hidden" />
+        <circle id="frogTongueTip" cx="0" cy="0" r="13" fill="#f43f5e" class="hidden" />
+      </svg>
+
+      <!-- Freddie the Frog on his big center lily pad -->
+      <div class="frog-hero-pad">
+        <div class="big-lilypad" aria-hidden="true"></div>
+        <div id="freddieFrog" class="freddie-frog state-idle" title="Click Freddie to hear the letter again!">
+          <svg viewBox="0 0 180 150" class="freddie-svg">
+            <!-- Back legs -->
+            <ellipse cx="34" cy="118" rx="24" ry="15" fill="#16a34a" stroke="#15803d" stroke-width="3"/>
+            <ellipse cx="146" cy="118" rx="24" ry="15" fill="#16a34a" stroke="#15803d" stroke-width="3"/>
+            <!-- Chubby body -->
+            <ellipse cx="90" cy="96" rx="60" ry="46" fill="#22c55e" stroke="#15803d" stroke-width="3.5"/>
+            <!-- Cream belly -->
+            <ellipse cx="90" cy="106" rx="42" ry="30" fill="#dcfce7"/>
+            <!-- Eye bumps -->
+            <circle cx="58" cy="44" r="23" fill="#22c55e" stroke="#15803d" stroke-width="3.5"/>
+            <circle cx="122" cy="44" r="23" fill="#22c55e" stroke="#15803d" stroke-width="3.5"/>
+            <!-- Big expressive eyes -->
+            <g class="frog-eyes">
+              <circle cx="58" cy="42" r="15" fill="#ffffff"/>
+              <circle cx="122" cy="42" r="15" fill="#ffffff"/>
+              <circle cx="60" cy="42" r="8.5" fill="#0f172a"/>
+              <circle cx="120" cy="42" r="8.5" fill="#0f172a"/>
+              <circle cx="63" cy="38" r="3" fill="#ffffff"/>
+              <circle cx="123" cy="38" r="3" fill="#ffffff"/>
+            </g>
+            <!-- Rosy cheeks (puff out when munching!) -->
+            <ellipse class="frog-cheek" cx="42" cy="78" rx="10" ry="6.5" fill="#fb7185" opacity="0.65"/>
+            <ellipse class="frog-cheek" cx="138" cy="78" rx="10" ry="6.5" fill="#fb7185" opacity="0.65"/>
+            <!-- Smile / Open mouth -->
+            <path class="frog-mouth-closed" d="M56 80 Q90 100 124 80" fill="none" stroke="#14532d" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse class="frog-mouth-open" cx="90" cy="84" rx="26" ry="18" fill="#881337" stroke="#14532d" stroke-width="3.5"/>
+            <ellipse class="frog-mouth-tongue-base" cx="90" cy="93" rx="15" ry="7" fill="#fb7185"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 3: Flip & Match Memory Cards -->
+    <div id="memoryStage" class="game-stage memory-stage hidden" role="group" aria-label="Flip and Match Memory Cards">
+      <div id="memoryGrid" class="memory-grid"></div>
+    </div>
+
+    <!-- STAGE 4: Flashlight Seek Night Garden -->
+    <div id="flashlightStage" class="game-stage flashlight-stage hidden" role="group" aria-label="Flashlight Seek Night Garden">
+      <div class="night-garden-decor" aria-hidden="true">
+        <div class="night-stars" id="nightStarsLayer"></div>
+        <div class="night-bush nb-1">🌿</div>
+        <div class="night-bush nb-2">🌳</div>
+        <div class="night-bush nb-3">🍄</div>
+        <div class="night-bush nb-4">🌺</div>
+        <div class="night-bush nb-5">🪴</div>
+        <div class="night-bush nb-6">🦉</div>
+      </div>
+      <div id="flashlightTargetsLayer" class="flashlight-targets-layer"></div>
+      <div id="flashlightDarkMask" class="flashlight-dark-mask" aria-hidden="true"></div>
+      <div id="flashlightCursorRing" class="flashlight-cursor-ring" aria-hidden="true">
+        <span class="fl-torch-emoji">🔦</span>
+      </div>
+    </div>
+
+    <!-- Subtle hint chip at bottom -->
+    <div class="game-footer-tip" id="gameFooterTip">
+      <span>Tip: Press <kbd>Space</kbd> to hear the letter again!</span>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       PRIZE CELEBRATION MODAL (Tailored to each game's prize!)
+       ======================================================== -->
+  <div id="stickerRewardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+    <div class="modal-card reward-card">
+      <div class="reward-burst">🎉</div>
+      <h2 id="rewardTitle" class="reward-title">You Earned a Prize!</h2>
+      <div id="rewardStickerDisplay" class="reward-sticker-circle">
+        <span id="rewardStickerIcon" class="reward-sticker-icon">⭐</span>
+      </div>
+      <div id="rewardStickerName" class="reward-sticker-name">Shiny Star</div>
+      <p id="rewardSubtitle" class="reward-subtitle">Amazing job!</p>
+      <button id="rewardContinueBtn" class="play-btn small" type="button">Keep Playing! ▶</button>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       UNIFIED PRIZE BOX MODAL (4 Distinct Game Prize Tabs!)
+       ======================================================== -->
+  <div id="stickerBookModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stickerBookTitle">
+    <div class="modal-card sticker-book-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stickerBookTitle">My Prize Box 🏆</h2>
+          <p id="stickerBookSummary" class="modal-sub">Collect special prizes in every game!</p>
+        </div>
+        <button id="closeStickerBookBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="prize-tabs" id="prizeTabs" role="tablist">
+        <button type="button" class="prize-tab-btn active" data-pcol="bubble">⭐ Stickers <span id="ptabCount-bubble" class="ptab-chip">0/20</span></button>
+        <button type="button" class="prize-tab-btn" data-pcol="frog">🍓 Frog Treats <span id="ptabCount-frog" class="ptab-chip">0/16</span></button>
+        <button type="button" class="prize-tab-btn" data-pcol="memory">🧸 Toy Shelf <span id="ptabCount-memory" class="ptab-chip">0/16</span></button>
+        <button type="button" class="prize-tab-btn" data-pcol="flashlight">💎 Night Gems <span id="ptabCount-flashlight" class="ptab-chip">0/16</span></button>
+      </div>
+
+      <div id="stickerGrid" class="sticker-grid"></div>
+    </div>
+  </div>
+
+  <!-- Friendly Parent Gate Modal -->
+  <div id="parentGateModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="parentGateTitle">
+    <div class="modal-card gate-card">
+      <div class="modal-header">
+        <h2 id="parentGateTitle">Grown-Ups Only 🔒</h2>
+        <button id="closeGateBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="gate-prompt">Please solve this quick sum to open Game Management:</p>
+      <div id="gateQuestion" class="gate-question">4 + 3 = ?</div>
+      <div id="gateChoices" class="gate-choices"></div>
+      <p id="gateFeedback" class="gate-feedback" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       CENTRAL HOME-SCREEN GAME MANAGER & PARENT SETTINGS MODAL
+       ======================================================== -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card settings-card">
+      <div class="modal-header settings-header">
+        <div>
+          <h2 id="settingsTitle">Manage Games &amp; Letters</h2>
+          <p id="settingsPoolSummary" class="modal-sub">Active pool: 12 letters • 4 games enabled</p>
+        </div>
+        <button id="closeSettingsBtn" class="close-btn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="settings-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="games" role="tab" aria-selected="true" type="button">🎮 Manage Games</button>
+        <button class="tab-btn" data-tab="letters" role="tab" aria-selected="false" type="button">🔤 Letters &amp; Languages</button>
+        <button class="tab-btn" data-tab="options" role="tab" aria-selected="false" type="button">⚙️ General Options</button>
+        <button class="tab-btn" data-tab="voice" role="tab" aria-selected="false" type="button">🎙️ Voice &amp; Audio</button>
+      </div>
+
+      <div class="settings-body">
+        <!-- TAB 0: MANAGE GAMES (Central Home-Screen Control!) -->
+        <div id="tab-games" class="tab-panel active">
+          <p class="option-desc" style="margin: 0 0 14px;">
+            Choose which games appear on the Home Screen and tune each game’s difficulty &amp; prize pace right here.
+          </p>
+
+          <div class="manage-games-list">
+            <!-- 1. Bubble Pop Manager -->
+            <div class="mgame-card" id="mcard-bubble">
+              <div class="mgame-header">
+                <div class="mgame-title-wrap">
+                  <span class="mgame-icon">🫧</span>
+                  <div>
+                    <div class="mgame-title">Bubble Pop <span class="mgame-prize-tag">⭐ Bubble Stickers</span></div>
+                    <div class="option-desc">Pop floating soap bubbles matching the spoken letter.</div>
+                  </div>
+                </div>
+                <label class="switch" title="Show Bubble Pop on Home Screen">
+                  <input type="checkbox" id="enableGameBubble" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mgame-controls">
+                <div class="mctrl-item">
+                  <span>Bubbles on screen</span>
+                  <div class="segmented compact" id="bubbleCountSegment">
+                    <button type="button" class="seg-btn" data-count="2">2</button>
+                    <button type="button" class="seg-btn" data-count="3">3</button>
+                    <button type="button" class="seg-btn" data-count="4">4</button>
+                    <button type="button" class="seg-btn" data-count="5">5</button>
+                    <button type="button" class="seg-btn" data-count="6">6</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Pops per Sticker</span>
+                  <div class="segmented compact" id="popsPerStickerSegment">
+                    <button type="button" class="seg-btn" data-pops="3">3</button>
+                    <button type="button" class="seg-btn" data-pops="5">5</button>
+                    <button type="button" class="seg-btn" data-pops="8">8</button>
+                    <button type="button" class="seg-btn" data-pops="10">10</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Hungry Frog Manager -->
+            <div class="mgame-card" id="mcard-frog">
+              <div class="mgame-header">
+                <div class="mgame-title-wrap">
+                  <span class="mgame-icon">🐸</span>
+                  <div>
+                    <div class="mgame-title">Hungry Frog <span class="mgame-prize-tag">🍓 Frog Treats</span></div>
+                    <div class="option-desc">Freddie zaps flying letter snacks with his stretchy pink tongue!</div>
+                  </div>
+                </div>
+                <label class="switch" title="Show Hungry Frog on Home Screen">
+                  <input type="checkbox" id="enableGameFrog" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mgame-controls">
+                <div class="mctrl-item">
+                  <span>Letter bugs on screen</span>
+                  <div class="segmented compact" id="frogBugCountSegment">
+                    <button type="button" class="seg-btn" data-fcount="2">2</button>
+                    <button type="button" class="seg-btn" data-fcount="3">3</button>
+                    <button type="button" class="seg-btn" data-fcount="4">4</button>
+                    <button type="button" class="seg-btn" data-fcount="5">5</button>
+                    <button type="button" class="seg-btn" data-fcount="6">6</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Snacks per Treat</span>
+                  <div class="segmented compact" id="snacksPerTreatSegment">
+                    <button type="button" class="seg-btn" data-snacks="3">3</button>
+                    <button type="button" class="seg-btn" data-snacks="5">5</button>
+                    <button type="button" class="seg-btn" data-snacks="8">8</button>
+                    <button type="button" class="seg-btn" data-snacks="10">10</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Flip & Match Manager -->
+            <div class="mgame-card" id="mcard-memory">
+              <div class="mgame-header">
+                <div class="mgame-title-wrap">
+                  <span class="mgame-icon">🃏</span>
+                  <div>
+                    <div class="mgame-title">Flip &amp; Match <span class="mgame-prize-tag">🧸 Toy Shelf</span></div>
+                    <div class="option-desc">Memory card game building visual recall and letter pairing.</div>
+                  </div>
+                </div>
+                <label class="switch" title="Show Flip &amp; Match on Home Screen">
+                  <input type="checkbox" id="enableGameMemory" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mgame-controls">
+                <div class="mctrl-item">
+                  <span>Card count</span>
+                  <div class="segmented compact" id="memoryPairsSegment">
+                    <button type="button" class="seg-btn" data-mpairs="3">6 Cards</button>
+                    <button type="button" class="seg-btn" data-mpairs="4">8 Cards</button>
+                    <button type="button" class="seg-btn" data-mpairs="6">12 Cards</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Match style</span>
+                  <div class="segmented compact" id="memoryModeSegment">
+                    <button type="button" class="seg-btn" data-mmode="same">Same (B↔B)</button>
+                    <button type="button" class="seg-btn" data-mmode="case">Big↔Little / ם↔מ</button>
+                    <button type="button" class="seg-btn" data-mmode="picture">Picture (B↔🎈)</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Boards per Toy</span>
+                  <div class="segmented compact" id="boardsPerToySegment">
+                    <button type="button" class="seg-btn" data-boards="1">1</button>
+                    <button type="button" class="seg-btn" data-boards="2">2</button>
+                    <button type="button" class="seg-btn" data-boards="3">3</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Flashlight Seek Manager -->
+            <div class="mgame-card" id="mcard-flashlight">
+              <div class="mgame-header">
+                <div class="mgame-title-wrap">
+                  <span class="mgame-icon">🔦</span>
+                  <div>
+                    <div class="mgame-title">Flashlight Seek <span class="mgame-prize-tag">💎 Night Gems</span></div>
+                    <div class="option-desc">Move the flashlight beam to spot hidden target letters in the night garden!</div>
+                  </div>
+                </div>
+                <label class="switch" title="Show Flashlight Seek on Home Screen">
+                  <input type="checkbox" id="enableGameFlashlight" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mgame-controls">
+                <div class="mctrl-item">
+                  <span>Hidden targets to find</span>
+                  <div class="segmented compact" id="flashlightTargetsSegment">
+                    <button type="button" class="seg-btn" data-ftargets="2">2</button>
+                    <button type="button" class="seg-btn" data-ftargets="3">3</button>
+                    <button type="button" class="seg-btn" data-ftargets="4">4</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Flashlight beam</span>
+                  <div class="segmented compact" id="flashlightRadiusSegment">
+                    <button type="button" class="seg-btn" data-frad="sm">Small</button>
+                    <button type="button" class="seg-btn" data-frad="md">Medium</button>
+                    <button type="button" class="seg-btn" data-frad="lg">Big</button>
+                  </div>
+                </div>
+                <div class="mctrl-item">
+                  <span>Rounds per Gem</span>
+                  <div class="segmented compact" id="seeksPerGemSegment">
+                    <button type="button" class="seg-btn" data-seeks="2">2</button>
+                    <button type="button" class="seg-btn" data-seeks="3">3</button>
+                    <button type="button" class="seg-btn" data-seeks="5">5</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 1: LETTERS & LANGUAGES -->
+        <div id="tab-letters" class="tab-panel">
+          <div class="setting-group">
+            <label class="group-label">Which languages should appear across the games?</label>
+            <div class="segmented" id="modeSegment">
+              <button type="button" class="seg-btn" data-mode="en">English Only</button>
+              <button type="button" class="seg-btn" data-mode="he">Hebrew Only</button>
+              <button type="button" class="seg-btn" data-mode="both">Both Mixed</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Quick Presets</label>
+            <div id="presetButtons" class="preset-row"></div>
+          </div>
+
+          <div id="poolWarning" class="warning-banner hidden">
+            Please select at least 2 letters so the games can show choices!
+          </div>
+
+          <!-- English Section -->
+          <div id="englishPickerSection" class="setting-group picker-section lang-en-box">
+            <div class="picker-header">
+              <div>
+                <h3 class="picker-title">English Alphabet (A–Z)</h3>
+                <div class="case-toggles">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggleEnUpper" />
+                    <span>Uppercase (A–Z)</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggleEnLower" />
+                    <span>Lowercase (a–z)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="picker-actions">
+                <button type="button" class="mini-btn" id="enSelectAllBtn">All</button>
+                <button type="button" class="mini-btn" id="enClearBtn">Clear</button>
+              </div>
+            </div>
+            <div id="englishLetterGrid" class="letter-select-grid"></div>
+          </div>
+
+          <!-- Hebrew Section -->
+          <div id="hebrewPickerSection" class="setting-group picker-section lang-he-box">
+            <div class="picker-header">
+              <div>
+                <h3 class="picker-title">Hebrew Alephbet (א–ת)</h3>
+                <div class="case-toggles">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="toggleHeFinals" />
+                    <span>Include Final Letters (Sofiot: ך ם ן ף ץ)</span>
+                  </label>
+                </div>
+              </div>
+              <div class="picker-actions">
+                <button type="button" class="mini-btn" id="heSelectAllBtn">All</button>
+                <button type="button" class="mini-btn" id="heClearBtn">Clear</button>
+              </div>
+            </div>
+            <div id="hebrewLetterGrid" class="letter-select-grid" dir="rtl"></div>
+            <div id="hebrewFinalsWrap" class="finals-wrap hidden">
+              <div class="finals-label">Final Letters (Sofiot)</div>
+              <div id="hebrewFinalsGrid" class="letter-select-grid finals-grid" dir="rtl"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: GENERAL OPTIONS -->
+        <div id="tab-options" class="tab-panel">
+          <div class="options-grid">
+            <div class="option-row">
+              <div class="option-info">
+                <div class="option-title">Show target letter on banner</div>
+                <div class="option-desc">Turn off for a “Listen &amp; Find” challenge (includes a Peek button).</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleVisualPrompt" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <div class="option-title">Show picture clue</div>
+                <div class="option-desc">Displays a helpful little icon like 🍎 for A or 🦁 for א.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="togglePictureCue" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <div class="option-title">Color-code languages when mixed</div>
+                <div class="option-desc">Coral-gold ring for English, teal-blue ring for Hebrew. Turn off for extra challenge!</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleColorCode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <div class="option-title">Spoken prompt style</div>
+                <div class="option-desc">Say the letter name (“Bee”, “Bet”) or starting word sound hint (“starts Grapes”).</div>
+              </div>
+              <div class="segmented compact" id="promptTypeSegment">
+                <button type="button" class="seg-btn" data-ptype="name">Letter Name</button>
+                <button type="button" class="seg-btn" data-ptype="sound">Sound Hint</button>
+              </div>
+            </div>
+
+            <div class="option-row">
+              <div class="option-info">
+                <div class="option-title">Background music</div>
+                <div class="option-desc">Cheerful gentle marimba melody while she plays (auto-softens during voice prompts).</div>
+              </div>
+              <div class="music-ctrl-wrap">
+                <input type="range" id="musicVolumeSlider" min="0" max="100" value="35" class="vol-slider" aria-label="Music volume" />
+                <label class="switch">
+                  <input type="checkbox" id="toggleMusicEnabled" />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="option-row danger-row">
+              <div class="option-info">
+                <div class="option-title">All Prize Collections</div>
+                <div class="option-desc" id="progressSummaryText">0 prizes collected across 4 games</div>
+              </div>
+              <button type="button" id="resetProgressBtn" class="mini-btn danger-btn">Reset All Prizes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: VOICE & RECORDING -->
+        <div id="tab-voice" class="tab-panel">
+          <div class="voice-status-box">
+            <div class="voice-status-row">
+              <div>
+                <strong>Best Free Natural Voices (Auto-Selected)</strong>
+                <div id="voiceStatusText" class="option-desc">Checking available voices…</div>
+              </div>
+              <div class="voice-test-btns">
+                <button type="button" class="mini-btn" id="testEnVoiceBtn">Test A</button>
+                <button type="button" class="mini-btn" id="testPraiseVoiceBtn">Test Praise</button>
+                <button type="button" class="mini-btn" id="testHeVoiceBtn">Test א</button>
+              </div>
+            </div>
+            <div class="voice-picker-grid">
+              <label class="voice-select-label">
+                <span>English voice</span>
+                <select id="enVoiceSelect" class="voice-select"></select>
+              </label>
+              <label class="voice-select-label">
+                <span>Hebrew voice</span>
+                <select id="heVoiceSelect" class="voice-select"></select>
+              </label>
+            </div>
+            <div id="hebrewVoiceNote" class="info-note hidden">
+              Tip: Opening this game in <strong>Microsoft Edge</strong> unlocks free <strong>Online (Natural)</strong> voices — including warm kid-friendly English (<em>Ana</em>, <em>Aria</em>) and natural Hebrew (<em>Hila</em>, <em>Avri</em>) — or you can upload/record custom clips below!
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Hebrew speech preference</label>
+            <div class="segmented compact" id="voicePrefSegment">
+              <button type="button" class="seg-btn" data-vpref="auto">Use Hebrew voice if installed</button>
+              <button type="button" class="seg-btn" data-vpref="en-only">Always say English name (“Aleph”)</button>
+            </div>
+          </div>
+
+          <div class="option-row" style="margin-bottom: 16px;">
+            <div class="option-info">
+              <div class="option-title">Speak compliments with built-in device voice</div>
+              <div class="option-desc">Off by default so she hears joyful musical sparkles (plus any custom MP3 or voice recordings you add below) instead of a robotic voice.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleTtsCompliments" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group">
+            <div class="voice-studio-header">
+              <div>
+                <h3 class="picker-title">Custom Voice &amp; Audio Clips (Record or Upload MP3!)</h3>
+                <p class="option-desc">Record Mom, Dad, or Gramma — <strong>or upload natural MP3/WAV clips</strong>. Clips save offline in this browser and play first automatically across every game!</p>
+              </div>
+              <button type="button" id="clearAllRecordingsBtn" class="mini-btn danger-btn">Clear Clips</button>
+            </div>
+
+            <div id="recordingStatusBanner" class="rec-banner hidden">
+              <span class="rec-dot"></span>
+              <span id="recordingStatusText">Recording… click Stop when done.</span>
+              <button type="button" id="stopRecordingBtn" class="mini-btn danger-btn">Stop</button>
+            </div>
+
+            <div id="recordingErrorBanner" class="warning-banner hidden"></div>
+
+            <div id="recordingList" class="recording-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <span class="saved-hint">✓ Changes save automatically</span>
+        <button id="applyAndPlayBtn" class="play-btn small" type="button">Done ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic script tags so double-clicking index.html works offline with zero CORS issues -->
+  <script src="data/letters.js"></script>
+  <script src="storage.js"></script>
+  <script src="audio.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

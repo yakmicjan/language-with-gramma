@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Story Explorer Club — Grades 1–3 Reading &amp; Fluency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-pattern" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="top-nav no-print">
+    <div class="nav-left">
+      <button id="homeLogoBtn" class="brand-btn" type="button" title="Back to Bookshelf">
+        <span class="brand-icon">📚</span>
+        <span class="brand-text">
+          <strong>Story Explorer Club</strong>
+          <small>Grades 1–3 Reading • English &amp; Hebrew</small>
+        </span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <a class="nav-pill nav-white" style="text-decoration:none" href="../shoresh-lab/index.html" title="Open Shoresh Lab (50 Hebrew Verbs)">
+        <span>🧪</span>
+        <span>Shoresh Lab</span>
+      </a>
+      <button id="flashcardsNavBtn" class="nav-pill nav-teal" type="button">
+        <span>🃏</span>
+        <span>Flashcards</span>
+        <span id="flashcardCountChip" class="chip">0</span>
+      </button>
+      <button id="badgesBtn" class="nav-pill nav-amber" type="button">
+        <span>🏅</span>
+        <span>Rewards</span>
+        <span id="badgeCountChip" class="chip">0/20</span>
+      </button>
+      <button id="parentsBtn" class="nav-pill nav-white" type="button">
+        <span>🔒</span>
+        <span>Parents &amp; Results</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Simple One-Click Profile Switcher Bar -->
+  <div class="profile-bar no-print" aria-label="Switch reader profile">
+    <span class="profile-bar-label">Reader:</span>
+    <div id="profileChipsRow" class="profile-chips-row"></div>
+    <button id="addProfileBtn" class="add-profile-btn" type="button">＋ Add Reader</button>
+  </div>
+
+  <!-- VIEW 1: LIBRARY / BOOKSHELF -->
+  <main id="libraryView" class="view active">
+    <section class="hero-strip">
+      <div>
+        <h1>Choose Your Next Story!</h1>
+        <p>Read along, tap tricky words to hear them, solve detective quizzes, and unscramble the story.</p>
+      </div>
+      <div class="hero-controls">
+        <div class="seg-group" id="libraryGradeFilter" role="tablist" aria-label="Filter stories by grade">
+          <button type="button" class="seg-btn active" data-grade="all">All Levels</button>
+          <button type="button" class="seg-btn" data-grade="0">Starter</button>
+          <button type="button" class="seg-btn" data-grade="1">Grade 1</button>
+          <button type="button" class="seg-btn" data-grade="2">Grade 2</button>
+          <button type="button" class="seg-btn" data-grade="3">Grade 3</button>
+        </div>
+        <div class="seg-group" id="libraryLangFilter" role="tablist" aria-label="Filter stories by language">
+          <button type="button" class="seg-btn active" data-lang="both">All Languages</button>
+          <button type="button" class="seg-btn" data-lang="en">English</button>
+          <button type="button" class="seg-btn" data-lang="he">עִבְרִית (Hebrew)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tag-filter-row" id="themeFilterRow"></section>
+
+    <section id="storyGrid" class="story-grid"></section>
+  </main>
+
+  <!-- VIEW 2: STORY WORKSPACE -->
+  <main id="workspaceView" class="view">
+    <div class="workspace-topbar no-print">
+      <button id="backToLibraryBtn" class="mini-pill" type="button">← Bookshelf</button>
+
+      <div class="step-tracker" role="tablist" aria-label="Story steps">
+        <button type="button" class="step-pill active" data-step="read">1. Read Story</button>
+        <button type="button" class="step-pill" data-step="quiz">2. Quiz</button>
+        <button type="button" class="step-pill" data-step="scramble">3. Scramble</button>
+        <button type="button" class="step-pill" data-step="summary">4. Results</button>
+      </div>
+
+      <div class="workspace-tools">
+        <button id="nikudotToggleBtn" class="mini-pill nikud-pill hidden" type="button" title="Show or hide Hebrew vowel marks (nikudot)">
+          עִם נִקּוּד (Vowels ON)
+        </button>
+        <button id="readAloudBtn" class="mini-pill read-btn" type="button">
+          🔊 Read Aloud
+        </button>
+      </div>
+    </div>
+
+    <div class="story-shell" id="storyShell">
+      <!-- Story Header Card -->
+      <div class="story-banner" id="storyBanner">
+        <div class="story-banner-icon" id="wsIcon">📖</div>
+        <div class="story-banner-meta">
+          <h2 id="wsTitle">Story Title</h2>
+          <p id="wsSubtitle">Subtitle</p>
+          <div id="wsTags" class="story-tags-inline"></div>
+        </div>
+      </div>
+
+      <!-- STEP 1: READ ALONG -->
+      <section id="stepRead" class="step-panel active">
+        <div class="tip-strip" id="readTipStrip">
+          💡 <strong>Reading Tip:</strong> Click any word to hear it aloud and see what it means. Click <strong>🔊 Read Aloud</strong> to follow along!
+        </div>
+        <article id="storyPaper" class="story-paper"></article>
+        <div class="step-footer">
+          <span id="tappedWordsCounter" class="soft-status">0 words explored</span>
+          <button id="toQuizBtn" class="cta-btn" type="button">Ready for the Quiz →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: COMPREHENSION QUIZ -->
+      <section id="stepQuiz" class="step-panel">
+        <div class="quiz-progress-bar">
+          <div id="quizProgressFill" class="quiz-progress-fill"></div>
+        </div>
+        <div class="quiz-layout">
+          <div class="quiz-card" id="quizCard">
+            <div class="quiz-meta-row">
+              <span id="quizQNum" class="skill-chip">Question 1 of 4</span>
+              <span id="quizSkillChip" class="skill-chip skill-accent">Detail Recall</span>
+              <button id="quizHearQBtn" type="button" class="mini-pill read-btn small-hear">🔊 Hear Question</button>
+            </div>
+            <h3 id="quizPrompt" class="quiz-prompt">Question prompt</h3>
+            <div id="quizChoices" class="quiz-choices"></div>
+            <div id="evidencePromptBox" class="evidence-box hidden">
+              <p>🔎 Click the matching sentence directly in the story!</p>
+              <button id="evidenceHintBtn" type="button" class="mini-pill evidence-hint-btn hidden">💡 Show English Hint</button>
+              <div id="evidenceHintText" class="evidence-hint-text hidden" dir="ltr"></div>
+            </div>
+            <div id="quizFeedback" class="quiz-feedback hidden"></div>
+            <div class="quiz-actions">
+              <button id="nextQuestionBtn" class="cta-btn hidden" type="button">Next Question →</button>
+            </div>
+          </div>
+
+          <!-- Compact story reference (clickable during Find the Proof questions!) -->
+          <aside class="reference-story" id="referenceStoryWrap">
+            <div class="ref-title">📖 Story Reference</div>
+            <div id="referenceStoryBody" class="ref-body"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- STEP 3: STORY SCRAMBLE -->
+      <section id="stepScramble" class="step-panel">
+        <div class="tip-strip">
+          🧩 <strong>Story Scramble:</strong> Put the story events in order from <strong>first</strong> to <strong>last</strong> using the ↑ / ↓ arrows or by dragging cards!
+        </div>
+        <div id="scrambleList" class="scramble-list"></div>
+        <div id="scrambleFeedback" class="quiz-feedback hidden"></div>
+        <div class="step-footer">
+          <span id="scrambleAttemptsText" class="soft-status">Put them in order, then check!</span>
+          <div class="footer-btns">
+            <button id="checkScrambleBtn" class="cta-btn" type="button">✓ Check My Order!</button>
+            <button id="toSummaryBtn" class="cta-btn cta-emerald hidden" type="button">See My Results ★</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: SUMMARY -->
+      <section id="stepSummary" class="step-panel">
+        <div class="summary-card">
+          <div class="summary-trophy">🎉</div>
+          <h2 id="summaryHeadline">Awesome Reading!</h2>
+          <p id="summarySub">Your work has been saved to Parents &amp; Results.</p>
+
+          <div class="summary-stats-grid" id="summaryStatsGrid"></div>
+
+          <div id="newBadgesBox" class="new-badges-box hidden"></div>
+
+          <div class="summary-actions">
+            <button id="summaryBackBtn" class="mini-pill big-pill" type="button">← Pick Another Story</button>
+            <button id="summaryRereadBtn" class="cta-btn" type="button">Read Again</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW 3: FLASHCARDS -->
+  <main id="flashcardsView" class="view">
+    <div class="workspace-topbar no-print">
+      <button id="fcBackBtn" class="mini-pill" type="button">← Bookshelf</button>
+      <div class="seg-group fc-lang-seg" id="fcLangFilter" role="tablist">
+        <button type="button" class="seg-btn active" data-fclang="all">All Cards</button>
+        <button type="button" class="seg-btn" data-fclang="en">English</button>
+        <button type="button" class="seg-btn" data-fclang="he">עברית</button>
+      </div>
+      <button id="fcShuffleBtn" class="mini-pill" type="button">🔀 Shuffle</button>
+    </div>
+
+    <div class="fc-header">
+      <h2 id="fcTitle">My Flashcards</h2>
+      <p id="fcSub" class="soft-status">Click the card to flip and see the meaning!</p>
+    </div>
+
+    <div id="fcEmptyState" class="fc-empty hidden">
+      <div class="fc-empty-ico">🃏</div>
+      <h3>No flashcards yet!</h3>
+      <p>While reading any story, click a tricky word and tap <strong>“＋ Add to Flashcards”</strong> to practice it here.</p>
+      <button id="fcGoReadBtn" class="cta-btn" type="button">Pick a Story →</button>
+    </div>
+
+    <div id="fcActiveWrap" class="fc-active-wrap hidden">
+      <div class="fc-stage">
+        <button id="flashcardEl" class="flashcard" type="button" aria-label="Flip flashcard">
+          <div class="fc-inner">
+            <div class="fc-face fc-front">
+              <span id="fcLangTag" class="fc-lang-tag">Hebrew</span>
+              <div id="fcFrontWord" class="fc-word">שָׁלוֹם</div>
+              <div class="fc-tap-hint">Click to flip ↻</div>
+            </div>
+            <div class="fc-face fc-back">
+              <span class="fc-lang-tag">Meaning</span>
+              <div id="fcBackDef" class="fc-def">Peace / Hello</div>
+              <div id="fcBackRoot" class="fc-back-root hidden"></div>
+              <div id="fcBackStory" class="fc-story-src"></div>
+              <div class="fc-tap-hint">Click to flip back ↺</div>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div class="fc-controls">
+        <button id="fcPrevBtn" class="mini-pill big-pill" type="button">← Prev</button>
+        <span id="fcCounter" class="fc-counter">1 / 1</span>
+        <button id="fcNextBtn" class="mini-pill big-pill" type="button">Next →</button>
+      </div>
+
+      <div class="fc-card-actions">
+        <button id="fcHearBtn" class="mini-pill read-btn" type="button">🔊 Hear Word</button>
+        <button id="fcHearDefBtn" class="mini-pill" type="button">🔊 Hear Meaning</button>
+        <button id="fcRemoveBtn" class="mini-pill danger-pill" type="button">✕ Remove from Deck</button>
+      </div>
+
+      <div class="fc-deck-list-wrap">
+        <h3 class="section-h3">All Cards in This Deck</h3>
+        <div id="fcDeckList" class="fc-deck-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Word Lookup Popover -->
+  <div id="wordPopover" class="word-popover hidden" role="dialog" aria-live="polite">
+    <div class="wp-header">
+      <strong id="wpWord">word</strong>
+      <button id="wpCloseBtn" type="button" class="wp-close" aria-label="Close">✕</button>
+    </div>
+    <p id="wpDef" class="wp-def"></p>
+    <div id="wpRootInfo" class="wp-root-info hidden"></div>
+    <div class="wp-btns">
+      <button id="wpHearBtn" type="button" class="mini-pill read-btn small-hear">🔊 Word</button>
+      <button id="wpHearDefBtn" type="button" class="mini-pill small-hear">🔊 Meaning</button>
+      <button id="wpFlashBtn" type="button" class="mini-pill fc-pop-btn small-hear">＋ Add</button>
+    </div>
+  </div>
+
+  <!-- Add Profile Modal (Super Simple: Just Type a Name!) -->
+  <div id="addProfileModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xs">
+      <div class="modal-header">
+        <h2>Add a Reader 😊</h2>
+        <button id="closeAddProfileBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <form id="addProfileForm" class="gate-body">
+        <p style="margin-top:0">Type a name — no password needed!</p>
+        <input id="newProfileNameInput" class="simple-name-input" type="text" maxlength="24" placeholder="e.g., Sarah, Maya, Noa" required />
+        <div class="profile-modal-btns">
+          <button type="submit" class="cta-btn">＋ Add Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Badges & Stickers Modal -->
+  <div id="badgesModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg" style="height:min(740px,90vh)">
+      <div class="modal-header">
+        <div>
+          <h2>My Badges &amp; Sticker Book 🏅</h2>
+          <p id="badgesSub" class="modal-sub">0 badges • 0 stickers</p>
+        </div>
+        <button id="closeBadgesBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button id="rewardTabBadges" class="mtab active" type="button">🏅 Badges</button>
+        <button id="rewardTabStickers" class="mtab" type="button">✨ Sticker Book</button>
+      </div>
+      <div class="modal-body">
+        <div id="badgesGrid" class="badges-grid rewards-grid"></div>
+        <div id="stickersGrid" class="badges-grid rewards-grid hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Gate Modal -->
+  <div id="parentGateModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card modal-xs">
+      <div class="modal-header">
+        <h2>Grown-Ups Only 🔒</h2>
+        <button id="closeGateBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="gate-body">
+        <p>Solve this quick sum to open Parents &amp; Results:</p>
+        <div id="gateQuestion" class="gate-q">6 + 5 = ?</div>
+        <div id="gateChoices" class="gate-choices"></div>
+        <div id="gateFeedback" class="gate-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Mode Modal (Progress / Settings / Add Custom Story) -->
+  <div id="parentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header no-print">
+        <div>
+          <h2>Parents &amp; Progress Dashboard</h2>
+          <p class="modal-sub">Check her completed work, adjust Hebrew vowels, or add custom stories.</p>
+        </div>
+        <button id="closeParentBtn" class="close-btn" type="button">✕</button>
+      </div>
+
+      <div class="modal-tabs no-print">
+        <button class="mtab active" data-mtab="progress" type="button">📊 Progress &amp; Results</button>
+        <button class="mtab" data-mtab="settings" type="button">⚙️ Settings &amp; Voices</button>
+        <button class="mtab" data-mtab="custom" type="button">✍️ Add Custom Story</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- TAB: PROGRESS & RESULTS -->
+        <div id="mtab-progress" class="mtab-panel active">
+          <div class="report-header">
+            <div class="report-kpis" id="reportKpis"></div>
+            <div class="report-btns no-print">
+              <button id="printReportBtn" class="mini-pill" type="button">🖨️ Print / Save PDF</button>
+              <button id="clearResultsBtn" class="mini-pill danger-pill" type="button">Clear History</button>
+            </div>
+          </div>
+
+          <div class="skill-breakdown-box" id="skillBreakdownBox"></div>
+
+          <h3 class="section-h3">Completed Stories &amp; Work Log</h3>
+          <div id="resultsLog" class="results-log"></div>
+        </div>
+
+        <!-- TAB: SETTINGS & VOICES -->
+        <div id="mtab-settings" class="mtab-panel">
+          <div class="opt-row">
+            <div>
+              <strong>Default grade level view</strong>
+              <div class="opt-desc">Show all grades or focus on Grade 1, Grade 2, or Grade 3.</div>
+            </div>
+            <div class="seg-group" id="parentGradeFilter">
+              <button type="button" class="seg-btn" data-grade="all">All</button>
+              <button type="button" class="seg-btn" data-grade="0">Starter</button>
+              <button type="button" class="seg-btn" data-grade="1">Grade 1</button>
+              <button type="button" class="seg-btn" data-grade="2">Grade 2</button>
+              <button type="button" class="seg-btn" data-grade="3">Grade 3</button>
+            </div>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Default language view</strong>
+              <div class="opt-desc">Filter the bookshelf to English, Hebrew, or Both.</div>
+            </div>
+            <div class="seg-group" id="parentLangFilter">
+              <button type="button" class="seg-btn" data-lang="both">Both</button>
+              <button type="button" class="seg-btn" data-lang="en">English</button>
+              <button type="button" class="seg-btn" data-lang="he">Hebrew</button>
+            </div>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Show Hebrew nikudot (vowel marks) by default</strong>
+              <div class="opt-desc">She can still toggle vowels ON/OFF on any story anytime.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleDefaultNikudot" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Show word definition hints</strong>
+              <div class="opt-desc">Underline vocabulary helper words gently in stories.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleVocabHints" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Auto-read word definitions aloud</strong>
+              <div class="opt-desc">After clicking a word, automatically read its English meaning out loud too.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleAutoReadDefs" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Hebrew flashcard front</strong>
+              <div class="opt-desc">Show the base verb (like אוֹפֶה / לֶאֱפוֹת) or the exact story word (like אָפְתָה).</div>
+            </div>
+            <div class="seg-group" id="fcModeSeg">
+              <button type="button" class="seg-btn" data-fcmode="base">Base Form &amp; Shoresh</button>
+              <button type="button" class="seg-btn" data-fcmode="story">Story Word</button>
+            </div>
+          </div>
+
+          <div class="opt-row">
+            <div>
+              <strong>Story text size</strong>
+              <div class="opt-desc">Larger text makes Hebrew nikudot super crisp and easy to read.</div>
+            </div>
+            <div class="seg-group" id="fontSizeSeg">
+              <button type="button" class="seg-btn" data-fsize="sm">Normal</button>
+              <button type="button" class="seg-btn" data-fsize="md">Large</button>
+              <button type="button" class="seg-btn" data-fsize="lg">Extra Large</button>
+            </div>
+          </div>
+
+          <div class="voice-box">
+            <strong>Natural Free Browser Voices</strong>
+            <div id="voiceStatusLine" class="opt-desc">Checking voices…</div>
+            <div class="voice-grid">
+              <label>
+                <span>English Voice</span>
+                <select id="enVoiceSelect"></select>
+              </label>
+              <label>
+                <span>Hebrew Voice</span>
+                <select id="heVoiceSelect"></select>
+              </label>
+            </div>
+            <div class="voice-test-row">
+              <button id="testEnBtn" type="button" class="mini-pill">Test English</button>
+              <button id="testHeBtn" type="button" class="mini-pill">Test Hebrew</button>
+            </div>
+            <div id="heVoiceTip" class="info-note hidden">
+              Tip: Opening this app in <strong>Microsoft Edge</strong> unlocks free <strong>Online (Natural)</strong> Hebrew (<em>Hila</em>, <em>Avri</em>) and English (<em>Aria</em>, <em>Emma</em>, <em>Ana</em>) voices!
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: ADD CUSTOM STORY -->
+        <div id="mtab-custom" class="mtab-panel">
+          <p class="opt-desc" style="margin-top:0">Paste in a story from school, a holiday story, or something written by Gramma! It will appear right on the bookshelf with clickable word-to-hear support.</p>
+          <form id="customStoryForm" class="custom-form">
+            <div class="form-row-2">
+              <label>
+                <span>Title</span>
+                <input id="csTitle" type="text" required placeholder="e.g., Grandpa’s Funny Cat" />
+              </label>
+              <div class="form-row-2">
+                <label>
+                  <span>Language</span>
+                  <select id="csLang">
+                    <option value="en">English</option>
+                    <option value="he">Hebrew (עברית)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Grade</span>
+                  <select id="csGrade">
+                    <option value="0">Starter (Early G1)</option>
+                    <option value="1">Grade 1</option>
+                    <option value="2">Grade 2</option>
+                    <option value="3" selected>Grade 3</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <label>
+              <span>Story Paragraphs (separate paragraphs with a blank line)</span>
+              <textarea id="csBody" rows="5" required placeholder="Write or paste the story here…"></textarea>
+            </label>
+            <div class="form-row-2">
+              <label>
+                <span>Optional Question (Comprehension Check)</span>
+                <input id="csQuestion" type="text" placeholder="e.g., What surprised the family at the end?" />
+              </label>
+              <label>
+                <span>Correct Answer</span>
+                <input id="csAnswer" type="text" placeholder="Correct answer choice" />
+              </label>
+            </div>
+            <label>
+              <span>Other Wrong Choices (comma-separated, optional)</span>
+              <input id="csDistractors" type="text" placeholder="e.g., It started raining, They went to sleep, The dog barked" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="cta-btn">+ Save Story to Bookshelf</button>
+              <span id="csFeedback" class="soft-status"></span>
+            </div>
+          </form>
+
+          <div id="customStoriesList" class="custom-stories-list"></div>
+
+          <div class="info-note" style="margin-top:18px; line-height:1.55;">
+            <strong>Free Leveled Story Sources to Paste Here:</strong><br/>
+            • <strong>English (Decodable / CC):</strong> Core Knowledge Language Arts (CKLA) Grade 1 Skills Readers (<em>Snap Shots, Gran, Fables, The Green Fern Zoo</em>) at <em>coreknowledge.org</em> &amp; StoryWeaver Level 1 at <em>storyweaver.org.in</em>.<br/>
+            • <strong>Hebrew (Public Domain / CC):</strong> Vocalized Tanakh verses at <em>sefaria.org</em> &amp; classic children’s poems/stories at <em>benyehuda.org</em>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/stories.js"></script>
+  <script src="data/more_stories.js"></script>
+  <script src="data/starter_stories.js"></script>
+  <!-- Shared Reader Engine (single dictionary & shoresh engine across kids + adult apps!) -->
+  <script src="../reader-engine/hebrew-roots.js"></script>
+  <script src="../reader-engine/hebrew-dict.js"></script>
+  <script src="../reader-engine/hebrew-dict-rambam.js"></script>
+  <script src="storage.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

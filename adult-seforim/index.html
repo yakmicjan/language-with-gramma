@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>בֵּית הַמִּדְרָשׁ — לִמּוּד מִשְׁנֵה תּוֹרָה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Serene Beit Midrash Top Bar (100% Vocalized Hebrew — Every Word Hover-Translatable!) -->
+  <header class="bm-topbar">
+    <div class="bm-brand-wrap">
+      <button id="bmHomeBtn" class="bm-brand" type="button">
+        <span class="bm-crest">🏛️</span>
+        <span>
+          <strong>בֵּית הַמִּדְרָשׁ</strong>
+          <small>מִשְׁנֵה תּוֹרָה לְהָרַמְבַּ״ם • עִיּוּן וְאוֹצַר מִלִּים</small>
+        </span>
+      </button>
+    </div>
+
+    <div class="bm-nav-actions">
+      <a class="bm-pill bm-link" href="../grade3-reading/index.html">📚 סִפְרִיָּה לִילָדִים</a>
+      <a class="bm-pill bm-link" href="../shoresh-lab/index.html">🧪 מַעְבֶּדֶת שׁוֹרָשִׁים</a>
+      <button id="bmFlashcardsBtn" class="bm-pill bm-gold" type="button">
+        <span>🃏 כַּרְטִיסִיּוֹת</span>
+        <span id="bmFcCount" class="bm-chip no-hover-wrap">0</span>
+      </button>
+      <button id="bmSealsBtn" class="bm-pill bm-navy" type="button">
+        <span>⚜️ חוֹתָמוֹת</span>
+        <span id="bmSealsCount" class="bm-chip no-hover-wrap">0/8</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Shared Simple One-Click Profile Bar -->
+  <div class="bm-profile-bar">
+    <span class="bm-profile-lbl">לוֹמֵד:</span>
+    <div id="bmProfileChips" class="bm-profile-chips no-hover-wrap"></div>
+    <button id="bmAddProfileBtn" class="bm-add-prof" type="button">＋ הוֹסֵף פְּרוֹפִיל</button>
+    <div class="bm-global-toggles">
+      <button id="bmNikudBtn" class="bm-pill bm-subtle" type="button">עִם נִקּוּד</button>
+      <button id="bmDepthBtn" class="bm-pill bm-subtle" type="button">רֶמֶז: מִלָּה וְשׁוֹרֶשׁ</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: SCALABLE LIBRARY (Sefer -> Hilchot -> Chapter) -->
+  <main id="bmLibraryView" class="bm-view active">
+    <section class="bm-hero">
+      <div class="bm-hero-ornament" aria-hidden="true">❖</div>
+      <h1>סִפְרִיַּת בֵּית הַמִּדְרָשׁ</h1>
+      <p>בְּחַר מַדָּף, סֵפֶר וּפֶרֶק. רַחֵף עַל כָּל מִלָּה לְתַרְגּוּם מִיָּדִי, לְחַץ לְשׁוֹרֶשׁ וּלְכַרְטִיסִיּוֹת.</p>
+    </section>
+
+    <div class="bm-shelves-bar" id="bmShelvesBar" role="tablist">
+      <button type="button" class="bm-shelf-btn active" data-shelf="all">🏛️ כָּל הַמַּדָּפִים</button>
+      <button type="button" class="bm-shelf-btn" data-shelf="rambam">📜 רַמְבַּ״ם</button>
+      <button type="button" class="bm-shelf-btn" data-shelf="davening">🕯️ תְּפִלָּה</button>
+      <button type="button" class="bm-shelf-btn" data-shelf="mussar">🌿 מְסִלַּת יְשָׁרִים</button>
+    </div>
+
+    <div id="bmLibraryTree" class="bm-library-tree"></div>
+  </main>
+
+  <!-- VIEW 2: CHAPTER STUDY DESK (Read + Highlights + Notes + 10-Q Quiz) -->
+  <main id="bmStudyView" class="bm-view">
+    <div class="bm-study-bar">
+      <button id="bmBackLibBtn" class="bm-pill" type="button">← חֲזָרָה לַסִּפְרִיָּה</button>
+
+      <div class="bm-mode-seg" role="tablist">
+        <button id="bmTabRead" class="bm-seg-btn active" type="button">📖 קְרִיאָה וְעִיּוּן</button>
+        <button id="bmTabQuiz" class="bm-seg-btn" type="button">✍️ בֹּחַן הַפֶּרֶק</button>
+      </div>
+
+      <div class="bm-study-tools">
+        <span id="bmHoverStat" class="bm-stat-badge">רִחוּפִים: <strong id="bmHoverCountNum" class="no-hover-wrap">0</strong></span>
+        <div class="bm-speed-seg no-hover-wrap" id="bmHoverDelaySeg" title="Hover delay in seconds">
+          <button type="button" data-ms="500">0.5s</button>
+          <button type="button" data-ms="1000">1s</button>
+          <button type="button" class="active" data-ms="2000">2s</button>
+        </div>
+        <button id="bmReadAloudBtn" class="bm-pill bm-navy" type="button">🔊 הַקְרָאָה</button>
+      </div>
+    </div>
+
+    <div class="bm-chapter-banner">
+      <div id="bmBreadcrumb" class="bm-breadcrumb">סֵפֶר הַמַּדָּע ← הִלְכוֹת תַּלְמוּד תּוֹרָה</div>
+      <h2 id="bmChapterTitle">פֶּרֶק א׳</h2>
+    </div>
+
+    <!-- READ PANEL -->
+    <section id="bmReadPanel" class="bm-subpanel active">
+      <div id="bmLoadingBanner" class="bm-info-strip hidden">טוֹעֵן פֶּרֶק מִסְּפַרְיָה…</div>
+      <div id="bmHalachotList" class="bm-halachot-list" data-track-hover="1"></div>
+      <div class="bm-bottom-cta">
+        <button id="bmGoQuizBtn" class="bm-cta" type="button">הַתְחֵל בֹּחַן הַפֶּרֶק (10 שְׁאֵלוֹת) ←</button>
+      </div>
+    </section>
+
+    <!-- 10-QUESTION QUIZ PANEL -->
+    <section id="bmQuizPanel" class="bm-subpanel">
+      <div id="bmQuizUnavailable" class="bm-empty-card hidden">
+        <h3>עֲדַיִן אֵין בֹּחַן לַפֶּרֶק הַזֶּה</h3>
+        <p>בֹּחַן הַפֶּרֶק זָמִין כָּעֵת לְפֶרֶק א׳ בְּהִלְכוֹת תַּלְמוּד תּוֹרָה.</p>
+      </div>
+
+      <div id="bmQuizActiveWrap">
+        <div class="bm-quiz-progress">
+          <div id="bmQuizBar" class="bm-quiz-bar"></div>
+        </div>
+        <div class="bm-quiz-grid">
+          <div class="bm-quiz-card">
+            <div class="bm-quiz-meta">
+              <span id="bmQuizNum" class="bm-tag">שְׁאֵלָה 1 מִתּוֹךְ 10</span>
+              <span id="bmQuizSkill" class="bm-tag bm-tag-gold">הֲבָנָה</span>
+              <button id="bmQuizHearBtn" class="bm-pill bm-subtle" type="button">🔊 שְׁמַע</button>
+            </div>
+            <h3 id="bmQuizPrompt" class="bm-quiz-prompt"></h3>
+            <div id="bmQuizChoices" class="bm-quiz-choices"></div>
+            <div id="bmQuizProofHint" class="bm-proof-box hidden">
+              לְחַץ עַל הַהֲלָכָה הַמַּתְאִימָה בַּפֶּרֶק כְּדֵי לְהוֹכִיחַ!
+            </div>
+            <div id="bmQuizFeedback" class="bm-quiz-fb hidden"></div>
+            <div class="bm-quiz-next-row">
+              <button id="bmQuizNextBtn" class="bm-cta hidden" type="button">הַשְּׁאֵלָה הַבָּאָה ←</button>
+            </div>
+          </div>
+
+          <aside class="bm-ref-pane">
+            <div class="bm-ref-title">📜 עִיּוּן בַּפֶּרֶק</div>
+            <div id="bmRefHalachot" class="bm-ref-body"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="bmQuizSummary" class="bm-summary-card hidden">
+        <div class="bm-summary-crest">⚜️</div>
+        <h2 id="bmSummaryTitle">כָּל הַכָּבוֹד!</h2>
+        <div id="bmSummaryStats" class="bm-summary-stats"></div>
+        <div id="bmNewSealsBox" class="bm-new-seals hidden"></div>
+        <div class="bm-summary-btns">
+          <button id="bmSummaryBackBtn" class="bm-pill" type="button">חֲזָרָה לַסִּפְרִיָּה</button>
+          <button id="bmSummaryRetryBtn" class="bm-cta" type="button">חֲזָרָה עַל הַבֹּחַן</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 3: SPACED-REPETITION FLASHCARDS -->
+  <main id="bmFlashcardsView" class="bm-view">
+    <div class="bm-study-bar">
+      <button id="bmFcBackBtn" class="bm-pill" type="button">← חֲזָרָה לַסִּפְרִיָּה</button>
+      <div class="bm-mode-seg" id="bmFcFilterSeg">
+        <button type="button" class="bm-seg-btn active" data-fcf="due">מַמְתִּינוֹת הַיּוֹם</button>
+        <button type="button" class="bm-seg-btn" data-fcf="all">כָּל הַכַּרְטִיסִיּוֹת</button>
+      </div>
+      <button id="bmFcShuffleBtn" class="bm-pill" type="button">🔀 עַרְבֵּב</button>
+    </div>
+
+    <div id="bmFcEmpty" class="bm-empty-card hidden">
+      <div style="font-size:48px">🃏</div>
+      <h3>אֵין כַּרְטִיסִיּוֹת מַמְתִּינוֹת כָּעֵת</h3>
+      <p>לְחַץ עַל כָּל מִלָּה בְּתוֹךְ הָרַמְבַּ״ם כְּדֵי לְהוֹסִיף אוֹתָהּ לַחֲפִיסָה.</p>
+      <button id="bmFcGoReadBtn" class="bm-cta" type="button">חֲזָרָה לַסִּפְרִיָּה</button>
+    </div>
+
+    <div id="bmFcActive" class="bm-fc-wrap hidden">
+      <div class="bm-fc-stage">
+        <button id="bmFlashcard" class="bm-flashcard" type="button">
+          <div class="bm-fc-inner">
+            <div class="bm-fc-face bm-fc-front">
+              <span id="bmFcRootChip" class="bm-tag bm-tag-gold">עִבְרִית</span>
+              <div id="bmFcWord" class="bm-fc-word">חַיָּב</div>
+              <div class="bm-fc-hint">לְחַץ כְּדֵי לַהֲפֹךְ ↻</div>
+            </div>
+            <div class="bm-fc-face bm-fc-back">
+              <span class="bm-tag">פֵּרוּשׁ</span>
+              <div id="bmFcMeaning" class="bm-fc-meaning no-hover-wrap">obligated</div>
+              <div id="bmFcTenses" class="bm-fc-tenses hidden"></div>
+              <div class="bm-fc-hint">בְּחַר רָמַת קֹשִׁי לְמַטָּה</div>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div class="bm-fc-sr-row">
+        <button id="bmRateHard" class="bm-sr-btn sr-hard" type="button">קָשֶׁה (חֲזֹר מִיָּד)</button>
+        <button id="bmRateGood" class="bm-sr-btn sr-good" type="button">בֵּינוֹנִי (2 יָמִים)</button>
+        <button id="bmRateEasy" class="bm-sr-btn sr-easy" type="button">קַל (5 יָמִים)</button>
+      </div>
+
+      <div class="bm-fc-tools">
+        <button id="bmFcHearBtn" class="bm-pill bm-navy" type="button">🔊 שְׁמַע מִלָּה</button>
+        <span id="bmFcCounter" class="bm-stat-badge no-hover-wrap">1 / 1</span>
+        <button id="bmFcRemoveBtn" class="bm-pill bm-danger" type="button">✕ הָסֵר מֵהַחֲפִיסָה</button>
+      </div>
+
+      <div class="bm-fc-deck-box">
+        <h4>כָּל הַמִּלִּים בַּחֲפִיסָה</h4>
+        <div id="bmFcDeckList" class="bm-fc-deck-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Pinned Word Study Card (on CLICK inside Rambam text) -->
+  <div id="bmWordCard" class="bm-word-card hidden" role="dialog">
+    <div class="bm-wc-top">
+      <strong id="bmWcWord">חַיָּב</strong>
+      <button id="bmWcClose" class="bm-x" type="button">✕</button>
+    </div>
+    <div id="bmWcMeaning" class="bm-wc-en no-hover-wrap">obligated</div>
+    <div id="bmWcRoot" class="bm-wc-root hidden"></div>
+    <div class="bm-wc-btns">
+      <button id="bmWcHear" class="bm-pill bm-navy" type="button">🔊 שְׁמַע</button>
+      <button id="bmWcFlash" class="bm-pill bm-gold" type="button">＋ הוֹסֵף לַכַּרְטִיסִיּוֹת</button>
+    </div>
+  </div>
+
+  <!-- Illuminated Seals & Achievements Modal -->
+  <div id="bmSealsModal" class="bm-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="bm-modal-card">
+      <div class="bm-modal-hdr">
+        <div>
+          <h2>חוֹתָמוֹת וְהֶשֵּׂגִים ⚜️</h2>
+          <p id="bmSealsSub" class="bm-modal-sub"></p>
+        </div>
+        <button id="bmCloseSeals" class="bm-x" type="button">✕</button>
+      </div>
+      <div id="bmSealsGrid" class="bm-seals-grid"></div>
+    </div>
+  </div>
+
+  <!-- Simple Add Profile Modal -->
+  <div id="bmAddProfModal" class="bm-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="bm-modal-card bm-modal-sm">
+      <div class="bm-modal-hdr">
+        <h2>הוֹסָפַת לוֹמֵד חָדָשׁ</h2>
+        <button id="bmCloseAddProf" class="bm-x" type="button">✕</button>
+      </div>
+      <form id="bmAddProfForm" class="bm-prof-form">
+        <p>הַקְלֵד שֵׁם בִּלְבַד — לְלֹא סִיסְמָה:</p>
+        <input id="bmNewProfName" type="text" maxlength="24" required placeholder="שֵׁם הַלּוֹמֵד…" />
+        <button type="submit" class="bm-cta">＋ הוֹסֵף</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Reader Engine + Adult Seforim Data & App -->
+  <script src="../reader-engine/hebrew-roots.js"></script>
+  <script src="../reader-engine/hebrew-dict.js"></script>
+  <script src="../reader-engine/hebrew-dict-rambam.js"></script>
+  <script src="../reader-engine/hebrew-dict-library.js"></script>
+  <script src="../reader-engine/reader-core.js"></script>
+  <script src="data/seforim.js"></script>
+  <script src="data/more_seforim.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
