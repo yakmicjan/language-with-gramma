@@ -20,11 +20,93 @@
 
   function reloadSoon() { setTimeout(() => location.reload(), 900); }
 
-  function mountBackup(container) {
+  // ---------- Cloud sync (Firebase Firestore REST, no sign-in; doc id = SHA-256 of Family Code) ----------
+  const FB = { apiKey: 'AIzaSyBBYQ8f7Bl0_aO9mzVj4sHlFW-LiaElAUw', projectId: 'language-project-9be7f' };
+  const MIN_CODE = 12;
+  async function docUrl(code) {
+    const bytes = new TextEncoder().encode('lwg:' + code.trim().toLowerCase());
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    const id = Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    return `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/families/${id}`;
+  }
+  // Returns { ok, error, changed }
+  async function cloudSync() {
+    const code = core.getFamilyCode();
+    if (code.length < MIN_CODE) return { ok: false, error: `Family Code must be at least ${MIN_CODE} characters (e.g. blue-giraffe-7342-sunrise).` };
+    if (!window.crypto || !crypto.subtle) return { ok: false, error: 'Cloud sync needs a secure (https) page.' };
+    try {
+      const url = await docUrl(code);
+      const before = JSON.stringify(core.loadProfiles());
+      const r = await fetch(`${url}?key=${FB.apiKey}`);
+      if (r.ok) {
+        const doc = await r.json();
+        const text = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+        if (text) {
+          const res = core.importAndMergeFamilyBackup(text);
+          if (!res.ok) return { ok: false, error: res.error };
+        }
+      } else if (r.status !== 404) {
+        return { ok: false, error: `Cloud error ${r.status}. Check the Firestore rules.` };
+      }
+      const body = { fields: {
+        data: { stringValue: JSON.stringify(core.buildFamilyBackupObject()) },
+        updatedAt: { stringValue: new Date().toISOString() }
+      } };
+      const w = await fetch(`${url}?key=${FB.apiKey}&updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      if (!w.ok) return { ok: false, error: `Could not save online (${w.status}). Check the Firestore rules.` };
+      return { ok: true, changed: before !== JSON.stringify(core.loadProfiles()) };
+    } catch (e) {
+      return { ok: false, error: 'Offline or blocked — progress is still saved on this device.' };
+    }
+  }
+
+  function mountCloud(container) {
     const box = document.createElement('div');
     box.className = 'lwg-sync-box';
     box.innerHTML = `
-      <h4>👪 Family Code &amp; Backup</h4>
+      <h4>☁️ Online Sync</h4>
+      <p>Set the same long Family Code on every device, then tap Sync. Progress from all devices is merged and saved online automatically — no files needed. (Sync also runs when a page opens.)</p>
+      <div class="lwg-row"><input type="text" class="lwg-code" maxlength="60" placeholder="e.g. blue-giraffe-7342-sunrise" /><button type="button" class="lwg-btn lwg-gen">🎲 Make one</button></div>
+      <div class="lwg-row"><button type="button" class="lwg-btn lwg-sync">☁️ Sync now</button></div>
+      <div class="lwg-msg" hidden></div>`;
+    container.appendChild(box);
+    const code = box.querySelector('.lwg-code');
+    const msg = box.querySelector('.lwg-msg');
+    code.value = core.getFamilyCode();
+    const say = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.className = 'lwg-msg ' + (ok ? 'ok' : 'bad'); };
+    box.querySelector('.lwg-gen').onclick = () => {
+      const w = ['blue','green','red','happy','tiny','brave','sunny','quiet','giraffe','panda','lion','owl','river','mountain','star','cloud','apple','lemon','drum','kite'];
+      const pick = () => w[Math.floor(Math.random() * w.length)];
+      code.value = `${pick()}-${pick()}-${Math.floor(1000 + Math.random() * 9000)}-${pick()}`;
+    };
+    box.querySelector('.lwg-sync').onclick = async () => {
+      core.setFamilyCode(code.value);
+      say('Syncing…', true);
+      const res = await cloudSync();
+      if (!res.ok) { say(res.error, false); return; }
+      say('✓ Synced! ' + (res.changed ? 'New data merged — reloading…' : 'Everything is up to date.'), true);
+      if (res.changed) reloadSoon();
+    };
+    return box;
+  }
+
+  // Auto-sync once when a page opens (reload once if new data arrived)
+  (async function autoSync() {
+    if (!navigator.onLine || core.getFamilyCode().length < MIN_CODE) return;
+    if (sessionStorage.getItem('lwg_synced_once')) return;
+    sessionStorage.setItem('lwg_synced_once', '1');
+    const res = await cloudSync();
+    if (res.ok && res.changed) location.reload();
+  })();
+
+  function mountBackup(container) {
+    mountCloud(container);
+    const box = document.createElement('div');
+    box.className = 'lwg-sync-box';
+    box.innerHTML = `
+      <h4>💾 Manual Backup (optional)</h4>
       <p>Use the same Family Code on every device. <b>Export</b> a backup on one device, then <b>Import &amp; Merge</b> it on another — progress is <u>added together</u> (nothing is overwritten).</p>
       <div class="lwg-row"><input type="text" class="lwg-code" maxlength="40" placeholder="e.g. cohen-family" /><button type="button" class="lwg-btn lwg-save">Save code</button></div>
       <div class="lwg-row">
@@ -80,5 +162,5 @@
     };
   }
 
-  window.LWGSync = { mountBackup, mountProfileTools };
+  window.LWGSync = { mountBackup, mountCloud, mountProfileTools, cloudSync };
 })();

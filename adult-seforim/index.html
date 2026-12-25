@@ -282,5 +282,16 @@
   <script src="data/seforim.js"></script>
   <script src="data/more_seforim.js"></script>
   <script src="app.js"></script>
+  <script src="../reader-engine/sync-ui.js"></script>
+  <script>
+    (function () {
+      var body = document.querySelector('#bmSettingsModal .bm-settings-body');
+      if (body && window.LWGSync) {
+        var h = document.createElement('div');
+        body.insertBefore(h, body.firstChild);
+        window.LWGSync.mountCloud(h);
+      }
+    })();
+  </script>
 </body>
 </html>
