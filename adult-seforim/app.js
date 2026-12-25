@@ -53,6 +53,20 @@
   function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) {} }
   function chapterKey(bookId, chapNum) { return `${bookId}:${chapNum}`; }
 
+  function unit() {
+    const u = (activeBook && activeBook.unit) || {};
+    return {
+      label: u.label || 'הֲלָכָה',
+      acc: u.acc || 'הַהֲלָכָה',
+      plural: u.plural || 'הַהֲלָכוֹת',
+      hint: u.hint || 'הֲלָכָה לְמַעֲשֶׂה'
+    };
+  }
+  function stamp(adult, key) {
+    adult.metaTimestamps = adult.metaTimestamps || {};
+    adult.metaTimestamps[key] = new Date().toISOString();
+  }
+
   function fmtHe(text) {
     return prefs.nikud ? text : roots.stripNiqqud(text);
   }
@@ -276,9 +290,9 @@
 
       card.innerHTML = `
         <div class="bm-hal-top">
-          <span class="bm-hal-num">${fmtHe('הֲלָכָה')} ${hal.num}</span>
+          <span class="bm-hal-num">${fmtHe(unit().label)} ${hal.num}</span>
           <div class="bm-hal-actions">
-            <button type="button" class="hl-dot gold" data-hl="gold" title="הֲלָכָה לְמַעֲשֶׂה"></button>
+            <button type="button" class="hl-dot gold" data-hl="gold" title="${unit().hint}"></button>
             <button type="button" class="hl-dot teal" data-hl="teal" title="מִלָּה חֲדָשָׁה"></button>
             <button type="button" class="hl-dot rose" data-hl="rose" title="שְׁאֵלָה לְעִיּוּן"></button>
             <button type="button" class="hl-dot clear" data-hl="" title="נַקֵּה הַדְגָּשָׁה">✕</button>
@@ -289,7 +303,7 @@
         <div class="bm-hal-text"></div>
         ${hal.en ? `<div class="bm-hal-en hidden no-hover-wrap">${hal.en}</div>` : ''}
         <div class="bm-note-box ${savedNote ? '' : 'hidden'}">
-          <textarea rows="2" placeholder="כְּתֹב הֶעָרָה אִישִׁית עַל הֲלָכָה זוֹ…">${savedNote}</textarea>
+          <textarea rows="2" placeholder="כְּתֹב הֶעָרָה אִישִׁית…">${savedNote}</textarea>
         </div>
       `;
 
@@ -318,6 +332,7 @@
           const c = btn.dataset.hl;
           if (c) adult.highlights[hKey] = c;
           else delete adult.highlights[hKey];
+          stamp(adult, 'hl:' + hKey);
           card.classList.remove('hl-gold', 'hl-teal', 'hl-rose');
           if (c) card.classList.add('hl-' + c);
           if (Object.keys(adult.highlights).length >= 3) unlockSeal('seal-highlighter');
@@ -348,6 +363,7 @@
       });
       textarea.addEventListener('input', () => {
         const val = textarea.value.trim();
+        stamp(adult, 'note:' + hKey);
         if (val) {
           adult.notes[hKey] = val;
           unlockSeal('seal-annotator');
@@ -454,7 +470,7 @@
     activeHalachot.forEach((h, idx) => {
       const div = document.createElement('div');
       div.className = `bm-ref-item ${pickable ? 'pickable' : ''}`;
-      div.innerHTML = `<strong>${fmtHe('הֲלָכָה')} ${h.num}:</strong> ${fmtHe(h.he)}`;
+      div.innerHTML = `<strong>${fmtHe(unit().label)} ${h.num}:</strong> ${fmtHe(h.he)}`;
       if (pickable && q) {
         div.addEventListener('click', () => handleQuizProofClick(idx, div, q));
       }
@@ -508,9 +524,10 @@
           core.playSuccess();
           if (picked === false) {
             quizProofUnlocked = true;
+            $('bmQuizProofHint').textContent = fmtHe('לְחַץ עַל ' + unit().acc + ' הַמַּתְאִימָה בַּפֶּרֶק כְּדֵי לְהוֹכִיחַ!');
             $('bmQuizProofHint').classList.remove('hidden');
             $('bmQuizFeedback').className = 'bm-quiz-fb ok';
-            $('bmQuizFeedback').textContent = fmtHe('מְדֻיָּק! כָּעֵת לְחַץ עַל הַהֲלָכָה שֶׁמּוֹכִיחָה זֹאת.');
+            $('bmQuizFeedback').textContent = fmtHe('מְדֻיָּק! כָּעֵת לְחַץ עַל ' + unit().acc + ' שֶׁמּוֹכִיחָה זֹאת.');
             $('bmQuizFeedback').classList.remove('hidden');
             renderRefPane(true, q);
           } else {
@@ -521,7 +538,7 @@
           btnEl.disabled = true;
           core.playHint();
           $('bmQuizFeedback').className = 'bm-quiz-fb warn';
-          $('bmQuizFeedback').textContent = fmtHe('נַסֵּה שֵׁנִית — עַיֵּן בַּהֲלָכוֹת מִשְּׂמֹאל.');
+          $('bmQuizFeedback').textContent = fmtHe('נַסֵּה שֵׁנִית — עַיֵּן בַּטֶּקְסְט מִשְּׂמֹאל.');
           $('bmQuizFeedback').classList.remove('hidden');
         }
         wrapAllHebrew($('bmQuizFeedback'));
@@ -575,7 +592,7 @@
       el.classList.add('proof-bad');
       core.playHint();
       $('bmQuizFeedback').className = 'bm-quiz-fb warn';
-      $('bmQuizFeedback').textContent = fmtHe('לֹא הֲלָכָה זוֹ — חַפֵּשׂ הֲלָכָה אַחֶרֶת בַּפֶּרֶק.');
+      $('bmQuizFeedback').textContent = fmtHe('לֹא ' + unit().label + ' זוֹ — חַפֵּשׂ קֶטַע אַחֵר בַּפֶּרֶק.');
       $('bmQuizFeedback').classList.remove('hidden');
       wrapAllHebrew($('bmQuizFeedback'));
     }
@@ -945,6 +962,91 @@
       renderLibrary();
     });
   }
+
+  // ---------- Profile manage + Settings & Backup ----------
+  function refreshAll() {
+    renderProfileBar();
+    updateHeaderCounts();
+    renderLibrary();
+    if ($('bmStudyView').classList.contains('active')) renderHalachot();
+    if ($('bmFlashcardsView').classList.contains('active')) renderFlashcards();
+  }
+
+  function openSettings() {
+    core.playClick();
+    $('bmFamilyCodeInput').value = core.getFamilyCode();
+    $('bmBackupMsg').classList.add('hidden');
+    renderManageList();
+    $('bmSettingsModal').classList.remove('hidden');
+    wrapAllHebrew($('bmSettingsModal'));
+  }
+
+  function renderManageList() {
+    const box = $('bmManageList');
+    box.innerHTML = '';
+    profiles.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'bm-manage-row';
+      const nm = document.createElement('strong');
+      nm.className = 'no-hover-wrap';
+      nm.textContent = p.name;
+      const ren = document.createElement('button');
+      ren.type = 'button';
+      ren.className = 'bm-pill bm-subtle';
+      ren.textContent = '✏️ עֲרֹךְ שֵׁם';
+      ren.addEventListener('click', () => {
+        const nn = window.prompt('שֵׁם חָדָשׁ:', p.name);
+        if (nn && core.renameProfile(profiles, p.id, nn)) { refreshAll(); renderManageList(); wrapAllHebrew(box); }
+      });
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'bm-pill bm-danger';
+      del.textContent = '🗑️ מְחַק';
+      del.addEventListener('click', () => {
+        if (profiles.length <= 1) { window.alert('אִי אֶפְשָׁר לִמְחֹק אֶת הַפְּרוֹפִיל הָאַחֲרוֹן.'); return; }
+        if (!window.confirm('לִמְחֹק אֶת "' + p.name + '" וְאֶת כָּל הַהִתְקַדְּמוּת שֶׁלּוֹ?')) return;
+        const next = core.deleteProfile(profiles, p.id);
+        if (next) { activeProfileId = next; refreshAll(); renderManageList(); wrapAllHebrew(box); }
+      });
+      row.appendChild(nm); row.appendChild(ren); row.appendChild(del);
+      box.appendChild(row);
+    });
+    wrapAllHebrew(box);
+  }
+
+  function showBackupMsg(text, ok) {
+    const m = $('bmBackupMsg');
+    m.textContent = text;
+    m.className = 'bm-quiz-fb ' + (ok ? 'ok' : 'warn');
+  }
+
+  $('bmSettingsBtn').addEventListener('click', openSettings);
+  $('bmCloseSettings').addEventListener('click', () => $('bmSettingsModal').classList.add('hidden'));
+  $('bmSaveFamilyCode').addEventListener('click', () => {
+    core.setFamilyCode($('bmFamilyCodeInput').value);
+    showBackupMsg('✓ קוֹד הַמִּשְׁפָּחָה נִשְׁמַר', true);
+  });
+  $('bmExportBtn').addEventListener('click', () => {
+    core.setFamilyCode($('bmFamilyCodeInput').value);
+    core.downloadFamilyBackup();
+    showBackupMsg('✓ הַגִּבּוּי יָרַד לַמַּחְשֵׁב', true);
+  });
+  $('bmImportFile').addEventListener('change', (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = core.importAndMergeFamilyBackup(String(reader.result));
+      if (!res.ok) { showBackupMsg(res.error, false); return; }
+      profiles = core.loadProfiles();
+      activeProfileId = core.getActiveProfileId(profiles);
+      refreshAll();
+      renderManageList();
+      showBackupMsg('✓ מוּזָג: ' + res.mergedProfiles + ' מְעֻדְכָּנִים, ' + res.addedProfiles + ' חֲדָשִׁים', true);
+    };
+    reader.readAsText(f);
+    ev.target.value = '';
+  });
 
   // Init
   renderProfileBar();

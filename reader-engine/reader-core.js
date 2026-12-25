@@ -9,7 +9,25 @@
 
   const PROFILES_KEY = 'g3r_profiles_v1';
   const ACTIVE_PROFILE_KEY = 'g3r_active_profile_v1';
+  const FAMILY_CODE_KEY = 'lwg_family_code_v1';
+  const CUSTOM_STORIES_KEY = 'g3r_custom_stories_v1';
+  const LWG_PROGRESS_KEY = 'lwg_bubblepop_progress_v1';
+  const SLAB_SCORE_KEY = 'slab_score_v1';
   const PROFILE_COLORS = ['#1b365d', '#0f766e', '#92400e', '#4f46e5', '#9f1239', '#0369a1', '#065f46'];
+
+  // iOS / mobile speechSynthesis gesture unlock
+  let speechUnlocked = false;
+  function unlockSpeechOnce() {
+    if (speechUnlocked || !('speechSynthesis' in window)) return;
+    speechUnlocked = true;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockSpeechOnce, { once: true, passive: true });
+  document.addEventListener('touchstart', unlockSpeechOnce, { once: true, passive: true });
 
   // --- Audio / TTS ---
   let audioCtx = null;
@@ -310,6 +328,34 @@
       if (tok === activeTarget) hide();
     });
 
+    // Touch long-press (~550ms) so mobile/tablet users can translate ANY Hebrew word (even inside buttons!)
+    let touchTimer = null;
+    let longPressed = false;
+    document.addEventListener('touchstart', (ev) => {
+      const tok = ev.target && ev.target.closest ? ev.target.closest('.hw-tok') : null;
+      if (!tok) { hide(); return; }
+      longPressed = false;
+      clearTimeout(touchTimer);
+      activeTarget = tok;
+      touchTimer = setTimeout(() => {
+        longPressed = true;
+        showFor(tok);
+      }, 550);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', () => {
+      clearTimeout(touchTimer);
+    }, { passive: true });
+
+    document.addEventListener('touchend', (ev) => {
+      clearTimeout(touchTimer);
+      if (longPressed) {
+        // Prevent accidental button activation right after long-pressing to read a tooltip
+        if (ev.cancelable) ev.preventDefault();
+        longPressed = false;
+      }
+    }, { passive: false });
+
     document.addEventListener('scroll', hide, true);
     document.addEventListener('mousedown', hide, true);
 
@@ -335,6 +381,7 @@
     card.intervalDays = nextDays;
     card.dueAt = rating === 'hard' ? now + 5 * 60 * 1000 : now + nextDays * dayMs;
     card.lastRating = rating;
+    card.updatedAt = new Date(now).toISOString();
     return card;
   }
 
@@ -343,20 +390,23 @@
     return Date.now() >= card.dueAt;
   }
 
-  // --- Shared Simple No-Password Profiles ---
+  // --- Shared Simple No-Password Profiles (Add, Rename, Delete) ---
   function makeProfile(name, idx) {
+    const nowIso = new Date().toISOString();
     return {
       id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-      name: (name || 'לוֹמֵד').trim() || 'לוֹמֵד',
+      name: (name || 'Reader').trim() || 'Reader',
       color: PROFILE_COLORS[(idx || 0) % PROFILE_COLORS.length],
+      updatedAt: nowIso,
       results: [],
       badges: [],
       stickers: [],
       flashcards: [],
       adult: {
         completedChapters: {}, // chapterKey -> { bestPct, attempts, minHovers, lastAt }
-        highlights: {},        // halachahKey -> color ('gold'|'teal'|'rose')
-        notes: {},             // halachahKey -> string
+        highlights: {},        // itemKey -> color ('gold'|'teal'|'rose')
+        notes: {},             // itemKey -> string
+        metaTimestamps: {},    // itemKey -> ISO string (for newest-wins smart merge!)
         flashcards: [],        // spaced-repetition deck
         seals: []              // unlocked illuminated manuscript seals
       }
@@ -365,14 +415,37 @@
 
   function ensureAdultShape(p) {
     if (!p.adult || typeof p.adult !== 'object') {
-      p.adult = { completedChapters: {}, highlights: {}, notes: {}, flashcards: [], seals: [] };
+      p.adult = { completedChapters: {}, highlights: {}, notes: {}, metaTimestamps: {}, flashcards: [], seals: [] };
     }
     p.adult.completedChapters = p.adult.completedChapters || {};
     p.adult.highlights = p.adult.highlights || {};
     p.adult.notes = p.adult.notes || {};
+    p.adult.metaTimestamps = p.adult.metaTimestamps || {};
     p.adult.flashcards = Array.isArray(p.adult.flashcards) ? p.adult.flashcards : [];
     p.adult.seals = Array.isArray(p.adult.seals) ? p.adult.seals : [];
     return p;
+  }
+
+  function renameProfile(profiles, id, newName) {
+    const trimmed = (newName || '').trim();
+    if (!trimmed) return false;
+    const p = profiles.find((x) => x.id === id);
+    if (!p) return false;
+    p.name = trimmed;
+    p.updatedAt = new Date().toISOString();
+    saveProfiles(profiles);
+    return true;
+  }
+
+  function deleteProfile(profiles, id) {
+    if (!Array.isArray(profiles) || profiles.length <= 1) return null;
+    const idx = profiles.findIndex((x) => x.id === id);
+    if (idx < 0) return null;
+    profiles.splice(idx, 1);
+    saveProfiles(profiles);
+    const nextActive = profiles[Math.max(0, idx - 1)].id;
+    setActiveProfileId(nextActive);
+    return nextActive;
   }
 
   function loadProfiles() {
@@ -385,6 +458,7 @@
             id: p.id || `p-${idx}`,
             name: p.name || `Reader ${idx + 1}`,
             color: p.color || PROFILE_COLORS[idx % PROFILE_COLORS.length],
+            updatedAt: p.updatedAt || null,
             results: Array.isArray(p.results) ? p.results : [],
             badges: Array.isArray(p.badges) ? p.badges : [],
             stickers: Array.isArray(p.stickers) ? p.stickers : [],
@@ -394,7 +468,7 @@
         }
       }
     } catch (e) {}
-    const first = makeProfile('לוֹמֵד', 0);
+    const first = makeProfile('Reader', 0);
     saveProfiles([first]);
     setActiveProfileId(first.id);
     return [first];
@@ -416,6 +490,259 @@
     try { localStorage.setItem(ACTIVE_PROFILE_KEY, id); } catch (e) {}
   }
 
+  // --- Family Code + Smart-Merge Export / Import Backup ---
+  function getFamilyCode() {
+    try { return (localStorage.getItem(FAMILY_CODE_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function setFamilyCode(code) {
+    const clean = (code || '').trim();
+    try { localStorage.setItem(FAMILY_CODE_KEY, clean); } catch (e) {}
+    return clean;
+  }
+
+  function tsVal(iso) {
+    if (!iso) return 0;
+    const t = Date.parse(iso);
+    return Number.isNaN(t) ? 0 : t;
+  }
+
+  function unionStrings(a, b) {
+    return Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
+  }
+
+  function mergeFlashcardDecks(localDeck, incomingDeck) {
+    const map = Object.create(null);
+    (Array.isArray(localDeck) ? localDeck : []).forEach((c) => {
+      if (c && c.id) map[c.id] = Object.assign({}, c);
+    });
+    (Array.isArray(incomingDeck) ? incomingDeck : []).forEach((inc) => {
+      if (!inc || !inc.id) return;
+      const cur = map[inc.id];
+      if (!cur) {
+        map[inc.id] = Object.assign({}, inc);
+        return;
+      }
+      const curT = tsVal(cur.updatedAt || cur.addedAt) || Number(cur.dueAt) || 0;
+      const incT = tsVal(inc.updatedAt || inc.addedAt) || Number(inc.dueAt) || 0;
+      if (incT > curT || ((inc.reps || 0) > (cur.reps || 0) && incT === curT)) {
+        map[inc.id] = Object.assign({}, cur, inc);
+      }
+    });
+    return Object.keys(map).map((k) => map[k]);
+  }
+
+  function mergeResultsLogs(localRes, incRes) {
+    const map = Object.create(null);
+    const keyOf = (r) => r.id || `${r.storyId}:${r.completedAt}`;
+    (Array.isArray(localRes) ? localRes : []).forEach((r) => { if (r) map[keyOf(r)] = r; });
+    (Array.isArray(incRes) ? incRes : []).forEach((r) => { if (r && !map[keyOf(r)]) map[keyOf(r)] = r; });
+    return Object.keys(map)
+      .map((k) => map[k])
+      .sort((a, b) => tsVal(b.completedAt) - tsVal(a.completedAt))
+      .slice(0, 150);
+  }
+
+  function mergeTwoProfiles(loc, inc) {
+    ensureAdultShape(loc);
+    ensureAdultShape(inc);
+    const incNewer = tsVal(inc.updatedAt) > tsVal(loc.updatedAt);
+
+    const merged = ensureAdultShape({
+      id: loc.id,
+      name: incNewer && inc.name ? inc.name : loc.name,
+      color: incNewer && inc.color ? inc.color : loc.color,
+      updatedAt: incNewer ? inc.updatedAt : (loc.updatedAt || inc.updatedAt || new Date().toISOString()),
+      badges: unionStrings(loc.badges, inc.badges),
+      stickers: unionStrings(loc.stickers, inc.stickers),
+      results: mergeResultsLogs(loc.results, inc.results),
+      flashcards: mergeFlashcardDecks(loc.flashcards, inc.flashcards),
+      adult: {
+        seals: unionStrings(loc.adult.seals, inc.adult.seals),
+        flashcards: mergeFlashcardDecks(loc.adult.flashcards, inc.adult.flashcards),
+        completedChapters: {},
+        highlights: Object.assign({}, loc.adult.highlights),
+        notes: Object.assign({}, loc.adult.notes),
+        metaTimestamps: Object.assign({}, loc.adult.metaTimestamps)
+      }
+    });
+
+    // Completed chapters: best score, total/max attempts, fewest hovers, latest timestamp
+    const chapKeys = unionStrings(Object.keys(loc.adult.completedChapters), Object.keys(inc.adult.completedChapters));
+    chapKeys.forEach((ck) => {
+      const a = loc.adult.completedChapters[ck];
+      const b = inc.adult.completedChapters[ck];
+      if (a && b) {
+        merged.adult.completedChapters[ck] = {
+          bestPct: Math.max(Number(a.bestPct) || 0, Number(b.bestPct) || 0),
+          attempts: Math.max(Number(a.attempts) || 0, Number(b.attempts) || 0),
+          minHovers: Math.min(
+            typeof a.minHovers === 'number' ? a.minHovers : 9999,
+            typeof b.minHovers === 'number' ? b.minHovers : 9999
+          ),
+          lastAt: tsVal(b.lastAt) > tsVal(a.lastAt) ? b.lastAt : a.lastAt
+        };
+      } else {
+        merged.adult.completedChapters[ck] = Object.assign({}, a || b);
+      }
+    });
+
+    // Highlights & Notes: additive + newest timestamp wins when both devices edited the same section
+    const allHlKeys = unionStrings(Object.keys(loc.adult.highlights), Object.keys(inc.adult.highlights));
+    allHlKeys.forEach((hk) => {
+      const locTs = tsVal(loc.adult.metaTimestamps[`hl:${hk}`]);
+      const incTs = tsVal(inc.adult.metaTimestamps[`hl:${hk}`]);
+      if (!(hk in loc.adult.highlights) || incTs > locTs) {
+        if (inc.adult.highlights[hk]) merged.adult.highlights[hk] = inc.adult.highlights[hk];
+        if (inc.adult.metaTimestamps[`hl:${hk}`]) merged.adult.metaTimestamps[`hl:${hk}`] = inc.adult.metaTimestamps[`hl:${hk}`];
+      }
+    });
+
+    const allNoteKeys = unionStrings(Object.keys(loc.adult.notes), Object.keys(inc.adult.notes));
+    allNoteKeys.forEach((nk) => {
+      const locTs = tsVal(loc.adult.metaTimestamps[`note:${nk}`]);
+      const incTs = tsVal(inc.adult.metaTimestamps[`note:${nk}`]);
+      if (!(nk in loc.adult.notes) || incTs > locTs) {
+        if (inc.adult.notes[nk]) merged.adult.notes[nk] = inc.adult.notes[nk];
+        if (inc.adult.metaTimestamps[`note:${nk}`]) merged.adult.metaTimestamps[`note:${nk}`] = inc.adult.metaTimestamps[`note:${nk}`];
+      }
+    });
+
+    return merged;
+  }
+
+  function buildFamilyBackupObject() {
+    const familyCode = getFamilyCode();
+    let customStories = [];
+    let lwgProgress = null;
+    let slabScore = null;
+    try { customStories = JSON.parse(localStorage.getItem(CUSTOM_STORIES_KEY) || '[]') || []; } catch (e) {}
+    try { lwgProgress = JSON.parse(localStorage.getItem(LWG_PROGRESS_KEY) || 'null'); } catch (e) {}
+    try { slabScore = JSON.parse(localStorage.getItem(SLAB_SCORE_KEY) || 'null'); } catch (e) {}
+
+    return {
+      format: 'lwg-family-backup-v1',
+      familyCode,
+      exportedAt: new Date().toISOString(),
+      profiles: loadProfiles(),
+      customStories,
+      letterPlaygroundProgress: lwgProgress,
+      shoreshLabScore: slabScore
+    };
+  }
+
+  function downloadFamilyBackup() {
+    const data = buildFamilyBackupObject();
+    const safeCode = (data.familyCode || 'family').replace(/[^a-zA-Z0-9_-]+/g, '-');
+    const datePart = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `language-with-gramma-${safeCode}-${datePart}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 400);
+    return data;
+  }
+
+  function importAndMergeFamilyBackup(rawText) {
+    let incoming;
+    try {
+      incoming = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+    } catch (e) {
+      return { ok: false, error: 'Invalid backup file (could not read JSON).' };
+    }
+    if (!incoming || incoming.format !== 'lwg-family-backup-v1' || !Array.isArray(incoming.profiles)) {
+      return { ok: false, error: 'This file is not a Language with Gramma backup.' };
+    }
+
+    const localCode = getFamilyCode();
+    const incCode = (incoming.familyCode || '').trim();
+    if (localCode && incCode && localCode.toLowerCase() !== incCode.toLowerCase()) {
+      return {
+        ok: false,
+        reason: 'mismatch',
+        error: `Family Code mismatch: backup belongs to "${incCode}", while this device is set to "${localCode}".`
+      };
+    }
+    if (!localCode && incCode) {
+      setFamilyCode(incCode);
+    }
+
+    // 1. Smart-merge profiles (match by ID first, then by case-insensitive name)
+    const localProfiles = loadProfiles();
+    let mergedCount = 0;
+    let addedCount = 0;
+
+    incoming.profiles.forEach((incProf) => {
+      if (!incProf || !incProf.name) return;
+      let matchIdx = localProfiles.findIndex((lp) => lp.id === incProf.id);
+      if (matchIdx < 0) {
+        matchIdx = localProfiles.findIndex((lp) => (lp.name || '').trim().toLowerCase() === (incProf.name || '').trim().toLowerCase());
+      }
+      if (matchIdx >= 0) {
+        localProfiles[matchIdx] = mergeTwoProfiles(localProfiles[matchIdx], incProf);
+        mergedCount += 1;
+      } else {
+        localProfiles.push(ensureAdultShape(Object.assign({}, incProf)));
+        addedCount += 1;
+      }
+    });
+    saveProfiles(localProfiles);
+
+    // 2. Smart-merge Custom Stories
+    if (Array.isArray(incoming.customStories) && incoming.customStories.length) {
+      let curCS = [];
+      try { curCS = JSON.parse(localStorage.getItem(CUSTOM_STORIES_KEY) || '[]') || []; } catch (e) {}
+      const seen = new Set(curCS.map((s) => s.id || `${s.lang}:${s.title}`));
+      incoming.customStories.forEach((s) => {
+        const k = s && (s.id || `${s.lang}:${s.title}`);
+        if (s && !seen.has(k)) {
+          curCS.push(s);
+          seen.add(k);
+        }
+      });
+      try { localStorage.setItem(CUSTOM_STORIES_KEY, JSON.stringify(curCS)); } catch (e) {}
+    }
+
+    // 3. Smart-merge Letter Playground prizes & totals
+    if (incoming.letterPlaygroundProgress && typeof incoming.letterPlaygroundProgress === 'object') {
+      let curLP = {};
+      try { curLP = JSON.parse(localStorage.getItem(LWG_PROGRESS_KEY) || '{}') || {}; } catch (e) {}
+      const incLP = incoming.letterPlaygroundProgress;
+      const outLP = Object.assign({}, curLP, incLP);
+      outLP.totalPops = Math.max(Number(curLP.totalPops) || 0, Number(incLP.totalPops) || 0);
+      outLP.roundsCompleted = Math.max(Number(curLP.roundsCompleted) || 0, Number(incLP.roundsCompleted) || 0);
+      ['unlockedStickers', 'unlockedBugs', 'unlockedCards', 'unlockedFireflies'].forEach((arrKey) => {
+        if (Array.isArray(curLP[arrKey]) || Array.isArray(incLP[arrKey])) {
+          outLP[arrKey] = unionStrings(curLP[arrKey], incLP[arrKey]);
+        }
+      });
+      try { localStorage.setItem(LWG_PROGRESS_KEY, JSON.stringify(outLP)); } catch (e) {}
+    }
+
+    // 4. Smart-merge Shoresh Lab score
+    if (incoming.shoreshLabScore && typeof incoming.shoreshLabScore === 'object') {
+      let curSL = { score: 0, streak: 0 };
+      try { curSL = JSON.parse(localStorage.getItem(SLAB_SCORE_KEY) || '{}') || {}; } catch (e) {}
+      const outSL = {
+        score: Math.max(Number(curSL.score) || 0, Number(incoming.shoreshLabScore.score) || 0),
+        streak: Math.max(Number(curSL.streak) || 0, Number(incoming.shoreshLabScore.streak) || 0)
+      };
+      try { localStorage.setItem(SLAB_SCORE_KEY, JSON.stringify(outSL)); } catch (e) {}
+    }
+
+    return {
+      ok: true,
+      familyCode: getFamilyCode(),
+      mergedProfiles: mergedCount,
+      addedProfiles: addedCount,
+      totalProfiles: localProfiles.length
+    };
+  }
+
   window.ReaderEngine = window.ReaderEngine || {};
   window.ReaderEngine.core = {
     playClick,
@@ -432,9 +759,16 @@
     rateFlashcard,
     isCardDue,
     makeProfile,
+    renameProfile,
+    deleteProfile,
     loadProfiles,
     saveProfiles,
     getActiveProfileId,
-    setActiveProfileId
+    setActiveProfileId,
+    getFamilyCode,
+    setFamilyCode,
+    buildFamilyBackupObject,
+    downloadFamilyBackup,
+    importAndMergeFamilyBackup
   };
 })();

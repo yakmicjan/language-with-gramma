@@ -588,22 +588,47 @@
     });
   }
 
+  // iOS / Mobile Safari & Chrome speechSynthesis gesture unlock
+  let speechUnlocked = false;
+  function unlockSpeechOnce() {
+    if (speechUnlocked || !('speechSynthesis' in window)) return;
+    speechUnlocked = true;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockSpeechOnce, { once: true, passive: true });
+  document.addEventListener('touchstart', unlockSpeechOnce, { once: true, passive: true });
+
   function speakText(text, langCode, rate) {
     if (muted || !('speechSynthesis' in window) || !text) return;
-    const utter = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(langCode || 'en-US');
-    if (voice) {
-      utter.voice = voice;
-      utter.lang = voice.lang;
-    } else {
-      utter.lang = langCode || 'en-US';
-    }
-    utter.rate = rate || 0.88;
-    utter.pitch = 1.08;
-    utter.volume = 1;
-    try {
-      window.speechSynthesis.speak(utter);
-    } catch (e) {}
+    const targetLang = langCode || 'en-US';
+    const trySpeak = (useVoice) => {
+      const utter = new SpeechSynthesisUtterance(text);
+      if (useVoice) {
+        const voice = pickVoice(targetLang);
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = targetLang;
+        }
+      } else {
+        utter.lang = targetLang;
+      }
+      utter.rate = rate || 0.88;
+      utter.pitch = 1.08;
+      utter.volume = 1;
+      utter.onerror = () => {
+        if (useVoice) setTimeout(() => trySpeak(false), 60);
+      };
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    };
+    setTimeout(() => trySpeak(true), 45);
   }
 
   async function speakLetterPrompt(letter, options) {

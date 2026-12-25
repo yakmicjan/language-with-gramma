@@ -10,12 +10,12 @@
   // ==========================================================
   const BIRKAT_4_BLESSINGS = [
     {
-      num: 'א — בִּרְכַּת הַזָּן',
+      num: 'א — הַזָּן',
       he: 'בָּרוּךְ אַתָּה ה׳ אֱלֹהֵינוּ מֶלֶךְ הָעוֹלָם, הָאֵל הַזָּן אוֹתָנוּ וְאֶת הָעוֹלָם כֻּלּוֹ בְּטוּבוֹ, בְּחֵן בְּחֶסֶד בְּרֶוַח וּבְרַחֲמִים רַבִּים, נוֹתֵן לֶחֶם לְכָל בָּשָׂר כִּי לְעוֹלָם חַסְדּוֹ. וּבְטוּבוֹ הַגָּדוֹל תָּמִיד לֹא חָסַר לָנוּ וְאַל יֶחְסַר לָנוּ מָזוֹן תָּמִיד לְעוֹלָם וָעֶד, כִּי הוּא אֵל זָן וּמְפַרְנֵס לַכֹּל וְשֻׁלְחָנוֹ עָרוּךְ לַכֹּל, וְהִתְקִין מִחְיָה וּמָזוֹן לְכָל בְּרִיּוֹתָיו אֲשֶׁר בָּרָא בְּרַחֲמָיו וּבְרֹב חֲסָדָיו, כָּאָמוּר: פּוֹתֵחַ אֶת יָדֶךָ וּמַשְׂבִּיעַ לְכָל חַי רָצוֹן. בָּרוּךְ אַתָּה ה׳, הַזָּן אֶת הַכֹּל.',
       en: 'Blessed are You, Hashem our God, King of the universe, God Who nourishes us and the entire world in His goodness, with grace, kindness, abundance, and great mercy. He gives bread to all flesh, for His kindness is everlasting. In His great goodness we have never lacked, and may we never lack, sustenance forever and ever; for He is God Who nourishes and sustains all, and His table is set for all. He has prepared sustenance and food for all His creatures whom He created in His mercy and abundant kindness, as it is said: “You open Your hand and satisfy every living thing with favor.” Blessed are You, Hashem, Who nourishes all.'
     },
     {
-      num: 'ב — בִּרְכַּת הָאָרֶץ (נוֹדֶה לְךָ)',
+      num: 'ב — הָאָרֶץ (נוֹדֶה לְךָ)',
       he: 'נוֹדֶה לְךָ ה׳ אֱלֹהֵינוּ עַל שֶׁהִנְחַלְתָּ לַאֲבוֹתֵינוּ אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה, בְּרִית וְתוֹרָה, חַיִּים וּמָזוֹן. עַל שֶׁהוֹצֵאתָנוּ מֵאֶרֶץ מִצְרַיִם וּפְדִיתָנוּ מִבֵּית עֲבָדִים, וְעַל בְּרִיתְךָ שֶׁחָתַמְתָּ בִּבְשָׂרֵנוּ, וְעַל תּוֹרָתְךָ שֶׁלִּמַּדְתָּנוּ, וְעַל חֻקֵּי רְצוֹנְךָ שֶׁהוֹדַעְתָּנוּ, וְעַל חַיִּים וּמָזוֹן שֶׁאַתָּה זָן וּמְפַרְנֵס אוֹתָנוּ. וְעַל הַכֹּל ה׳ אֱלֹהֵינוּ אֲנַחְנוּ מוֹדִים לָךְ וּמְבָרְכִים אֶת שְׁמֶךָ, כָּאָמוּר: וְאָכַלְתָּ וְשָׂבָעְתָּ וּבֵרַכְתָּ אֶת ה׳ אֱלֹהֶיךָ עַל הָאָרֶץ הַטּוֹבָה אֲשֶׁר נָתַן לָךְ. בָּרוּךְ אַתָּה ה׳, עַל הָאָרֶץ וְעַל הַמָּזוֹן.',
       en: 'We thank You, Hashem our God, for having bequeathed to our ancestors a desirable, good, and spacious land; covenant and Torah; life and food. For bringing us out of the land of Egypt and redeeming us from the house of bondage; for Your covenant that You sealed in our flesh; for Your Torah that You taught us; for the laws of Your will that You made known to us; and for the life and food with which You nourish and sustain us. For everything, Hashem our God, we thank You and bless Your Name, as it is said: “And you shall eat and be satisfied, and bless Hashem your God for the good land He has given you.” Blessed are You, Hashem, for the land and for the food.'
     },
@@ -196,6 +196,7 @@
         {
           id: 'birkat-hamazon',
           title: 'בִּרְכַּת הַמָּזוֹן',
+          unit: { label: 'בְּרָכָה', acc: 'הַבְּרָכָה', plural: 'הַבְּרָכוֹת', hint: 'נְקֻדָּה עִקָּרִית' },
           sefariaRef: 'Birkat_HaMazon',
           desc: 'אַרְבַּע הַבְּרָכוֹת הָרִאשׁוֹנוֹת (יוֹם חוֹל, לְלֹא תּוֹסָפוֹת).',
           chapters: [
@@ -214,6 +215,7 @@
         {
           id: 'mesillat-yesharim',
           title: 'מְסִלַּת יְשָׁרִים',
+          unit: { label: 'פִּסְקָה', acc: 'הַפִּסְקָה', plural: 'הַפְּסָקוֹת', hint: 'נְקֻדָּה עִקָּרִית' },
           sefariaRef: 'Mesillat_Yesharim',
           desc: 'הַדֶּרֶךְ לְתִקּוּן הַמִּדּוֹת וְלַעֲבוֹדַת ה׳.',
           chapters: [

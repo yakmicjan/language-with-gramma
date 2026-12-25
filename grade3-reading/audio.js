@@ -7,6 +7,20 @@
   let isReading = false;
   let onDoneCb = null;
 
+  // iOS / Mobile speechSynthesis gesture unlock
+  let speechUnlocked = false;
+  function unlockSpeechOnce() {
+    if (speechUnlocked || !('speechSynthesis' in window)) return;
+    speechUnlocked = true;
+    try {
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockSpeechOnce, { once: true, passive: true });
+  document.addEventListener('touchstart', unlockSpeechOnce, { once: true, passive: true });
+
   function ensureCtx() {
     if (!audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;

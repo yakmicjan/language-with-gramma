@@ -23,8 +23,8 @@
     </div>
 
     <div class="bm-nav-actions">
-      <a class="bm-pill bm-link" href="../grade3-reading/index.html">📚 סִפְרִיָּה לִילָדִים</a>
-      <a class="bm-pill bm-link" href="../shoresh-lab/index.html">🧪 מַעְבֶּדֶת שׁוֹרָשִׁים</a>
+      <a class="bm-pill bm-link" href="../index.html">🏠 דַּף הַבַּיִת</a>
+      <button id="bmSettingsBtn" class="bm-pill bm-link" type="button">⚙️ הַגְדָּרוֹת וְגִבּוּי</button>
       <button id="bmFlashcardsBtn" class="bm-pill bm-gold" type="button">
         <span>🃏 כַּרְטִיסִיּוֹת</span>
         <span id="bmFcCount" class="bm-chip no-hover-wrap">0</span>
@@ -230,6 +230,31 @@
         <button id="bmCloseSeals" class="bm-x" type="button">✕</button>
       </div>
       <div id="bmSealsGrid" class="bm-seals-grid"></div>
+    </div>
+  </div>
+
+  <!-- Settings: profiles + family code + backup -->
+  <div id="bmSettingsModal" class="bm-modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="bm-modal-card">
+      <div class="bm-modal-hdr">
+        <h2>הַגְדָּרוֹת וְגִבּוּי</h2>
+        <button id="bmCloseSettings" class="bm-x" type="button">✕</button>
+      </div>
+      <div class="bm-settings-body">
+        <h3>לוֹמְדִים</h3>
+        <div id="bmManageList"></div>
+        <h3>קוֹד מִשְׁפָּחָה</h3>
+        <div class="bm-manage-row">
+          <input id="bmFamilyCodeInput" type="text" maxlength="40" placeholder="family-code" dir="ltr" class="no-hover-wrap" />
+          <button id="bmSaveFamilyCode" class="bm-pill bm-gold" type="button">שְׁמֹר</button>
+        </div>
+        <h3>גִּבּוּי וְשִׁחְזוּר</h3>
+        <div class="bm-manage-row">
+          <button id="bmExportBtn" class="bm-pill bm-navy" type="button">⬇ הוֹרֵד גִּבּוּי</button>
+          <label class="bm-pill bm-gold" style="cursor:pointer">⬆ מַזֵּג גִּבּוּי<input id="bmImportFile" type="file" accept=".json,application/json" hidden /></label>
+        </div>
+        <div id="bmBackupMsg" class="bm-quiz-fb hidden no-hover-wrap"></div>
+      </div>
     </div>
   </div>
 
