@@ -380,7 +380,7 @@
       biblical: '“כִּי מְכַבְּדַי אֲכַבֵּד וּבֹזַי יֵקָלּוּ” (1 Samuel 2:30) — “For those who honor Me I will honor, and those who despise Me will be disgraced.”',
       daily: ['בִּזָּיוֹן (bizayon) — disgrace / humiliation', 'לְבַזּוֹת (levazot) — to humiliate / degrade', 'בָּזוּי (bazuy) — despised / shameful'],
       related: 'בִּזָּיוֹן (disgrace) • מְבַזֶּה (one who disgraces) • נִבְזֶה (despicable)',
-      matchTerms: ['בזה', 'בוזה', 'בוזים', 'בזו', 'לבזות', 'מבזה', 'המבזה', 'בזיון', 'בבזיון', 'שבזהו', 'כשבזהו', 'יתבזו', 'המבזות', 'בזוי']
+      matchTerms: ['בוזה', 'בוזים', 'בזו', 'לבזות', 'מבזה', 'המבזה', 'בזיון', 'בבזיון', 'שבזהו', 'כשבזהו', 'יתבזו', 'המבזות', 'בזוי']
     },
     'נ–ד–ה': {
       key: 'נ–ד–ה',
@@ -480,7 +480,7 @@
       biblical: '“רְאֵה לִמַּדְתִּי אֶתְכֶם” (Deuteronomy 4:5) — “See, I have taught you.”',
       daily: ['לְהִתְרָאוֹת! (lehitra’ot!) — see you later!', 'רְאָיָה (re’ayah) — proof / evidence', 'רְאִיָּה (re’iyah) — vision / sight'],
       related: 'רָאוּי (fitting/worthy) • רְאָיָה (proof) • מַרְאֶה (appearance) • נִרְאֶה (seems/appears)',
-      matchTerms: ['ראה', 'ראו', 'ראהו', 'רואה', 'הרואה', 'רואים', 'ראיתם', 'יראה', 'יראו', 'יראהו', 'ראוי', 'וראוי', 'ראויה', 'ראויין', 'שראוי', 'כראוי', 'ראיה', 'ונראים', 'הראני', 'התראה']
+      matchTerms: ['ראה', 'ראו', 'ראהו', 'רואה', 'הרואה', 'רואים', 'ראיתם', 'יראו', 'יראהו', 'ראוי', 'וראוי', 'ראויה', 'ראויין', 'שראוי', 'כראוי', 'ראיה', 'ונראים', 'הראני', 'התראה']
     },
     'ש–א–ל': {
       key: 'ש–א–ל',
@@ -770,7 +770,7 @@
       biblical: '“וַיָּבֹא מֹשֶׁה” — “And Moshe came.”',
       daily: ['בּוֹא! (bo!) — come!', 'בָּרוּךְ הַבָּא — welcome!', 'לְהָבִיא (lehavi) — to bring'],
       related: 'בּוֹא (coming) • מָבוֹא (introduction/entry) • מֵבִיא (brings) • תְּבוּאָה (produce/grain)',
-      matchTerms: ['בא', 'באים', 'הבאי', 'הבאין', 'יבוא', 'שיבוא', 'שיבואו', 'כשיבואו', 'מביא', 'מביאו', 'הביא', 'המביאין', 'שמביאין']
+      matchTerms: ['בא', 'באים', 'הבאין', 'יבוא', 'שיבוא', 'שיבואו', 'כשיבואו', 'מביא', 'מביאו', 'הביא', 'המביאין', 'שמביאין']
     },
     'ש–ת–ק': {
       key: 'ש–ת–ק',
@@ -950,7 +950,7 @@
       biblical: '“לְשׁוֹן הַקֹּדֶשׁ” — the Holy Tongue (Hebrew).',
       daily: ['בִּלְשׁוֹן עִבְרִית — in the Hebrew language', 'לָשׁוֹן הָרָע — slander / evil speech', 'בַּלְשָׁן (balshan) — linguist'],
       related: 'לָשׁוֹן (tongue/language) • בַּלְשָׁן (linguist) • מִלּוֹן (dictionary, from מִלָּה)',
-      matchTerms: ['לשון', 'לשונך', 'בלשון', 'שפה', 'שפתי']
+      matchTerms: ['לשון', 'לשונך', 'בלשון']
     },
     'פ–ת–ח': {
       key: 'פ–ת–ח',
@@ -1200,7 +1200,7 @@
       biblical: '“וְשַׂמְתֶּם אֶת דְּבָרַי אֵלֶּה עַל לְבַבְכֶם” (Deuteronomy 11:18) — “Place these words upon your heart.”',
       daily: ['שִׂים לֵב! (sim lev!) — pay attention!', 'לָשִׂים (lasim) — to put/place', 'תְּשׂוּמַת לֵב — attention'],
       related: 'תְּשׂוּמַת לֵב (attention) • מֵשִׂים (places/appoints)',
-      matchTerms: ['שם', 'ישים', 'שישים', 'המשים']
+      matchTerms: ['ישים', 'שישים', 'המשים']
     },
     'י–כ–ל': {
       key: 'י–כ–ל',
