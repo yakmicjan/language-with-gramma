@@ -763,7 +763,23 @@
         parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library</h4><p style="color:#64748b;font-size:13.5px">Open more chapters on the shelves to automatically discover where this word appears.</p></div>`);
       }
 
+      // Personal Flashcard Note (stored in adult.notes['fc:<id>'] so it syncs with Firebase automatically!)
+      const noteKey = 'fc:' + card.id;
+      const savedFcNote = (getProfile().adult.notes || {})[noteKey] || '';
+      parts.push(`<div class="bm-rich-sec"><h4>✒️ Personal Note</h4><textarea id="bmFcNoteInput" class="bm-fc-note-area" rows="2" placeholder="Write your own note, mnemonic, or question for this card…">${savedFcNote.replace(/</g, '&lt;')}</textarea></div>`);
+
       richPanel.innerHTML = parts.join('');
+      const fcNoteEl = $('bmFcNoteInput');
+      if (fcNoteEl) {
+        fcNoteEl.addEventListener('input', () => {
+          const adult = getProfile().adult;
+          const val = fcNoteEl.value.trim();
+          stamp(adult, 'note:' + noteKey);
+          if (val) adult.notes[noteKey] = val;
+          else delete adult.notes[noteKey];
+          saveProfiles();
+        });
+      }
       richPanel.querySelectorAll('.bm-src-item').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const s = sources[Number(btn.dataset.srcIdx)];
@@ -809,19 +825,34 @@
     $('bmRateGood').onclick = () => rate('good');
     $('bmRateEasy').onclick = () => rate('easy');
 
-    // Deck list
+    // Deck list (collapsed by default, clickable to open any card directly)
+    const allDeck = getProfile().adult.flashcards;
+    const deckTotalEl = $('bmFcDeckTotal');
+    if (deckTotalEl) deckTotalEl.textContent = String(allDeck.length);
+
     const deckList = $('bmFcDeckList');
     deckList.innerHTML = '';
-    getProfile().adult.flashcards.forEach((c) => {
+    allDeck.forEach((c) => {
       const row = document.createElement('div');
-      row.className = 'bm-fc-row';
-      row.innerHTML = `<div><strong>${fmtHe(c.word)}</strong> <small class="no-hover-wrap" style="color:#64748b">(${c.meaning})</small></div>`;
+      row.className = 'bm-fc-row' + (c.id === card.id ? ' current' : '');
+      const hasNote = Boolean((getProfile().adult.notes || {})['fc:' + c.id]);
+      row.innerHTML = `<div><strong>${fmtHe(c.word)}</strong>${hasNote ? ' <span title="Has note">✒️</span>' : ''} <small class="no-hover-wrap" style="color:#64748b">(${c.meaning})</small></div>`;
+      row.addEventListener('click', () => {
+        core.playClick();
+        fcFilter = 'all';
+        fcOrderIds = [];
+        const targetIdx = getProfile().adult.flashcards.findIndex((x) => x.id === c.id);
+        fcIdx = targetIdx >= 0 ? targetIdx : 0;
+        renderFlashcards();
+        $('bmFlashcard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
       const rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'bm-pill bm-danger';
       rm.style.padding = '3px 9px';
       rm.textContent = '✕';
-      rm.addEventListener('click', () => {
+      rm.addEventListener('click', (ev) => {
+        ev.stopPropagation();
         const adult = getProfile().adult;
         adult.flashcards = adult.flashcards.filter((x) => x.id !== c.id);
         saveProfiles();
@@ -976,6 +1007,15 @@
         renderFlashcards();
       });
     });
+    const deckToggle = $('bmFcDeckToggle');
+    if (deckToggle) {
+      deckToggle.addEventListener('click', () => {
+        core.playClick();
+        const hidden = $('bmFcDeckList').classList.toggle('hidden');
+        deckToggle.setAttribute('aria-expanded', String(!hidden));
+        $('bmFcDeckArrow').textContent = hidden ? '▾' : '▴';
+      });
+    }
     $('bmFcShuffleBtn').addEventListener('click', () => {
       core.playClick();
       const ids = getFcList().map((c) => c.id);

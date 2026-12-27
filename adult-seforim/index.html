@@ -26,7 +26,7 @@
       <a class="bm-pill bm-link" href="../index.html">🏠 דַּף הַבַּיִת</a>
       <button id="bmSettingsBtn" class="bm-pill bm-link" type="button">⚙️ הַגְדָּרוֹת וְגִבּוּי</button>
       <button id="bmFlashcardsBtn" class="bm-pill bm-gold" type="button">
-        <span>🃏 כַּרְטִיסִיּוֹת</span>
+        <span>🗂️ כַּרְטִיסִיּוֹת</span>
         <span id="bmFcCount" class="bm-chip no-hover-wrap">0</span>
       </button>
       <button id="bmSealsBtn" class="bm-pill bm-navy" type="button">
@@ -159,7 +159,7 @@
     </div>
 
     <div id="bmFcEmpty" class="bm-empty-card hidden">
-      <div style="font-size:48px">🃏</div>
+      <div style="font-size:48px">🗂️</div>
       <h3>אֵין כַּרְטִיסִיּוֹת מַמְתִּינוֹת כָּעֵת</h3>
       <p>לְחַץ עַל כָּל מִלָּה בְּתוֹךְ הָרַמְבַּ״ם כְּדֵי לְהוֹסִיף אוֹתָהּ לַחֲפִיסָה.</p>
       <button id="bmFcGoReadBtn" class="bm-cta" type="button">חֲזָרָה לַסִּפְרִיָּה</button>
@@ -198,8 +198,11 @@
       <section id="bmFcRichPanel" class="bm-rich-panel hidden no-hover-wrap" dir="ltr"></section>
 
       <div class="bm-fc-deck-box">
-        <h4>כָּל הַמִּלִּים בַּחֲפִיסָה</h4>
-        <div id="bmFcDeckList" class="bm-fc-deck-list"></div>
+        <button id="bmFcDeckToggle" class="bm-fc-deck-toggle" type="button" aria-expanded="false">
+          <span>כָּל הַמִּלִּים בַּחֲפִיסָה (<span id="bmFcDeckTotal" class="no-hover-wrap">0</span>)</span>
+          <span id="bmFcDeckArrow" class="no-hover-wrap">▾</span>
+        </button>
+        <div id="bmFcDeckList" class="bm-fc-deck-list hidden"></div>
       </div>
     </div>
   </main>

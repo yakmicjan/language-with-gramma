@@ -782,9 +782,22 @@ html, body {
 .bm-src-ref { font-family: var(--font-he); font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
 .bm-src-snip { font-family: var(--font-he); font-size: 17px; color: #111827; line-height: 1.6; }
 .bm-src-snip mark { background: #fef08a; padding: 0 3px; border-radius: 3px; font-weight: 700; }
-.bm-fc-deck-box { width: min(760px, 96vw); background: var(--white); border: 1.5px solid var(--border); border-radius: 16px; padding: 16px 20px; }
-.bm-fc-deck-box h4 { margin: 0 0 10px; font-size: 19px; color: var(--navy); }
-.bm-fc-deck-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.bm-fc-deck-box { width: min(760px, 96vw); background: var(--white); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px 18px; }
+.bm-fc-deck-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-he);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer;
+}
+.bm-fc-deck-list { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 .bm-fc-row {
   border: 1.5px solid #e5dccb;
   background: #faf6ee;
@@ -794,6 +807,22 @@ html, body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.bm-fc-row:hover { background: #fef9e7; border-color: var(--gold-border); }
+.bm-fc-row.current { border-color: var(--navy); background: #eef2f7; }
+.bm-fc-note-area {
+  width: 100%;
+  border: 1.5px solid #d6cbb8;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: var(--font-ui);
+  font-size: 14.5px;
+  line-height: 1.5;
+  background: #fcfaf5;
+  color: var(--ink);
+  resize: vertical;
 }
 
 /* Pinned Word Study Card */
