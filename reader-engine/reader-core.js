@@ -639,7 +639,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `language-with-gramma-${safeCode}-${datePart}.json`;
+    a.download = `shaar-halashon-${safeCode}-${datePart}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -655,7 +655,7 @@
       return { ok: false, error: 'Invalid backup file (could not read JSON).' };
     }
     if (!incoming || incoming.format !== 'lwg-family-backup-v1' || !Array.isArray(incoming.profiles)) {
-      return { ok: false, error: 'This file is not a Language with Gramma backup.' };
+      return { ok: false, error: 'This file is not a Shaar HaLashon backup.' };
     }
 
     const localCode = getFamilyCode();
