@@ -313,9 +313,10 @@
         </div>
       `;
 
-      // Render clickable + hoverable Hebrew words
+      // Render clickable + hoverable Hebrew words (plus phrase detection!)
       const textEl = card.querySelector('.bm-hal-text');
       const displayStr = fmtHe(hal.he);
+      const createdToks = [];
       displayStr.split(/(\s+)/).forEach((tok) => {
         if (/[\u0590-\u05FF]/.test(tok)) {
           const sp = document.createElement('span');
@@ -326,10 +327,24 @@
             openWordCard(tok, sp);
           });
           textEl.appendChild(sp);
+          createdToks.push(sp);
         } else {
           textEl.appendChild(document.createTextNode(tok));
         }
       });
+      const phrasesApi = window.ReaderEngine && window.ReaderEngine.phrases;
+      if (phrasesApi && createdToks.length >= 2) {
+        const spans = phrasesApi.findPhraseSpans(createdToks.map((t) => t.textContent), dict);
+        spans.forEach((sp, sIdx) => {
+          const pid = `bm-${idx}-${sIdx}`;
+          for (let k = sp.start; k <= sp.end; k++) {
+            createdToks[k].classList.add('hw-phrase');
+            createdToks[k].dataset.phraseId = pid;
+            createdToks[k].dataset.phraseText = sp.text;
+            createdToks[k].dataset.phraseEn = sp.meaning;
+          }
+        });
+      }
 
       // Highlighting buttons
       card.querySelectorAll('.hl-dot').forEach((btn) => {
@@ -408,17 +423,22 @@
     if (!clean) return;
     const info = dict.lookupFull(clean);
     const vf = roots.lookupVerbFamily(clean);
+    const phraseEn = el.dataset && el.dataset.phraseEn;
+    const phraseText = el.dataset && el.dataset.phraseText;
 
     pinnedWordObj = {
-      word: clean,
-      meaning: info ? info.meaning : 'Hebrew term',
-      vf
+      word: phraseEn ? phraseText : clean,
+      meaning: phraseEn ? `${phraseEn} (${clean}: ${info ? info.meaning : 'Hebrew term'})` : (info ? info.meaning : 'Hebrew term'),
+      vf: phraseEn ? null : vf
     };
 
-    $('bmWcWord').textContent = clean;
-    $('bmWcMeaning').textContent = pinnedWordObj.meaning;
+    $('bmWcWord').textContent = phraseEn ? phraseText : clean;
+    $('bmWcMeaning').textContent = phraseEn ? phraseEn : pinnedWordObj.meaning;
 
-    if (vf) {
+    if (phraseEn) {
+      $('bmWcRoot').innerHTML = `<strong>מִלָּה בַּבִּטּוּי:</strong> ${clean} — <span dir="ltr">${info ? info.meaning : ''}</span>`;
+      $('bmWcRoot').classList.remove('hidden');
+    } else if (vf) {
       $('bmWcRoot').innerHTML = `<strong>שׁוֹרֶשׁ:</strong> ${vf.root} (${vf.meaning}) • ${vf.pastM} / ${vf.presentM} / ${vf.futureM}`;
       $('bmWcRoot').classList.remove('hidden');
     } else if (info && info.prefixHint) {
@@ -429,7 +449,7 @@
     }
 
     syncWcFlashBtn();
-    core.speakOnce(clean, 'he', prefs.rate);
+    core.speakOnce(phraseEn ? phraseText : clean, 'he', prefs.rate);
 
     const rect = el.getBoundingClientRect();
     const w = 290;

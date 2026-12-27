@@ -128,7 +128,7 @@
     'בדרכיו': 'in His ways',
     'בדרכים': 'on the roads / in ways',
     'בה': 'in her / in it',
-    'בהבל': 'in vanity / futility',
+    'בהבל': 'in breath / vapor / vanity',
     'בהבליהם': 'in their futilities',
     'בהויתו': 'in its being / existence',
     'בהן': 'in them (f.)',

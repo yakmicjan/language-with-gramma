@@ -45,6 +45,34 @@ html, body {
   background: rgba(212, 162, 76, 0.24);
 }
 
+.hw-phrase {
+  border-bottom: 2px dotted rgba(180, 83, 9, 0.52);
+  padding-bottom: 1px;
+}
+
+.hw-phrase-active {
+  background: rgba(212, 162, 76, 0.30);
+  border-radius: 4px;
+}
+
+.re-tip-phrase {
+  font-size: 14px;
+  font-weight: 800;
+  color: #fde68a;
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+.re-tip-ph-he {
+  font-family: var(--font-he);
+  font-size: 16px;
+}
+.re-tip-sub {
+  font-size: 12px;
+  color: #e2e8f0;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  padding-top: 3px;
+}
+
 .re-hover-tip {
   position: fixed;
   z-index: 120;

@@ -232,19 +232,42 @@
     let cur;
     while ((cur = walker.nextNode())) textNodes.push(cur);
 
+    let phraseSeq = 0;
+    const phrasesApi = window.ReaderEngine && window.ReaderEngine.phrases;
+    const dictApi = window.ReaderEngine && window.ReaderEngine.dict;
+
+    function tagPhraseTokens(tokenEls) {
+      if (!phrasesApi || tokenEls.length < 2) return;
+      const spans = phrasesApi.findPhraseSpans(tokenEls.map((el) => el.textContent), dictApi);
+      spans.forEach((sp) => {
+        phraseSeq += 1;
+        const pid = `ph-${phraseSeq}`;
+        for (let k = sp.start; k <= sp.end; k++) {
+          const el = tokenEls[k];
+          el.classList.add('hw-phrase');
+          el.dataset.phraseId = pid;
+          el.dataset.phraseText = sp.text;
+          el.dataset.phraseEn = sp.meaning;
+        }
+      });
+    }
+
     textNodes.forEach((tn) => {
       const parts = tn.nodeValue.split(/(\s+)/);
       const frag = document.createDocumentFragment();
+      const created = [];
       parts.forEach((part) => {
         if (/[\u0590-\u05FF]/.test(part)) {
           const span = document.createElement('span');
           span.className = 'hw-tok';
           span.textContent = part;
           frag.appendChild(span);
+          created.push(span);
         } else {
           frag.appendChild(document.createTextNode(part));
         }
       });
+      tagPhraseTokens(created);
       if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
     });
   }
@@ -261,10 +284,15 @@
     let timer = null;
     let activeTarget = null;
 
+    function clearPhraseActive() {
+      document.querySelectorAll('.hw-phrase-active').forEach((el) => el.classList.remove('hw-phrase-active'));
+    }
+
     function hide() {
       clearTimeout(timer);
       timer = null;
       activeTarget = null;
+      clearPhraseActive();
       tip.classList.add('hidden');
     }
 
@@ -277,12 +305,22 @@
       const info = dict.lookupFull(raw, opts.extraVocab ? opts.extraVocab() : null);
       const showRoot = opts.getDepth ? opts.getDepth() === 'root' : true;
       const vf = showRoot && roots ? roots.lookupVerbFamily(raw) : null;
+      const phraseEn = el.dataset && el.dataset.phraseEn;
+      const phraseText = el.dataset && el.dataset.phraseText;
 
-      if (!info && !vf) return;
+      if (!info && !vf && !phraseEn) return;
+
+      clearPhraseActive();
+      if (el.dataset && el.dataset.phraseId) {
+        document.querySelectorAll(`.hw-tok[data-phrase-id="${el.dataset.phraseId}"]`).forEach((p) => p.classList.add('hw-phrase-active'));
+      }
 
       let html = '';
+      if (phraseEn) {
+        html += `<div class="re-tip-phrase"><span class="re-tip-ph-he" dir="rtl">${phraseText}</span> — ${phraseEn}</div>`;
+      }
       if (info && info.meaning) {
-        html += `<div class="re-tip-en">${info.meaning}</div>`;
+        html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? raw + ': ' : ''}${info.meaning}</div>`;
       }
       if (vf) {
         html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${vf.root}</strong> (${vf.meaning})</div>`;
