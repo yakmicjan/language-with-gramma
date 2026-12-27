@@ -1466,7 +1466,17 @@
     profiles = core.loadProfiles();
     activeProfileId = core.getActiveProfileId(profiles);
     profiles.forEach((p) => normalizeAdultFlashcards(p.adult));
-    refreshAll();
+    renderProfileBar();
+    updateHeaderCounts();
+    renderLibrary();
+    // Do NOT re-render the study view or flashcard view while the user is reading/typing
+    // (re-rendering flips an open flashcard back to the front and hides its panel!)
+    const fcActive = $('bmFlashcardsView').classList.contains('active');
+    const isFlipped = $('bmFlashcard').classList.contains('flipped');
+    const typingNote = document.activeElement && (document.activeElement.id === 'bmFcNoteInput' || document.activeElement.tagName === 'TEXTAREA');
+    if (fcActive && !isFlipped && !typingNote) {
+      renderFlashcards();
+    }
   });
 
   // Init
