@@ -154,43 +154,75 @@
     };
   }
 
+  function normalizeProgress(parsed) {
+    if (!parsed || typeof parsed !== 'object') return makeFreshProgress();
+    const legacyStickers = Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [];
+    const pr = parsed.prizes && typeof parsed.prizes === 'object' ? parsed.prizes : {};
+    const bubblePrizes = Array.isArray(pr.bubble) && pr.bubble.length > 0
+      ? pr.bubble
+      : [...legacyStickers];
+    const mt = parsed.meters && typeof parsed.meters === 'object' ? parsed.meters : {};
+    const st = parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {};
+
+    return {
+      totalPops: Number(parsed.totalPops) || 0,
+      roundsCompleted: Number(parsed.roundsCompleted) || 0,
+      currentRoundPops: Number(parsed.currentRoundPops) || 0,
+      unlockedStickers: bubblePrizes,
+      prizes: {
+        bubble: bubblePrizes,
+        frog: Array.isArray(pr.frog) ? pr.frog : [],
+        memory: Array.isArray(pr.memory) ? pr.memory : [],
+        flashlight: Array.isArray(pr.flashlight) ? pr.flashlight : []
+      },
+      meters: {
+        bubble: Number(mt.bubble !== undefined ? mt.bubble : parsed.currentRoundPops) || 0,
+        frog: Number(mt.frog) || 0,
+        memory: Number(mt.memory) || 0,
+        flashlight: Number(mt.flashlight) || 0
+      },
+      stats: {
+        bubble: Number(st.bubble !== undefined ? st.bubble : parsed.totalPops) || 0,
+        frog: Number(st.frog) || 0,
+        memory: Number(st.memory) || 0,
+        flashlight: Number(st.flashlight) || 0
+      }
+    };
+  }
+
+  function hasAnyLettersData(lp) {
+    if (!lp) return false;
+    if ((lp.totalPops || 0) > 0 || (lp.roundsCompleted || 0) > 0) return true;
+    const pr = lp.prizes || {};
+    return ['bubble', 'frog', 'memory', 'flashlight'].some((g) => Array.isArray(pr[g]) && pr[g].length > 0);
+  }
+
   function loadProgress() {
+    const core = window.ReaderEngine && window.ReaderEngine.core;
+    if (core) {
+      const profiles = core.loadProfiles();
+      const activeId = core.getActiveProfileId(profiles);
+      const prof = profiles.find((p) => p.id === activeId) || profiles[0];
+      if (prof) {
+        if (!hasAnyLettersData(prof.letters)) {
+          try {
+            const raw = localStorage.getItem(PROGRESS_KEY);
+            if (raw) {
+              const legacy = normalizeProgress(JSON.parse(raw));
+              if (hasAnyLettersData(legacy)) {
+                prof.letters = legacy;
+                core.saveProfiles(profiles);
+              }
+            }
+          } catch (e) {}
+        }
+        return normalizeProgress(prof.letters);
+      }
+    }
     try {
       const raw = localStorage.getItem(PROGRESS_KEY);
       if (!raw) return makeFreshProgress();
-      const parsed = JSON.parse(raw);
-      const legacyStickers = Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : [];
-      const pr = parsed.prizes && typeof parsed.prizes === 'object' ? parsed.prizes : {};
-      const bubblePrizes = Array.isArray(pr.bubble) && pr.bubble.length > 0
-        ? pr.bubble
-        : [...legacyStickers];
-      const mt = parsed.meters && typeof parsed.meters === 'object' ? parsed.meters : {};
-      const st = parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {};
-
-      return {
-        totalPops: Number(parsed.totalPops) || 0,
-        roundsCompleted: Number(parsed.roundsCompleted) || 0,
-        currentRoundPops: Number(parsed.currentRoundPops) || 0,
-        unlockedStickers: bubblePrizes,
-        prizes: {
-          bubble: bubblePrizes,
-          frog: Array.isArray(pr.frog) ? pr.frog : [],
-          memory: Array.isArray(pr.memory) ? pr.memory : [],
-          flashlight: Array.isArray(pr.flashlight) ? pr.flashlight : []
-        },
-        meters: {
-          bubble: Number(mt.bubble !== undefined ? mt.bubble : parsed.currentRoundPops) || 0,
-          frog: Number(mt.frog) || 0,
-          memory: Number(mt.memory) || 0,
-          flashlight: Number(mt.flashlight) || 0
-        },
-        stats: {
-          bubble: Number(st.bubble !== undefined ? st.bubble : parsed.totalPops) || 0,
-          frog: Number(st.frog) || 0,
-          memory: Number(st.memory) || 0,
-          flashlight: Number(st.flashlight) || 0
-        }
-      };
+      return normalizeProgress(JSON.parse(raw));
     } catch (e) {
       return makeFreshProgress();
     }
@@ -201,6 +233,17 @@
       // Keep legacy fields synced for backwards compatibility
       progress.unlockedStickers = progress.prizes.bubble;
       progress.currentRoundPops = progress.meters.bubble;
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const activeId = core.getActiveProfileId(profiles);
+        const prof = profiles.find((p) => p.id === activeId) || profiles[0];
+        if (prof) {
+          prof.letters = normalizeProgress(progress);
+          prof.updatedAt = new Date().toISOString();
+          core.saveProfiles(profiles);
+        }
+      }
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
     } catch (e) {}
   }

@@ -409,6 +409,13 @@
         metaTimestamps: {},    // itemKey -> ISO string (for newest-wins smart merge!)
         flashcards: [],        // spaced-repetition deck
         seals: []              // unlocked illuminated manuscript seals
+      },
+      letters: {
+        totalPops: 0,
+        roundsCompleted: 0,
+        prizes: { bubble: [], frog: [], memory: [], flashlight: [] },
+        meters: { bubble: 0, frog: 0, memory: 0, flashlight: 0 },
+        stats: { bubble: 0, frog: 0, memory: 0, flashlight: 0 }
       }
     };
   }
@@ -423,6 +430,19 @@
     p.adult.metaTimestamps = p.adult.metaTimestamps || {};
     p.adult.flashcards = Array.isArray(p.adult.flashcards) ? p.adult.flashcards : [];
     p.adult.seals = Array.isArray(p.adult.seals) ? p.adult.seals : [];
+    if (!p.letters || typeof p.letters !== 'object') {
+      p.letters = { totalPops: 0, roundsCompleted: 0, prizes: { bubble: [], frog: [], memory: [], flashlight: [] }, meters: { bubble: 0, frog: 0, memory: 0, flashlight: 0 }, stats: { bubble: 0, frog: 0, memory: 0, flashlight: 0 } };
+    }
+    p.letters.totalPops = Number(p.letters.totalPops) || 0;
+    p.letters.roundsCompleted = Number(p.letters.roundsCompleted) || 0;
+    p.letters.prizes = p.letters.prizes || {};
+    p.letters.meters = p.letters.meters || {};
+    p.letters.stats = p.letters.stats || {};
+    ['bubble', 'frog', 'memory', 'flashlight'].forEach((g) => {
+      p.letters.prizes[g] = Array.isArray(p.letters.prizes[g]) ? p.letters.prizes[g] : [];
+      p.letters.meters[g] = Number(p.letters.meters[g]) || 0;
+      p.letters.stats[g] = Number(p.letters.stats[g]) || 0;
+    });
     return p;
   }
 
@@ -463,7 +483,8 @@
             badges: Array.isArray(p.badges) ? p.badges : [],
             stickers: Array.isArray(p.stickers) ? p.stickers : [],
             flashcards: Array.isArray(p.flashcards) ? p.flashcards : [],
-            adult: p.adult
+            adult: p.adult,
+            letters: p.letters
           }));
         }
       }
@@ -564,7 +585,20 @@
         highlights: Object.assign({}, loc.adult.highlights),
         notes: Object.assign({}, loc.adult.notes),
         metaTimestamps: Object.assign({}, loc.adult.metaTimestamps)
+      },
+      letters: {
+        totalPops: Math.max(loc.letters.totalPops, inc.letters.totalPops),
+        roundsCompleted: Math.max(loc.letters.roundsCompleted, inc.letters.roundsCompleted),
+        prizes: {},
+        meters: {},
+        stats: {}
       }
+    });
+
+    ['bubble', 'frog', 'memory', 'flashlight'].forEach((g) => {
+      merged.letters.prizes[g] = unionStrings(loc.letters.prizes[g], inc.letters.prizes[g]);
+      merged.letters.meters[g] = Math.max(loc.letters.meters[g], inc.letters.meters[g]);
+      merged.letters.stats[g] = Math.max(loc.letters.stats[g], inc.letters.stats[g]);
     });
 
     // Completed chapters: best score, total/max attempts, fewest hovers, latest timestamp
