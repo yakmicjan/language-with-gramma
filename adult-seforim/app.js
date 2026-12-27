@@ -404,7 +404,46 @@
   // ==========================================================
   function cardKeyForWord(word, vf) {
     if (vf) return `root:${vf.root}`;
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    const rc = richApi ? richApi.findRichCard(word, vf) : null;
+    if (rc) return `root:${rc.root}`;
     return roots.stripNiqqud(word);
+  }
+
+  function dedupeAdultFlashcards(adult) {
+    if (!adult || !Array.isArray(adult.flashcards)) return false;
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    const seen = Object.create(null);
+    const out = [];
+    let changed = false;
+    adult.flashcards.forEach((c) => {
+      if (!c) return;
+      const vf = c.vf || roots.lookupVerbFamily(c.word);
+      const rc = richApi ? richApi.findRichCard(c.word, vf) : null;
+      const canonId = rc ? `root:${rc.root}` : (vf ? `root:${vf.root}` : c.id);
+      if (canonId !== c.id) changed = true;
+      if (seen[canonId]) {
+        changed = true;
+        // Merge any note from the duplicate card into the canonical card's note
+        const oldNote = adult.notes && adult.notes['fc:' + c.id];
+        if (oldNote) {
+          const curNote = adult.notes['fc:' + canonId];
+          adult.notes['fc:' + canonId] = curNote ? `${curNote}\n${oldNote}` : oldNote;
+          delete adult.notes['fc:' + c.id];
+          stamp(adult, 'note:fc:' + canonId);
+        }
+        return;
+      }
+      const copy = Object.assign({}, c, { id: canonId });
+      if (rc) copy.word = rc.headword;
+      seen[canonId] = copy;
+      out.push(copy);
+    });
+    if (changed) {
+      adult.flashcards = out;
+      saveProfiles();
+    }
+    return changed;
   }
 
   function syncWcFlashBtn() {
@@ -697,6 +736,7 @@
   }
 
   function renderFlashcards() {
+    if (dedupeAdultFlashcards(getProfile().adult)) updateHeaderCounts();
     document.querySelectorAll('#bmFcFilterSeg button').forEach((b) => {
       b.classList.toggle('active', b.dataset.fcf === fcFilter);
     });
