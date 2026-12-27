@@ -204,7 +204,7 @@
       const activeId = core.getActiveProfileId(profiles);
       const prof = profiles.find((p) => p.id === activeId) || profiles[0];
       if (prof) {
-        if (!hasAnyLettersData(prof.letters)) {
+        if (!hasAnyLettersData(prof.letters) && !localStorage.getItem('lwg_letters_migrated_v1')) {
           try {
             const raw = localStorage.getItem(PROGRESS_KEY);
             if (raw) {
@@ -214,6 +214,8 @@
                 core.saveProfiles(profiles);
               }
             }
+            localStorage.setItem('lwg_letters_migrated_v1', '1');
+            localStorage.removeItem(PROGRESS_KEY);
           } catch (e) {}
         }
         return normalizeProgress(prof.letters);
@@ -242,6 +244,7 @@
           prof.letters = normalizeProgress(progress);
           prof.updatedAt = new Date().toISOString();
           core.saveProfiles(profiles);
+          return;
         }
       }
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
