@@ -129,16 +129,15 @@
   }
 
   window.LWGSpeech = {
+    STEPS: STEPS,
     getSpeed: function () { return speed; },
     setSpeed: function (v) { speed = v; try { localStorage.setItem(SPEED_KEY, String(v)); } catch (e) {} },
     clean: clean
   };
 
-  // ---- Floating buttons ----
+  // ---- Floating Home button only (Voice speed lives in Home -> Parents) ----
   function mount() {
     if (document.getElementById('lwgHomeFab')) return;
-    var he = /^he/i.test(document.documentElement.lang || '');
-
     var a = document.createElement('a');
     a.id = 'lwgHomeFab';
     a.href = '../index.html';
@@ -149,33 +148,6 @@
       'background:#fff;border:3px solid #6366f1;box-shadow:0 6px 16px rgba(0,0,0,.25);display:grid;place-items:center;' +
       'font-size:26px;text-decoration:none;opacity:.92;';
     document.body.appendChild(a);
-
-    var b = document.createElement('button');
-    b.id = 'lwgSpeedFab';
-    b.type = 'button';
-    b.title = 'Voice speed';
-    b.style.cssText = 'position:fixed;left:12px;bottom:72px;z-index:60;min-height:44px;padding:6px 12px;border-radius:999px;' +
-      'background:#fff;border:3px solid #10b981;box-shadow:0 6px 16px rgba(0,0,0,.25);font:700 14px "Segoe UI",system-ui,sans-serif;' +
-      'color:#065f46;cursor:pointer;opacity:.95;direction:ltr;';
-    function idx() {
-      var best = 0;
-      STEPS.forEach(function (st, i) { if (Math.abs(st.v - speed) < Math.abs(STEPS[best].v - speed)) best = i; });
-      return best;
-    }
-    function label() { b.textContent = '\uD83D\uDC22 Voice: ' + STEPS[idx()].label; }
-    label();
-    b.addEventListener('click', function () {
-      var next = STEPS[(idx() + 1) % STEPS.length];
-      window.LWGSpeech.setSpeed(next.v);
-      label();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        var u = new SpeechSynthesisUtterance(he ? '\u05E9\u05B8\u05C1\u05DC\u05D5\u05B9\u05DD, \u05D6\u05D5\u05B9 \u05D4\u05B7\u05E7\u05D5\u05B9\u05DC \u05E9\u05C1\u05B6\u05DC\u05B4\u05D9' : 'Hello! This is how I sound now.');
-        u.lang = he ? 'he-IL' : 'en-US';
-        setTimeout(function () { window.speechSynthesis.speak(u); }, 60);
-      }
-    });
-    document.body.appendChild(b);
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();

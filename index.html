@@ -46,7 +46,7 @@
   <div class="bar" id="profBar"></div>
 
   <main>
-    <a class="card c1" href="letter-playground/index.html"><div class="ico">🫧</div><h2>Letter Playground</h2><p>Bubble Pop, Hungry Frog, Flip &amp; Match and Flashlight Seek — Alphabet &amp; Alephbet.</p></a>
+    <a class="card c1" href="letter-playground/index.html"><div class="ico">🫧</div><h2>Kids Playground</h2><p>Bubble Pop, Hungry Frog, Flip &amp; Match and Flashlight Seek — Alphabet &amp; Alephbet.</p></a>
     <a class="card c2" href="grade3-reading/index.html"><div class="ico">📚</div><h2>Story Explorer Club</h2><p>Read-along stories from Starter to Grade 3 in English &amp; Hebrew, quizzes, scramble and flashcards.</p></a>
     <a class="card c3" href="shoresh-lab/index.html"><div class="ico">🧪</div><h2>Shoresh Lab</h2><p>50 Hebrew verbs: Time Machine, Shoresh Detective and Prefix Peeler.</p></a>
     <a class="card c4" href="adult-seforim/index.html"><div class="ico">🏛️</div><h2>בֵּית הַמִּדְרָשׁ</h2><p>Adult study hall: Rambam, Birkat HaMazon &amp; Mesillat Yesharim — read, highlight, quiz and flashcards.</p></a>
@@ -98,8 +98,42 @@
       par.onclick = () => {
         const a = 2 + Math.floor(Math.random() * 7), c = 3 + Math.floor(Math.random() * 6);
         if (Number(window.prompt(`Parents only: what is ${a} + ${c}?`)) === a + c) {
-          $('parentBody').innerHTML = '';
-          window.LWGSync.mountBackup($('parentBody'));
+          const body = $('parentBody');
+          body.innerHTML = '';
+          const speedBox = document.createElement('div');
+          speedBox.className = 'lwg-sync-box';
+          const SPEED_KEY = 'lwg_speech_speed_v1';
+          const STEPS = [{ v: 1, label: 'Normal' }, { v: 0.7, label: 'Slow' }, { v: 0.5, label: 'Slower' }, { v: 0.35, label: 'Slowest' }];
+          let cur = 1;
+          try { const sv = parseFloat(localStorage.getItem(SPEED_KEY)); if (sv > 0.2 && sv <= 1.5) cur = sv; } catch (e) {}
+          speedBox.innerHTML = '<h4>🐢 Kids Voice Speed</h4><p>Applies to Story Explorer Club, Shoresh Lab, and Kids Playground.</p><div class="lwg-row" id="homeSpeedRow"></div>';
+          const row = speedBox.querySelector('#homeSpeedRow');
+          const renderBtns = () => {
+            row.innerHTML = '';
+            STEPS.forEach((st) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'lwg-btn';
+              if (Math.abs(st.v - cur) < 0.05) { b.style.background = '#6366f1'; b.style.color = '#fff'; }
+              b.textContent = st.label;
+              b.onclick = () => {
+                cur = st.v;
+                try { localStorage.setItem(SPEED_KEY, String(st.v)); } catch (e) {}
+                renderBtns();
+                if ('speechSynthesis' in window) {
+                  window.speechSynthesis.cancel();
+                  const u = new SpeechSynthesisUtterance('Hello! This is how fast I will read.');
+                  u.lang = 'en-US';
+                  u.rate = st.v;
+                  setTimeout(() => window.speechSynthesis.speak(u), 60);
+                }
+              };
+              row.appendChild(b);
+            });
+          };
+          renderBtns();
+          body.appendChild(speedBox);
+          window.LWGSync.mountBackup(body);
           $('parentModal').classList.add('on');
         }
       };

@@ -272,7 +272,6 @@
   function setStudyTab(tab) {
     core.stopAudio();
     hideWordCard();
-    $('bmReadAloudBtn').textContent = '🔊 הַקְרָאָה';
     $('bmTabRead').classList.toggle('active', tab === 'read');
     $('bmTabQuiz').classList.toggle('active', tab === 'quiz');
     $('bmReadPanel').classList.toggle('active', tab === 'read');
@@ -449,7 +448,6 @@
     }
 
     syncWcFlashBtn();
-    core.speakOnce(phraseEn ? phraseText : clean, 'he', prefs.rate);
 
     const rect = el.getBoundingClientRect();
     const w = 290;
@@ -521,7 +519,6 @@
     $('bmQuizNum').textContent = `שְׁאֵלָה ${quizIdx + 1} מִתּוֹךְ ${quiz.length}`;
     $('bmQuizSkill').textContent = fmtHe(q.skill);
     $('bmQuizPrompt').textContent = fmtHe(q.prompt);
-    $('bmQuizHearBtn').onclick = () => core.speakOnce(q.prompt, 'he', prefs.rate);
     $('bmQuizFeedback').classList.add('hidden');
     $('bmQuizNextBtn').classList.add('hidden');
     $('bmQuizProofHint').classList.add('hidden');
@@ -771,7 +768,6 @@
     }
 
     $('bmFcCounter').textContent = `${fcIdx + 1} / ${list.length}`;
-    $('bmFcHearBtn').onclick = () => core.speakOnce(vf ? vf.presentM : decon.base, 'he', prefs.rate);
     $('bmFcRemoveBtn').onclick = () => {
       core.playClick();
       const adult = getProfile().adult;
@@ -906,40 +902,8 @@
       });
     });
 
-    $('bmReadAloudBtn').addEventListener('click', () => {
-      if (core.isReading()) {
-        core.stopAudio();
-        document.querySelectorAll('.bm-halachah.reading-now').forEach((el) => el.classList.remove('reading-now'));
-        $('bmReadAloudBtn').textContent = '🔊 הַקְרָאָה';
-        wrapAllHebrew($('bmReadAloudBtn'));
-        return;
-      }
-      const items = activeHalachot.map((h, idx) => ({ text: h.he, idx }));
-      $('bmReadAloudBtn').textContent = '⏹ עֲצֹר';
-      wrapAllHebrew($('bmReadAloudBtn'));
-      core.readSequence(
-        items,
-        'he',
-        prefs.rate,
-        (it) => {
-          document.querySelectorAll('.bm-halachah.reading-now').forEach((el) => el.classList.remove('reading-now'));
-          const card = document.querySelector(`.bm-halachah[data-h-idx="${it.idx}"]`);
-          if (card) {
-            card.classList.add('reading-now');
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        },
-        () => {
-          document.querySelectorAll('.bm-halachah.reading-now').forEach((el) => el.classList.remove('reading-now'));
-          $('bmReadAloudBtn').textContent = '🔊 הַקְרָאָה';
-          wrapAllHebrew($('bmReadAloudBtn'));
-        }
-      );
-    });
-
     // Pinned word card
     $('bmWcClose').addEventListener('click', hideWordCard);
-    $('bmWcHear').addEventListener('click', () => { if (pinnedWordObj) core.speakOnce(pinnedWordObj.word, 'he', prefs.rate); });
     $('bmWcFlash').addEventListener('click', () => {
       if (!pinnedWordObj) return;
       const adult = getProfile().adult;
