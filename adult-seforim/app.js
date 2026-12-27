@@ -717,20 +717,61 @@
 
     const card = list[fcIdx];
     const vf = card.vf || roots.lookupVerbFamily(card.word);
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    const srcApi = window.ReaderEngine && window.ReaderEngine.sourceIndex;
+    const rc = richApi ? richApi.findRichCard(card.word, vf) : null;
+    const decon = richApi ? richApi.deconstructWord(card.word) : { base: card.word, prefix: '' };
+
+    const frontWord = rc ? rc.headword : (vf ? vf.presentM : decon.base);
+    const rootLabel = rc ? rc.root : (vf ? vf.root : null);
+
     $('bmFlashcard').classList.remove('flipped');
-    $('bmFcRootChip').textContent = vf ? `שׁוֹרֶשׁ: ${vf.root}` : 'לְשׁוֹן הָרַמְבַּ״ם';
-    $('bmFcWord').textContent = fmtHe(vf ? vf.presentM : card.word);
-    $('bmFcMeaning').textContent = vf ? `to ${vf.meaning} (${card.meaning})` : card.meaning;
+    $('bmFcRootChip').textContent = rootLabel ? `שׁוֹרֶשׁ: ${rootLabel}` : (decon.prefix ? `לְלֹא תְּחִלִּית (${decon.prefix}־)` : 'מִלָּה בַּלִּמּוּד');
+    $('bmFcWord').textContent = fmtHe(frontWord);
+    $('bmFcMeaning').textContent = rc ? rc.core.split('.')[0] : (vf ? `to ${vf.meaning} (${card.meaning})` : card.meaning);
 
     if (vf) {
       $('bmFcTenses').textContent = `${fmtHe(vf.pastM)} • ${fmtHe(vf.presentM)} • ${fmtHe(vf.futureM)}`;
+      $('bmFcTenses').classList.remove('hidden');
+    } else if (rc && decon.prefix) {
+      $('bmFcTenses').textContent = `From text: ${fmtHe(card.word)} (prefix ${decon.prefix}־ removed)`;
       $('bmFcTenses').classList.remove('hidden');
     } else {
       $('bmFcTenses').classList.add('hidden');
     }
 
+    // Build Rich Card & Live Library Sources panel
+    const richPanel = $('bmFcRichPanel');
+    if (richPanel) {
+      const parts = [];
+      if (rc) {
+        parts.push(`<div class="bm-rich-sec"><h4>✨ Core Meaning (Root: ${rc.root})</h4><p>${rc.core}</p></div>`);
+        if (rc.biblical) {
+          parts.push(`<div class="bm-rich-sec"><h4>📜 Biblical &amp; Rabbinic Context</h4><p>${rc.biblical}</p></div>`);
+        }
+        if (Array.isArray(rc.daily) && rc.daily.length) {
+          parts.push(`<div class="bm-rich-sec"><h4>💬 Daily &amp; Modern Usage</h4><ul>${rc.daily.map((d) => `<li>${d}</li>`).join('')}</ul></div>`);
+        }
+        if (rc.related) {
+          parts.push(`<div class="bm-rich-sec"><h4>🌱 Related Nouns &amp; Verbs</h4><p>${rc.related}</p></div>`);
+        }
+      } else {
+        parts.push(`<div class="bm-rich-sec"><h4>Core Meaning</h4><p>${card.meaning}</p></div>`);
+      }
+
+      const sources = srcApi ? srcApi.findSources(decon.base || card.word, vf, rc, 6) : [];
+      if (sources.length) {
+        parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library (${sources.length})</h4><div class="bm-src-list">${sources.map((s) => `<div class="bm-src-item"><div class="bm-src-ref">${fmtHe(s.ref)}</div><div class="bm-src-snip">${fmtHe(s.snippetHtml)}</div></div>`).join('')}</div></div>`);
+      } else {
+        parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library</h4><p style="color:#64748b;font-size:13.5px">Open more chapters on the shelves to automatically discover where this word appears.</p></div>`);
+      }
+
+      richPanel.innerHTML = parts.join('');
+      richPanel.classList.add('hidden');
+    }
+
     $('bmFcCounter').textContent = `${fcIdx + 1} / ${list.length}`;
-    $('bmFcHearBtn').onclick = () => core.speakOnce(vf ? vf.presentM : card.word, 'he', prefs.rate);
+    $('bmFcHearBtn').onclick = () => core.speakOnce(vf ? vf.presentM : decon.base, 'he', prefs.rate);
     $('bmFcRemoveBtn').onclick = () => {
       core.playClick();
       const adult = getProfile().adult;
@@ -939,7 +980,9 @@
     });
     $('bmFlashcard').addEventListener('click', () => {
       core.playClick();
-      $('bmFlashcard').classList.toggle('flipped');
+      const flipped = $('bmFlashcard').classList.toggle('flipped');
+      const rp = $('bmFcRichPanel');
+      if (rp) rp.classList.toggle('hidden', !flipped);
     });
     document.querySelectorAll('#bmFcFilterSeg button').forEach((b) => {
       b.addEventListener('click', () => {
