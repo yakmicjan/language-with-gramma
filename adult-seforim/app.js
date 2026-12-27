@@ -10,7 +10,7 @@
   const SEFARIA_CACHE_KEY = 'bm_sefaria_cache_v2';
   try { localStorage.removeItem('bm_sefaria_cache_v1'); } catch (e) {}
 
-  let prefs = { nikud: true, hoverDepth: 'root', hoverDelayMs: 2000, rate: 0.85 };
+  let prefs = { nikud: true, hoverDepth: 'root', hoverDelayMs: 2000, rate: 0.85, noteDir: 'ltr' };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (saved) prefs = Object.assign(prefs, saved);
@@ -70,6 +70,19 @@
 
   function fmtHe(text) {
     return prefs.nikud ? text : roots.stripNiqqud(text);
+  }
+
+  function syncAllNoteDirs() {
+    const isRtl = prefs.noteDir === 'rtl';
+    document.querySelectorAll('.bm-note-box textarea, #bmFcNoteInput').forEach((ta) => {
+      ta.dir = isRtl ? 'rtl' : 'ltr';
+      ta.classList.toggle('is-rtl', isRtl);
+      ta.classList.toggle('is-ltr', !isRtl);
+      ta.placeholder = isRtl ? 'כְּתֹב הֶעָרָה אִישִׁית…' : 'Write a personal note…';
+    });
+    document.querySelectorAll('.bm-note-dir-btn').forEach((b) => {
+      b.textContent = isRtl ? 'עִב RTL ⇄' : 'EN LTR ⇄';
+    });
   }
 
   // ==========================================================
@@ -309,7 +322,11 @@
         <div class="bm-hal-text"></div>
         ${hal.en ? `<div class="bm-hal-en hidden no-hover-wrap">${hal.en}</div>` : ''}
         <div class="bm-note-box ${savedNote ? '' : 'hidden'}">
-          <textarea rows="2" placeholder="כְּתֹב הֶעָרָה אִישִׁית…">${savedNote}</textarea>
+          <div class="bm-note-dir-row no-hover-wrap" dir="ltr">
+            <span class="bm-note-lbl">✒️ Note</span>
+            <button type="button" class="bm-note-dir-btn" title="Switch note direction (English LTR / Hebrew RTL)">${prefs.noteDir === 'rtl' ? 'עִב RTL ⇄' : 'EN LTR ⇄'}</button>
+          </div>
+          <textarea rows="2" dir="${prefs.noteDir === 'rtl' ? 'rtl' : 'ltr'}" class="${prefs.noteDir === 'rtl' ? 'is-rtl' : 'is-ltr'}" placeholder="${prefs.noteDir === 'rtl' ? 'כְּתֹב הֶעָרָה אִישִׁית…' : 'Write a personal note…'}">${savedNote}</textarea>
         </div>
       `;
 
@@ -384,6 +401,15 @@
       const noteToggle = card.querySelector('.bm-note-toggle');
       const noteBox = card.querySelector('.bm-note-box');
       const textarea = noteBox.querySelector('textarea');
+      const noteDirBtn = noteBox.querySelector('.bm-note-dir-btn');
+      if (noteDirBtn) {
+        noteDirBtn.addEventListener('click', () => {
+          core.playClick();
+          prefs.noteDir = prefs.noteDir === 'rtl' ? 'ltr' : 'rtl';
+          savePrefs();
+          syncAllNoteDirs();
+        });
+      }
       noteToggle.addEventListener('click', () => {
         core.playClick();
         noteBox.classList.toggle('hidden');
@@ -1049,9 +1075,19 @@
       // Personal Flashcard Note (stored in adult.notes['fc:<id>'] so it syncs with Firebase automatically!)
       const noteKey = 'fc:' + card.id;
       const savedFcNote = (getProfile().adult.notes || {})[noteKey] || '';
-      parts.push(`<div class="bm-rich-sec"><h4>✒️ Personal Note</h4><textarea id="bmFcNoteInput" class="bm-fc-note-area" rows="2" placeholder="Write your own note, mnemonic, or question for this card…">${savedFcNote.replace(/</g, '&lt;')}</textarea></div>`);
+      const isRtlNote = prefs.noteDir === 'rtl';
+      parts.push(`<div class="bm-rich-sec"><div class="bm-note-dir-row" dir="ltr"><h4 style="margin:0;border:none;padding:0">✒️ Personal Note</h4><button type="button" id="bmFcNoteDirBtn" class="bm-note-dir-btn">${isRtlNote ? 'עִב RTL ⇄' : 'EN LTR ⇄'}</button></div><textarea id="bmFcNoteInput" class="bm-fc-note-area ${isRtlNote ? 'is-rtl' : 'is-ltr'}" dir="${isRtlNote ? 'rtl' : 'ltr'}" rows="2" placeholder="${isRtlNote ? 'כְּתֹב הֶעָרָה אִישִׁית…' : 'Write your own note, mnemonic, or question for this card…'}">${savedFcNote.replace(/</g, '&lt;')}</textarea></div>`);
 
       richPanel.innerHTML = parts.join('');
+      const fcNoteDirBtn = $('bmFcNoteDirBtn');
+      if (fcNoteDirBtn) {
+        fcNoteDirBtn.addEventListener('click', () => {
+          core.playClick();
+          prefs.noteDir = prefs.noteDir === 'rtl' ? 'ltr' : 'rtl';
+          savePrefs();
+          syncAllNoteDirs();
+        });
+      }
       const fcNoteEl = $('bmFcNoteInput');
       if (fcNoteEl) {
         fcNoteEl.addEventListener('input', () => {
