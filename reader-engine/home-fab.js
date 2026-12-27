@@ -18,9 +18,35 @@
   var speed = 1;
   try { var s = parseFloat(localStorage.getItem(SPEED_KEY)); if (s > 0.2 && s <= 1.5) speed = s; } catch (e) {}
 
+  // Pronunciation respellings (speech only - the text on screen never changes).
+  // Add more any time: 'Written name': 'how it should sound'.
+  var PRON = {
+    'Noach': 'Noh-ahkh', 'Nineveh': 'Nin-eh-veh', 'Moshe': 'Moh-sheh', 'Yaakov': 'Yah-ah-kov',
+    'Avraham': 'Ahv-rah-hahm', 'Yitzchak': 'Yits-hahk', 'Yosef': 'Yoh-sef', 'Rivka': 'Riv-kah',
+    'Leah': 'Lay-ah', 'Shlomo': 'Shlo-moh', 'Yonah': 'Yoh-nah', 'Eliyahu': 'Eh-lee-yah-hoo',
+    'Devorah': 'Deh-vo-rah', 'Mordechai': 'Mor-deh-high', 'Chanukah': 'Hah-noo-kah',
+    'Hanukkah': 'Hah-noo-kah', 'Purim': 'Poor-eem', 'Shabbat': 'Shah-baht', 'Shabbos': 'Shah-bus',
+    'Sukkot': 'Soo-koht', 'Pesach': 'Peh-sahkh', 'Yerushalayim': 'Yeh-roo-shah-lah-yeem',
+    'Yisrael': 'Yis-rah-el', 'Hashem': 'Hah-shem', 'Tzedakah': 'Tzeh-dah-kah', 'Mitzvah': 'Meetz-vah',
+    'Mitzvot': 'Meetz-voht', 'Mitzrayim': 'Meetz-rah-yeem', 'Chumash': 'Hoo-mash', 'Navi': 'Nah-vee',
+    'Shoresh': 'Sho-resh', 'Yehuda': 'Yeh-hoo-dah', 'Binyamin': 'Bin-yah-meen', 'Reuven': 'Reh-oo-ven',
+    'Shimon': 'Shee-mohn', 'Levi': 'Leh-vee', 'Yissachar': 'Yis-sah-khar', 'Zevulun': 'Zeh-voo-loon',
+    'Menashe': 'Meh-nah-sheh', 'Efraim': 'Ef-rah-yeem', 'Shaul': 'Shah-ool', 'Shmuel': 'Shmoo-el',
+    'Yehoshua': 'Yeh-ho-shoo-ah', 'Yirmiyahu': 'Yeer-meh-yah-hoo', 'Yeshayahu': 'Yeh-shah-yah-hoo',
+    'Daniel': 'Dah-nee-el', 'Rut': 'Root', 'Ruth': 'Root', 'Yitro': 'Yit-ro', 'Aharon': 'Ah-ha-ron'
+  };
+  try {
+    var extra = JSON.parse(localStorage.getItem('lwg_pronounce_v1') || 'null');
+    if (extra && typeof extra === 'object') Object.keys(extra).forEach(function (k) { PRON[k] = extra[k]; });
+  } catch (e) {}
+  var PRON_RE = new RegExp('\\b(' + Object.keys(PRON).sort(function (a, b) { return b.length - a.length; }).join('|') + ')(\\u2019s|\'s)?\\b', 'gi');
+  var PRON_LC = {};
+  Object.keys(PRON).forEach(function (k) { PRON_LC[k.toLowerCase()] = PRON[k]; });
+
   function clean(text, lang) {
     var he = /^he|^iw/i.test(lang || '') || /[\u0590-\u05FF]/.test(text);
     var t = String(text);
+    t = t.replace(PRON_RE, function (m, name, poss) { return (PRON_LC[name.toLowerCase()] || name) + (poss ? 's' : ''); });
     t = t.replace(/\(\s*f\.?\s*\)/gi, ', feminine')
          .replace(/\(\s*m\.?\s*\)/gi, ', masculine')
          .replace(/\(\s*pl\.?\s*\)/gi, ', plural')

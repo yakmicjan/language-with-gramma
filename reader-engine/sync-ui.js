@@ -92,13 +92,27 @@
     return box;
   }
 
-  // Auto-sync once when a page opens (reload once if new data arrived)
-  (async function autoSync() {
-    if (!navigator.onLine || core.getFamilyCode().length < MIN_CODE) return;
-    if (sessionStorage.getItem('lwg_synced_once')) return;
-    sessionStorage.setItem('lwg_synced_once', '1');
-    const res = await cloudSync();
-    if (res.ok && res.changed) location.reload();
+  // Auto-sync: when a page opens, every 2 minutes while open, and when the page is hidden/shown
+  (function autoSync() {
+    const ready = () => navigator.onLine && core.getFamilyCode().length >= MIN_CODE;
+    const isHome = /\/(index\.html)?$/.test(location.pathname) && !/\/(grade3-reading|shoresh-lab|adult-seforim|letter-playground)\//.test(location.pathname);
+    let busy = false;
+    async function run(allowReload) {
+      if (busy || !ready()) return;
+      busy = true;
+      const res = await cloudSync();
+      busy = false;
+      if (res.ok && res.changed && allowReload) location.reload();
+    }
+    if (!sessionStorage.getItem('lwg_synced_once')) {
+      sessionStorage.setItem('lwg_synced_once', '1');
+      run(true);
+    }
+    setInterval(() => { if (document.visibilityState === 'visible') run(false); }, 120000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') run(false);          // upload when leaving / locking the phone
+      else run(isHome);                                               // pull latest when coming back (reload only on Home)
+    });
   })();
 
   function mountBackup(container) {
