@@ -21,9 +21,13 @@
               ? chap.halachot
               : (cache[`${book.sefariaRef}.${chap.num}`] || null);
             if (!sections) return;
-            sections.forEach((sec) => {
+            sections.forEach((sec, secIdx) => {
               if (!sec || !sec.he) return;
               list.push({
+                seferId: sefer.id,
+                bookId: book.id,
+                chapNum: chap.num,
+                halIdx: secIdx,
                 bookTitle: book.title,
                 chapLabel: `פֶּרֶק ${chap.heNum}`,
                 unitLabel: `${uLabel} ${sec.num}`,
@@ -90,6 +94,10 @@
       }
       if (foundIdx >= 0) {
         hits.push({
+          seferId: item.seferId,
+          bookId: item.bookId,
+          chapNum: item.chapNum,
+          halIdx: item.halIdx,
           ref: `${item.bookTitle} • ${item.chapLabel}, ${item.unitLabel}`,
           snippetHtml: snippetAround(tokens, foundIdx)
         });

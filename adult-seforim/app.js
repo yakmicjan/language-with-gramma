@@ -758,12 +758,32 @@
 
       const sources = srcApi ? srcApi.findSources(decon.base || card.word, vf, rc, 6) : [];
       if (sources.length) {
-        parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library (${sources.length})</h4><div class="bm-src-list">${sources.map((s) => `<div class="bm-src-item"><div class="bm-src-ref">${fmtHe(s.ref)}</div><div class="bm-src-snip">${fmtHe(s.snippetHtml)}</div></div>`).join('')}</div></div>`);
+        parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library (${sources.length}) — tap to jump</h4><div class="bm-src-list">${sources.map((s, si) => `<button type="button" class="bm-src-item" data-src-idx="${si}"><div class="bm-src-ref">← ${fmtHe(s.ref)}</div><div class="bm-src-snip">${fmtHe(s.snippetHtml)}</div></button>`).join('')}</div></div>`);
       } else {
         parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library</h4><p style="color:#64748b;font-size:13.5px">Open more chapters on the shelves to automatically discover where this word appears.</p></div>`);
       }
 
       richPanel.innerHTML = parts.join('');
+      richPanel.querySelectorAll('.bm-src-item').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const s = sources[Number(btn.dataset.srcIdx)];
+          if (!s) return;
+          const sefer = LIBRARY.find((x) => x.id === s.seferId);
+          const book = sefer && (sefer.books || []).find((b) => b.id === s.bookId);
+          const chap = book && (book.chapters || []).find((c) => c.num === s.chapNum);
+          if (!sefer || !book || !chap) return;
+          await openChapter(sefer, book, chap);
+          setTimeout(() => {
+            const target = document.querySelector(`.bm-halachah[data-h-idx="${s.halIdx}"]`);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.classList.remove('jump-highlight');
+              void target.offsetWidth;
+              target.classList.add('jump-highlight');
+            }
+          }, 80);
+        });
+      });
       richPanel.classList.add('hidden');
     }
 
