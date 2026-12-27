@@ -63,22 +63,46 @@
     return false;
   }
 
-  function snippetAround(tokens, matchIdx) {
+  function snippetAround(tokens, matchIdx, matchLen) {
+    const len = matchLen || 1;
     const start = Math.max(0, matchIdx - 3);
-    const end = Math.min(tokens.length, matchIdx + 5);
+    const end = Math.min(tokens.length, matchIdx + len + 4);
     const pre = start > 0 ? '…' : '';
     const post = end < tokens.length ? '…' : '';
     const out = tokens.slice(start, end).map((t, i) => {
-      return (start + i === matchIdx) ? `<mark>${t}</mark>` : t;
+      const idx = start + i;
+      return (idx >= matchIdx && idx < matchIdx + len) ? `<mark>${t}</mark>` : t;
     }).join(' ');
     return pre + out + post;
+  }
+
+  function findPhraseInTokens(tokens, phraseWords) {
+    const n = phraseWords.length;
+    if (n < 2 || tokens.length < n) return -1;
+    for (let i = 0; i <= tokens.length - n; i++) {
+      let ok = true;
+      for (let k = 0; k < n; k++) {
+        const tc = strip(tokens[i + k]);
+        const pw = phraseWords[k];
+        if (tc === pw) continue;
+        if (k === 0 && tc.length === pw.length + 1 && /^[ובלהמכש]/.test(tc) && tc.slice(1) === pw) continue;
+        if (k === 0 && pw.length === tc.length + 1 && /^[ובלהמכש]/.test(pw) && pw.slice(1) === tc) continue;
+        ok = false;
+        break;
+      }
+      if (ok) return i;
+    }
+    return -1;
   }
 
   // Returns up to `maxResults` matching passages across the entire library
   function findSources(word, vf, richCard, maxResults) {
     const limit = maxResults || 6;
-    const terms = makeTermSet(word, vf, richCard);
-    if (!terms.size) return [];
+    const cleanWord = strip(word);
+    const isPhrase = cleanWord.includes(' ');
+    const phraseWords = isPhrase ? cleanWord.split(/\s+/).filter(Boolean) : [];
+    const terms = isPhrase ? new Set() : makeTermSet(word, vf, richCard);
+    if (!isPhrase && !terms.size) return [];
 
     const passages = gatherAllPassages();
     const hits = [];
@@ -86,10 +110,16 @@
       const item = passages[p];
       const tokens = item.he.split(/\s+/);
       let foundIdx = -1;
-      for (let i = 0; i < tokens.length; i++) {
-        if (tokenMatches(strip(tokens[i]), terms)) {
-          foundIdx = i;
-          break;
+      let foundLen = 1;
+      if (isPhrase) {
+        foundIdx = findPhraseInTokens(tokens, phraseWords);
+        foundLen = phraseWords.length;
+      } else {
+        for (let i = 0; i < tokens.length; i++) {
+          if (tokenMatches(strip(tokens[i]), terms)) {
+            foundIdx = i;
+            break;
+          }
         }
       }
       if (foundIdx >= 0) {
@@ -99,7 +129,7 @@
           chapNum: item.chapNum,
           halIdx: item.halIdx,
           ref: `${item.bookTitle} • ${item.chapLabel}, ${item.unitLabel}`,
-          snippetHtml: snippetAround(tokens, foundIdx)
+          snippetHtml: snippetAround(tokens, foundIdx, foundLen)
         });
         if (hits.length >= limit) break;
       }
