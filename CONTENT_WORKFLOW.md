@@ -26,14 +26,14 @@ Follow these steps **every time** we add new texts to the library or add new roo
 ---
 
 ## 3. Adding Roots / Words to Rich Flashcards (`reader-engine/hebrew-rich-cards.js`)
-1. **Deconstruct Filler Letters Only:**
-   - Strip filler prefixes (`ו, ה, ב, ל, מ, כ, ש`), keeping letters that belong to the word or change its part of speech (noun ↔ verb).
-2. **Verify Context & Root Against the Text:**
-   - Check the word **in its exact sentence** (with *nikud*!) to make sure homographs (like `בֹּרִי` *health* `ב–ר–א` vs `בָּרִי` *clear* `ב–ר–ר`) are not assigned to the wrong root.
-   - Verify all Biblical quotes, Rabbinic context, Daily Usage, and Related Words are accurate.
-3. **Run the Automated Cross-Check Before Merging:**
-   - Run `.\scripts\check-roots.ps1` to compare every word in `matchTerms` against its dictionary translation in `reader-engine/hebrew-dict*.js` and its assigned root's `core` meaning.
-   - Fix any flagged mismatch or homograph collision before pushing/merging.
+1. **Never Force a Root:**
+   - Not every Hebrew word needs a root card! Standalone nouns, adjectives, loanwords, and derived terms whose meaning differs from the base verb (e.g. `בֹּרִי` *health/strength* vs `בָּרָא` *create*; `מְדִינָה` *province* vs `דִּין` *law*; `מָקוֹם` *place* vs `קָם` *rise*; `תַּלְמִיד` *student* vs `לָמַד` *learn*) must **NOT** be put in `matchTerms` of an unrelated verb root. Leave them as standalone word cards with their exact contextual definition.
+2. **Consistent Nikudot & Filler-Only Deconstruction:**
+   - Preserve 100% of the *nikudot* on the base word when peeling filler prefixes (`ו, ה, ב, ל, מ, כ, ש`) via `deconstructWord()`. Keep letters that belong to the word or change its part of speech.
+3. **Verify Context & Homographs Against the Text:**
+   - Check the word **in its exact sentence** (with *nikud*!) so unvocalized homographs (`שבע` *seven* vs *satisfied*; `שנה` *year* vs *review*; `בין` *between* vs *understand*; `בזה` *in this* vs *despise*; `שם` *name/there* vs *put*) never collide.
+4. **Run the Automated Cross-Check Before Merging (`0` Mismatches Required):**
+   - Run `Invoke-Expression (Get-Content scripts\check-roots.ps1 -Raw -Encoding UTF8)` to verify **0 duplicate `matchTerms`** and **0 semantic mismatches** between our dictionaries and every assigned root's `core` meaning, plus **0 unvocalized headwords**.
 4. **Verify Syntax & Merge:**
    - Run delimiter balance checks on all edited `.js` files.
    - Push to the feature branch, review with the user, and merge into `main` only when approved.

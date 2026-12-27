@@ -87,7 +87,8 @@
     'ברווז': 'duck',
     'ברוז': 'duck',
     'ברח': 'ran away',
-    'ברכות': 'softly / gently',
+    'ברכות': 'blessings',
+    'בְּרַכּוּת': 'softly / gently',
     'ברעש': 'loudly / noisily',
     'בשורה': 'in the line / sentence',
     'בשלום': 'safely / in peace',
@@ -714,11 +715,14 @@
 
   function lookupFull(word, storyVocab) {
     if (!word) return null;
+    const trimmed = String(word).replace(/[“”"'.,!?;:()\[\]\u05C3—–]/g, '').trim();
     const clean = stripNiqqud(word);
     if (!clean) return null;
 
     if (storyVocab && storyVocab[word]) return { meaning: storyVocab[word], prefixHint: null };
+    if (storyVocab && storyVocab[trimmed]) return { meaning: storyVocab[trimmed], prefixHint: null };
     if (storyVocab && storyVocab[clean]) return { meaning: storyVocab[clean], prefixHint: null };
+    if (HE_DICT[trimmed]) return { meaning: HE_DICT[trimmed], prefixHint: null };
     if (HE_DICT[clean]) return { meaning: HE_DICT[clean], prefixHint: null };
 
     // Handle maqaf compound words

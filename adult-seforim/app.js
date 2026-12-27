@@ -266,6 +266,7 @@
     setStudyTab('read');
 
     activeHalachot = await loadChapterText(book, chap);
+    activeHalachot.forEach((h) => { if (h && h.he) indexVocalText(h.he); });
     renderHalachot();
   }
 
@@ -312,34 +313,41 @@
         </div>
       `;
 
-      // Render clickable + hoverable Hebrew words (plus phrase detection!)
+      // Render clickable + hoverable Hebrew words (preserving vocalized form even when nikud toggle is OFF!)
       const textEl = card.querySelector('.bm-hal-text');
-      const displayStr = fmtHe(hal.he);
+      const vocalParts = hal.he.split(/(\s+)/);
+      const displayParts = fmtHe(hal.he).split(/(\s+)/);
       const createdToks = [];
-      displayStr.split(/(\s+)/).forEach((tok) => {
+      const vocalWords = [];
+      displayParts.forEach((tok, pIdx) => {
+        const vTok = vocalParts[pIdx] || tok;
         if (/[\u0590-\u05FF]/.test(tok)) {
           const sp = document.createElement('span');
           sp.className = 'hw-tok';
           sp.textContent = tok;
+          sp.dataset.vocal = vTok;
           sp.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            openWordCard(tok, sp);
+            openWordCard(sp.dataset.vocal || tok, sp);
           });
           textEl.appendChild(sp);
           createdToks.push(sp);
+          vocalWords.push(vTok);
         } else {
           textEl.appendChild(document.createTextNode(tok));
         }
       });
       const phrasesApi = window.ReaderEngine && window.ReaderEngine.phrases;
       if (phrasesApi && createdToks.length >= 2) {
-        const spans = phrasesApi.findPhraseSpans(createdToks.map((t) => t.textContent), dict);
+        const spans = phrasesApi.findPhraseSpans(vocalWords, dict);
         spans.forEach((sp, sIdx) => {
           const pid = `bm-${idx}-${sIdx}`;
+          const dispPhrase = createdToks.slice(sp.start, sp.end + 1).map((el) => el.textContent).join(' ');
           for (let k = sp.start; k <= sp.end; k++) {
             createdToks[k].classList.add('hw-phrase');
             createdToks[k].dataset.phraseId = pid;
-            createdToks[k].dataset.phraseText = sp.text;
+            createdToks[k].dataset.phraseText = dispPhrase;
+            createdToks[k].dataset.phraseVocal = sp.text;
             createdToks[k].dataset.phraseEn = sp.meaning;
           }
         });
@@ -400,33 +408,233 @@
   }
 
   // ==========================================================
-  // Pinned Word Card (Click on any Rambam word)
+  // Vocalization Map & Context-True Flashcard Resolution
+  // (Consistent nikudot + never force an unrelated root!)
   // ==========================================================
-  function cardKeyForWord(word, vf) {
-    if (vf) return `root:${vf.root}`;
-    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
-    const rc = richApi ? richApi.findRichCard(word, vf) : null;
-    if (rc) return `root:${rc.root}`;
-    return roots.stripNiqqud(word);
+  const vocalMap = Object.create(null);
+
+  function cleanEdgePunct(s) {
+    return (s || '').replace(/^[“”"'„(\[—–\u05BE]+|[“”"'.,!?;:)\[\]\u05C3—–\u05BE]+$/g, '').trim();
   }
 
-  function dedupeAdultFlashcards(adult) {
+  function indexVocalToken(tok) {
+    const c = cleanEdgePunct(tok);
+    if (!c || !/[\u0591-\u05C7]/.test(c)) return;
+    const plain = roots.stripNiqqud(c);
+    if (plain && !vocalMap[plain]) vocalMap[plain] = c;
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    if (richApi) {
+      const dec = richApi.deconstructWord(c);
+      if (dec.plainBase && /[\u0591-\u05C7]/.test(dec.base) && !vocalMap[dec.plainBase]) {
+        vocalMap[dec.plainBase] = dec.base;
+      }
+    }
+  }
+
+  function indexVocalText(str) {
+    if (!str) return;
+    String(str).split(/[\s־—–/•]+/).forEach(indexVocalToken);
+  }
+
+  function initVocalIndex() {
+    LIBRARY.forEach((s) => {
+      indexVocalText(s.title);
+      indexVocalText(s.subtitle);
+      (s.books || []).forEach((b) => {
+        indexVocalText(b.title);
+        indexVocalText(b.desc);
+        (b.chapters || []).forEach((ch) => {
+          indexVocalText(ch.title);
+          (ch.halachot || []).forEach((h) => indexVocalText(h.he));
+          (ch.quiz || []).forEach((q) => {
+            indexVocalText(q.prompt);
+            (q.choices || []).forEach(indexVocalText);
+          });
+        });
+      });
+    });
+    Object.keys(sefariaCache || {}).forEach((k) => {
+      (sefariaCache[k] || []).forEach((h) => indexVocalText(h && h.he));
+    });
+    const vfMap = roots.VERB_FAMILIES || {};
+    Object.keys(vfMap).forEach((k) => {
+      const f = vfMap[k];
+      [f.presentM, f.presentF, f.pastM, f.pastF, f.futureM, f.futureF, f.inf].forEach(indexVocalToken);
+    });
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    if (richApi && richApi.RICH_CARDS) {
+      Object.keys(richApi.RICH_CARDS).forEach((k) => indexVocalText(richApi.RICH_CARDS[k].headword));
+    }
+  }
+
+  function ensureVocalized(text) {
+    if (!text) return '';
+    // Keep "X / Y" root headwords intact
+    if (text.includes(' / ')) return text;
+    return String(text).split(/(\s+)/).map((part) => {
+      if (!/[\u0590-\u05FF]/.test(part)) return part;
+      if (/[\u0591-\u05C7]/.test(part)) return part;
+      const c = cleanEdgePunct(part);
+      const plain = roots.stripNiqqud(c);
+      return (plain && vocalMap[plain]) ? vocalMap[plain] : part;
+    }).join('');
+  }
+
+  function recoverWordByMeaning(meaning) {
+    if (!meaning || !dict.HE_DICT) return null;
+    const target = String(meaning).trim().toLowerCase();
+    const keys = Object.keys(dict.HE_DICT);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (String(dict.HE_DICT[k]).trim().toLowerCase() === target) {
+        return ensureVocalized(k);
+      }
+    }
+    return null;
+  }
+
+  function vfMatchesMeaning(wordMeaning, vf) {
+    if (!vf) return false;
+    if (!wordMeaning || wordMeaning === 'Hebrew term') return true;
+    const mLow = String(wordMeaning).toLowerCase();
+    const vTokens = (String(vf.meaning).toLowerCase().match(/[a-z]{3,}/g) || []);
+    for (let i = 0; i < vTokens.length; i++) {
+      const st = vTokens[i].length >= 5 ? vTokens[i].slice(0, 4) : vTokens[i];
+      if (mLow.indexOf(st) >= 0) return true;
+    }
+    return false;
+  }
+
+  // Resolves a clicked word or phrase into a clean, non-forced flashcard specification
+  function resolveFlashcardSpec(rawWord, rawMeaning, isPhrase) {
+    const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
+    const cleaned = cleanEdgePunct(rawWord);
+    const vocalFull = ensureVocalized(cleaned);
+
+    if (isPhrase || (cleaned.includes(' ') && !cleaned.includes(' / '))) {
+      const plainPhrase = roots.stripNiqqud(cleaned).replace(/\s+/g, ' ').trim();
+      return {
+        id: `phrase:${plainPhrase}`,
+        word: vocalFull,
+        meaning: rawMeaning || 'Hebrew phrase',
+        vf: null,
+        rc: null,
+        isPhrase: true,
+        sourceWord: vocalFull
+      };
+    }
+
+    const decon = richApi ? richApi.deconstructWord(vocalFull) : { base: vocalFull, plainBase: roots.stripNiqqud(vocalFull), prefix: '' };
+    const baseVocal = ensureVocalized(decon.base || vocalFull);
+    const basePlain = decon.plainBase || roots.stripNiqqud(baseVocal);
+
+    let baseMeaning = rawMeaning;
+    if (decon.prefix || !baseMeaning || baseMeaning === 'Hebrew term') {
+      const baseInfo = dict.lookupFull(baseVocal);
+      if (baseInfo && baseInfo.meaning) baseMeaning = baseInfo.meaning;
+    }
+    if (!baseMeaning) baseMeaning = 'Hebrew term';
+
+    const vfCand = roots.lookupVerbFamily(baseVocal);
+    const rc = richApi ? richApi.findRichCard(baseVocal, vfMatchesMeaning(baseMeaning, vfCand) ? vfCand : null, baseMeaning) : null;
+    const vf = (rc || vfMatchesMeaning(baseMeaning, vfCand)) ? vfCand : null;
+
+    if (rc) {
+      return {
+        id: `root:${rc.root}`,
+        word: rc.headword,
+        meaning: baseMeaning,
+        vf: vf || null,
+        rc,
+        isPhrase: false,
+        sourceWord: vocalFull
+      };
+    }
+    if (vf) {
+      return {
+        id: `root:${vf.root}`,
+        word: vf.presentM,
+        meaning: baseMeaning,
+        vf,
+        rc: null,
+        isPhrase: false,
+        sourceWord: vocalFull
+      };
+    }
+
+    // Standalone word (noun, adjective, particle, loanword, or term whose context differs from any verb root):
+    // Do NOT force a root — keep the exact vocalized word and its exact definition!
+    return {
+      id: basePlain || roots.stripNiqqud(vocalFull),
+      word: baseVocal,
+      meaning: baseMeaning,
+      vf: null,
+      rc: null,
+      isPhrase: false,
+      sourceWord: vocalFull
+    };
+  }
+
+  function normalizeAdultFlashcards(adult) {
     if (!adult || !Array.isArray(adult.flashcards)) return false;
     const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
     const seen = Object.create(null);
     const out = [];
     let changed = false;
+
     adult.flashcards.forEach((c) => {
-      if (!c) return;
-      const vf = c.vf || roots.lookupVerbFamily(c.word);
-      const rc = richApi ? richApi.findRichCard(c.word, vf) : null;
-      const canonId = rc ? `root:${rc.root}` : (vf ? `root:${vf.root}` : c.id);
-      if (canonId !== c.id) changed = true;
+      if (!c || !c.word) return;
+      let curId = c.id;
+      let curWord = c.word;
+      let curMeaning = c.meaning || '';
+      let curVf = c.vf || null;
+
+      // 1. Auto-heal any card previously forced onto a mismatched root (e.g. בֹּרִי -> ב–ר–א "To create")
+      if (curId && curId.indexOf('root:') === 0 && richApi) {
+        const rootName = curId.slice(5);
+        const forcedRc = richApi.RICH_CARDS && richApi.RICH_CARDS[rootName];
+        if (forcedRc && curMeaning && !richApi.meaningMatchesRichCard(curMeaning, forcedRc)) {
+          const recovered = recoverWordByMeaning(curMeaning);
+          if (recovered) {
+            curWord = recovered;
+            curId = roots.stripNiqqud(recovered);
+            curVf = null;
+            changed = true;
+          } else {
+            // Unlink the wrong root id so it falls back to its own meaning cleanly
+            curId = roots.stripNiqqud(c.sourceWord || curWord);
+            if (c.sourceWord) curWord = ensureVocalized(c.sourceWord);
+            curVf = null;
+            changed = true;
+          }
+        }
+      }
+
+      // 2. Resolve canonical spec (preserving nikudot & checking semantic match!)
+      let canonId = curId;
+      let canonWord = ensureVocalized(curWord);
+      let canonMeaning = curMeaning;
+      let canonVf = curVf;
+
+      if (curId && curId.indexOf('phrase:') === 0) {
+        canonWord = ensureVocalized(curWord);
+      } else if (!curWord.includes(' / ')) {
+        const isPh = curWord.includes(' ') && (!curId || curId.indexOf('root:') !== 0);
+        // Strip old "(word: gloss)" suffix from phrase meanings if needed
+        const cleanMean = isPh ? curMeaning.replace(/\s*\([^()]*:\s*[^()]*\)\s*$/, '').trim() : curMeaning;
+        const spec = resolveFlashcardSpec(curWord, cleanMean, isPh);
+        canonId = spec.id;
+        canonWord = spec.word;
+        canonMeaning = spec.meaning || cleanMean;
+        canonVf = spec.vf;
+      }
+
+      if (canonId !== c.id || canonWord !== c.word || canonMeaning !== c.meaning) changed = true;
+
       if (seen[canonId]) {
         changed = true;
-        // Merge any note from the duplicate card into the canonical card's note
         const oldNote = adult.notes && adult.notes['fc:' + c.id];
-        if (oldNote) {
+        if (oldNote && c.id !== canonId) {
           const curNote = adult.notes['fc:' + canonId];
           adult.notes['fc:' + canonId] = curNote ? `${curNote}\n${oldNote}` : oldNote;
           delete adult.notes['fc:' + c.id];
@@ -434,11 +642,25 @@
         }
         return;
       }
-      const copy = Object.assign({}, c, { id: canonId });
-      if (rc) copy.word = rc.headword;
+
+      if (c.id !== canonId && adult.notes && adult.notes['fc:' + c.id]) {
+        if (!adult.notes['fc:' + canonId]) {
+          adult.notes['fc:' + canonId] = adult.notes['fc:' + c.id];
+        }
+        delete adult.notes['fc:' + c.id];
+        stamp(adult, 'note:fc:' + canonId);
+      }
+
+      const copy = Object.assign({}, c, {
+        id: canonId,
+        word: canonWord,
+        meaning: canonMeaning,
+        vf: canonVf
+      });
       seen[canonId] = copy;
       out.push(copy);
     });
+
     if (changed) {
       adult.flashcards = out;
       saveProfiles();
@@ -447,37 +669,45 @@
   }
 
   function syncWcFlashBtn() {
-    if (!pinnedWordObj) return;
+    if (!pinnedWordObj || !pinnedWordObj.spec) return;
     const deck = getProfile().adult.flashcards;
-    const k = cardKeyForWord(pinnedWordObj.word, pinnedWordObj.vf);
-    const exists = deck.some((c) => c.id === k);
+    const exists = deck.some((c) => c.id === pinnedWordObj.spec.id);
     $('bmWcFlash').textContent = exists ? '✓ בַּכַּרְטִיסִיּוֹת (הָסֵר)' : '＋ הוֹסֵף לַכַּרְטִיסִיּוֹת';
     wrapAllHebrew($('bmWcFlash'));
   }
 
   function openWordCard(rawWord, el) {
     hoverCtrl.hide();
-    const clean = rawWord.replace(/^[“”"'„(\[—–\u05BE]+|[“”"'.,!?;:)\[\]\u05C3—–\u05BE]+$/g, '').trim();
+    const clean = cleanEdgePunct(rawWord);
     if (!clean) return;
-    const info = dict.lookupFull(clean);
-    const vf = roots.lookupVerbFamily(clean);
+    const vocalClean = ensureVocalized(clean);
+    const info = dict.lookupFull(vocalClean);
     const phraseEn = el.dataset && el.dataset.phraseEn;
-    const phraseText = el.dataset && el.dataset.phraseText;
+    const phraseVocal = (el.dataset && el.dataset.phraseVocal) || (el.dataset && el.dataset.phraseText) || '';
+    const phraseDisp = (el.dataset && el.dataset.phraseText) || phraseVocal;
+
+    const wordMeaning = info ? info.meaning : 'Hebrew term';
+    const spec = phraseEn
+      ? resolveFlashcardSpec(phraseVocal, phraseEn, true)
+      : resolveFlashcardSpec(vocalClean, wordMeaning, false);
 
     pinnedWordObj = {
-      word: phraseEn ? phraseText : clean,
-      meaning: phraseEn ? `${phraseEn} (${clean}: ${info ? info.meaning : 'Hebrew term'})` : (info ? info.meaning : 'Hebrew term'),
-      vf: phraseEn ? null : vf
+      word: phraseEn ? phraseVocal : vocalClean,
+      meaning: phraseEn ? phraseEn : wordMeaning,
+      spec
     };
 
-    $('bmWcWord').textContent = phraseEn ? phraseText : clean;
-    $('bmWcMeaning').textContent = phraseEn ? phraseEn : pinnedWordObj.meaning;
+    $('bmWcWord').textContent = fmtHe(phraseEn ? phraseDisp : vocalClean);
+    $('bmWcMeaning').textContent = pinnedWordObj.meaning;
 
     if (phraseEn) {
-      $('bmWcRoot').innerHTML = `<strong>מִלָּה בַּבִּטּוּי:</strong> ${clean} — <span dir="ltr">${info ? info.meaning : ''}</span>`;
+      $('bmWcRoot').innerHTML = `<strong>מִלָּה בַּבִּטּוּי:</strong> ${fmtHe(vocalClean)} — <span dir="ltr">${info ? info.meaning : ''}</span>`;
       $('bmWcRoot').classList.remove('hidden');
-    } else if (vf) {
-      $('bmWcRoot').innerHTML = `<strong>שׁוֹרֶשׁ:</strong> ${vf.root} (${vf.meaning}) • ${vf.pastM} / ${vf.presentM} / ${vf.futureM}`;
+    } else if (spec.rc) {
+      $('bmWcRoot').innerHTML = `<strong>שׁוֹרֶשׁ:</strong> ${spec.rc.root} — <span dir="ltr">${spec.rc.core.split('.')[0]}</span>`;
+      $('bmWcRoot').classList.remove('hidden');
+    } else if (spec.vf) {
+      $('bmWcRoot').innerHTML = `<strong>שׁוֹרֶשׁ:</strong> ${spec.vf.root} (${spec.vf.meaning}) • ${fmtHe(spec.vf.pastM)} / ${fmtHe(spec.vf.presentM)} / ${fmtHe(spec.vf.futureM)}`;
       $('bmWcRoot').classList.remove('hidden');
     } else if (info && info.prefixHint) {
       $('bmWcRoot').textContent = info.prefixHint;
@@ -736,7 +966,7 @@
   }
 
   function renderFlashcards() {
-    if (dedupeAdultFlashcards(getProfile().adult)) updateHeaderCounts();
+    if (normalizeAdultFlashcards(getProfile().adult)) updateHeaderCounts();
     document.querySelectorAll('#bmFcFilterSeg button').forEach((b) => {
       b.classList.toggle('active', b.dataset.fcf === fcFilter);
     });
@@ -753,25 +983,34 @@
     if (fcIdx >= list.length) fcIdx = 0;
 
     const card = list[fcIdx];
-    const vf = card.vf || roots.lookupVerbFamily(card.word);
     const richApi = window.ReaderEngine && window.ReaderEngine.richCards;
     const srcApi = window.ReaderEngine && window.ReaderEngine.sourceIndex;
-    const rc = richApi ? richApi.findRichCard(card.word, vf) : null;
-    const decon = richApi ? richApi.deconstructWord(card.word) : { base: card.word, prefix: '' };
+    const isPhraseCard = (card.id && card.id.indexOf('phrase:') === 0) || (card.word && card.word.includes(' ') && !card.word.includes(' / '));
 
-    const frontWord = rc ? rc.headword : (vf ? vf.presentM : decon.base);
+    let rc = null;
+    if (!isPhraseCard && richApi) {
+      if (card.id && card.id.indexOf('root:') === 0 && richApi.RICH_CARDS[card.id.slice(5)]) {
+        const cand = richApi.RICH_CARDS[card.id.slice(5)];
+        if (richApi.meaningMatchesRichCard(card.meaning, cand)) rc = cand;
+      } else {
+        rc = richApi.findRichCard(card.word, card.vf, card.meaning);
+      }
+    }
+    const vf = (!isPhraseCard && card.vf && (rc || vfMatchesMeaning(card.meaning, card.vf))) ? card.vf : null;
+
+    const frontWord = rc ? rc.headword : (vf ? vf.presentM : ensureVocalized(card.word));
     const rootLabel = rc ? rc.root : (vf ? vf.root : null);
 
     $('bmFlashcard').classList.remove('flipped');
-    $('bmFcRootChip').textContent = rootLabel ? `שׁוֹרֶשׁ: ${rootLabel}` : (decon.prefix ? `לְלֹא תְּחִלִּית (${decon.prefix}־)` : 'מִלָּה בַּלִּמּוּד');
+    $('bmFcRootChip').textContent = rootLabel ? `שׁוֹרֶשׁ: ${rootLabel}` : (isPhraseCard ? 'בִּטּוּי' : 'מִלָּה');
     $('bmFcWord').textContent = fmtHe(frontWord);
     $('bmFcMeaning').textContent = rc ? rc.core.split('.')[0] : (vf ? `to ${vf.meaning} (${card.meaning})` : card.meaning);
 
     if (vf) {
       $('bmFcTenses').textContent = `${fmtHe(vf.pastM)} • ${fmtHe(vf.presentM)} • ${fmtHe(vf.futureM)}`;
       $('bmFcTenses').classList.remove('hidden');
-    } else if (rc && decon.prefix) {
-      $('bmFcTenses').textContent = `From text: ${fmtHe(card.word)} (prefix ${decon.prefix}־ removed)`;
+    } else if (rc && card.sourceWord && roots.stripNiqqud(card.sourceWord) !== roots.stripNiqqud(rc.headword)) {
+      $('bmFcTenses').textContent = `${fmtHe(card.sourceWord)} — ${card.meaning}`;
       $('bmFcTenses').classList.remove('hidden');
     } else {
       $('bmFcTenses').classList.add('hidden');
@@ -783,6 +1022,9 @@
       const parts = [];
       if (rc) {
         parts.push(`<div class="bm-rich-sec"><h4>✨ Core Meaning (Root: ${rc.root})</h4><p>${rc.core}</p></div>`);
+        if (card.sourceWord && card.meaning) {
+          parts.push(`<div class="bm-rich-sec"><h4>📖 Word Added From Text</h4><p><strong dir="rtl" style="font-family:var(--font-he);font-size:18px">${fmtHe(ensureVocalized(card.sourceWord))}</strong> — ${card.meaning}</p></div>`);
+        }
         if (rc.biblical) {
           parts.push(`<div class="bm-rich-sec"><h4>📜 Biblical &amp; Rabbinic Context</h4><p>${rc.biblical}</p></div>`);
         }
@@ -796,7 +1038,8 @@
         parts.push(`<div class="bm-rich-sec"><h4>Core Meaning</h4><p>${card.meaning}</p></div>`);
       }
 
-      const sources = srcApi ? srcApi.findSources(decon.base || card.word, vf, rc, 6) : [];
+      const sourceQuery = isPhraseCard ? card.word : (rc ? rc.key : card.word);
+      const sources = srcApi ? srcApi.findSources(sourceQuery, vf, rc, 6) : [];
       if (sources.length) {
         parts.push(`<div class="bm-rich-sec"><h4>📚 Sources in Your Library (${sources.length}) — tap to jump</h4><div class="bm-src-list">${sources.map((s, si) => `<button type="button" class="bm-src-item" data-src-idx="${si}"><div class="bm-src-ref">← ${fmtHe(s.ref)}</div><div class="bm-src-snip">${fmtHe(s.snippetHtml)}</div></button>`).join('')}</div></div>`);
       } else {
@@ -876,7 +1119,8 @@
       const row = document.createElement('div');
       row.className = 'bm-fc-row' + (c.id === card.id ? ' current' : '');
       const hasNote = Boolean((getProfile().adult.notes || {})['fc:' + c.id]);
-      row.innerHTML = `<div><strong>${fmtHe(c.word)}</strong>${hasNote ? ' <span title="Has note">✒️</span>' : ''} <small class="no-hover-wrap" style="color:#64748b">(${c.meaning})</small></div>`;
+      const dispWord = fmtHe(ensureVocalized(c.word));
+      row.innerHTML = `<div><strong>${dispWord}</strong>${hasNote ? ' <span title="Has note">✒️</span>' : ''} <small class="no-hover-wrap" style="color:#64748b">(${c.meaning})</small></div>`;
       row.addEventListener('click', () => {
         core.playClick();
         fcFilter = 'all';
@@ -996,18 +1240,19 @@
     // Pinned word card
     $('bmWcClose').addEventListener('click', hideWordCard);
     $('bmWcFlash').addEventListener('click', () => {
-      if (!pinnedWordObj) return;
+      if (!pinnedWordObj || !pinnedWordObj.spec) return;
       const adult = getProfile().adult;
-      const key = cardKeyForWord(pinnedWordObj.word, pinnedWordObj.vf);
-      const idx = adult.flashcards.findIndex((c) => c.id === key);
+      const spec = pinnedWordObj.spec;
+      const idx = adult.flashcards.findIndex((c) => c.id === spec.id);
       if (idx >= 0) {
         adult.flashcards.splice(idx, 1);
       } else {
         adult.flashcards.unshift({
-          id: key,
-          word: pinnedWordObj.word,
-          meaning: pinnedWordObj.meaning,
-          vf: pinnedWordObj.vf || null,
+          id: spec.id,
+          word: spec.word,
+          meaning: spec.meaning,
+          vf: spec.vf || null,
+          sourceWord: spec.sourceWord || pinnedWordObj.word,
           dueAt: Date.now(),
           intervalDays: 0
         });
@@ -1184,10 +1429,13 @@
   window.addEventListener('lwg:synced', () => {
     profiles = core.loadProfiles();
     activeProfileId = core.getActiveProfileId(profiles);
+    profiles.forEach((p) => normalizeAdultFlashcards(p.adult));
     refreshAll();
   });
 
   // Init
+  initVocalIndex();
+  profiles.forEach((p) => normalizeAdultFlashcards(p.adult));
   renderProfileBar();
   updateHeaderCounts();
   syncGlobalToggles();

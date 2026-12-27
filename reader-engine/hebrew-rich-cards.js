@@ -14,7 +14,7 @@
         'תַּלְמוּד תּוֹרָה (talmud Torah) — Torah study'
       ],
       related: 'תַּלְמִיד (student) • מְלַמֵּד (teacher) • לִמּוּד (study/lesson) • לְמִידָה (learning) • מְלֻמָּד (learned/experienced)',
-      matchTerms: ['למד', 'למדו', 'למדה', 'ללמד', 'ללמוד', 'ללמדו', 'ולמד', 'ולמדתם', 'ולמדתם', 'מלומד', 'מלמד', 'מלמדי', 'תלמוד', 'תלמיד', 'תלמידו', 'תלמידיו', 'תלמידים', 'למידה', 'למידתו', 'לימד', 'לימוד', 'לומד', 'לומדים', 'שלומד', 'שילמד']
+      matchTerms: ['למד', 'למדו', 'למדה', 'ללמד', 'ללמוד', 'ללמדו', 'ולמד', 'ולמדתם', 'לימד', 'לומד', 'לומדים', 'שלומד', 'שילמד', 'למדים', 'למדת', 'למדתי', 'למדתנו', 'שלומדין', 'שלמד', 'שלמדם']
     },
     'ח–י–ב': {
       key: 'ח–י–ב',
@@ -42,7 +42,7 @@
         'לְהִפָּטֵר (lehipater) — to take leave / pass away / get rid of'
       ],
       related: 'פְּטוּרָה (exempt, f.) • פְּטוֹר (exemption) • הַפְטָרָה (Haftarah) • פֶּטֶר (first-opening)',
-      matchTerms: ['פטור', 'פטורה', 'פטורים', 'פטורין', 'פטורות', 'פטר', 'לפטור', 'פטור', 'הפטרה', 'להפטר']
+      matchTerms: ['פטור', 'פטורה', 'פטורים', 'פטורין', 'פטורות', 'פטר', 'לפטור']
     },
     'ק–ב–ע': {
       key: 'ק–ב–ע',
@@ -112,7 +112,7 @@
         'יְדִיעָה (yediah) — piece of knowledge / news item'
       ],
       related: 'דַּעַת (knowledge/mind) • מַדָּע (science/knowledge — as in Sefer HaMada!) • מוֹדָעָה (notice/announcement) • יָדוּעַ (known)',
-      matchTerms: ['ידע', 'יודע', 'יודעים', 'יודעין', 'יודעת', 'לדעת', 'לידע', 'דעת', 'דעתו', 'דעתה', 'מדע', 'המדע', 'ידיעה', 'ידיעת', 'ידוע', 'הודיע', 'והודעתם', 'הודעתנו', 'להודיע', 'מודיע']
+      matchTerms: ['ידע', 'יודע', 'יודעים', 'יודעין', 'יודעת', 'לדעת', 'לידע', 'ידיעה', 'ידיעת', 'ידוע']
     },
     'ב–י–ן': {
       key: 'ב–י–ן',
@@ -126,7 +126,7 @@
         'מִתְבּוֹנֵן (mitbonen) — contemplates deeply'
       ],
       related: 'בִּינָה (understanding/insight) • תְּבוּנָה (wisdom/discernment) • נָבוֹן (discerning/wise) • הִתְבּוֹנְנוּת (contemplation)',
-      matchTerms: ['בין', 'מבין', 'הבין', 'להבין', 'יבין', 'הבנה', 'בינה', 'ובינה', 'תבונה', 'נבון', 'מתבונן', 'להתבונן', 'שיבינו', 'שיתבונן', 'הבנתי']
+      matchTerms: ['מבין', 'הבין', 'להבין', 'יבין', 'הבנה', 'מתבונן', 'להתבונן', 'שיבינו', 'שיתבונן', 'הבנתי']
     },
     'ש–נ–ן': {
       key: 'ש–נ–ן',
@@ -168,21 +168,21 @@
         'צַוָּאָה (tzava’ah) — a last will and testament'
       ],
       related: 'מִצְוָה / מִצְווֹת (commandment/s) • צִוּוּי (imperative/command) • מְצֻוֶּה (commanded) • צַו (order)',
-      matchTerms: ['צוה', 'ציווה', 'צוו', 'צונו', 'צוית', 'מצוה', 'מצווה', 'מצוות', 'מצות', 'נצטוית', 'נצטות', 'לצוות']
+      matchTerms: ['צוה', 'ציווה', 'צוו', 'צונו', 'צוית', 'נצטוית', 'נצטות', 'לצוות']
     },
     'ש–ל–ש': {
       key: 'ש–ל–ש',
-      headword: 'לְשַׁלֵּשׁ / שְׁלִישׁ',
+      headword: 'לְשַׁלֵּשׁ',
       root: 'ש–ל–ש',
-      core: 'Three, third, or dividing/tripling into three parts.',
+      core: 'To divide or triple into three equal parts.',
       biblical: '“וְחֻט הַמְּשֻׁלָּשׁ לֹא בִמְהֵרָה יִנָּתֵק” (Ecclesiastes 4:12) — “A threefold cord is not quickly broken.”',
       daily: [
         'שְׁלִישׁ (shlish) — one third',
         'יוֹם שְׁלִישִׁי (yom shlishi) — Tuesday (the 3rd day)',
         'מְשֻׁלָּשׁ (meshulash) — triangle'
       ],
-      related: 'שָׁלוֹשׁ / שְׁלֹשָׁה (three) • שְׁלִישִׁי (third) • שִׁלּוּשׁ (tripling/dividing in thirds) • מְשֻׁלָּשׁ (triangle)',
-      matchTerms: ['לשלש', 'שליש', 'שלוש', 'שלש', 'שלשה', 'שלושה', 'שלישי', 'שלישית', 'ושלש', 'וישלש', 'משלש', 'שילוש']
+      related: 'שָׁלוֹשׁ / שְׁלֹשָׁה (three) • שְׁלִישׁ (one third) • שִׁלּוּשׁ (dividing in thirds) • מְשֻׁלָּשׁ (triangle)',
+      matchTerms: ['לשלש', 'ושלש', 'וישלש', 'משלש', 'שילוש']
     },
     'ח–כ–ם': {
       key: 'ח–כ–ם',
@@ -230,15 +230,15 @@
       key: 'י–ד–ה',
       headword: 'נוֹדֶה / מוֹדִים',
       root: 'י–ד–ה',
-      core: 'To thank, acknowledge, praise, or confess (same root for תּוֹדָה = thanks AND וִדּוּי = confession!).',
+      core: 'To thank, acknowledge, or praise.',
       biblical: '“הוֹדוּ לַה׳ כִּי טוֹב כִּי לְעוֹלָם חַסְדּוֹ” (Psalm 118:1) — “Give thanks to Hashem, for He is good.”',
       daily: [
         'תּוֹדָה רַבָּה (todah rabbah) — thank you very much',
         'הוֹדָאָה (hoda’ah) — admission / acknowledgment',
-        'וִדּוּי (vidui) — confession'
+        'וִדּוּי (vidui) — confession (from the same root in Hitpa’el)'
       ],
       related: 'תּוֹדָה (thanks) • הוֹדָיָה (gratitude/thanksgiving) • וִדּוּי (confession) • מוֹדֶה (thanks / admits)',
-      matchTerms: ['נודה', 'מודים', 'מודה', 'תודה', 'הודיה', 'וידוי', 'ודוי', 'להתודות', 'מתודה', 'מתודין', 'ויתודה', 'ויתודו', 'והתודו']
+      matchTerms: ['נודה', 'מודים', 'מודה', 'תודה', 'הודיה']
     },
     'שׂ–ב–ע': {
       key: 'שׂ–ב–ע',
@@ -252,7 +252,7 @@
         'שְׂבַע רָצוֹן (seva ratzon) — satisfied / pleased'
       ],
       related: 'שָׂבֵעַ (full/satisfied) • שׂוֹבַע (fullness) • הַשְׂבָּעָה (satisfying) • מַשְׂבִּיעַ (satisfies/filling)',
-      matchTerms: ['שבע', 'שבעה', 'ושבעת', 'ומשביע', 'משביע', 'ישבע', 'תשבע', 'שובע']
+      matchTerms: ['ושבעת', 'ומשביע', 'משביע', 'שובע']
     },
     'פ–ד–ה': {
       key: 'פ–ד–ה',
@@ -294,21 +294,21 @@
         'חֶסֶד שֶׁל אֱמֶת — true kindness (with no expectation of return)'
       ],
       related: 'חָסִיד (pious/devout person) • חֲסִידוּת (piety) • חֲסָדִים (acts of kindness)',
-      matchTerms: ['חסד', 'חסדו', 'חסדיו', 'בחסד', 'ולחסד', 'חסיד', 'חסידות', 'החסידות', 'חסידים', 'וחסידי', 'וחסידים']
+      matchTerms: ['חסד', 'חסדו', 'חסדיו', 'בחסד', 'ולחסד']
     },
     'ב–ר–א': {
       key: 'ב–ר–א',
       headword: 'בָּרָא / בְּרִיּוֹת',
       root: 'ב–ר–א',
-      core: 'To create (in Tanach, used exclusively for God creating ex nihilo — out of nothing). Also linked to בָּרִיא (healthy/well-formed).',
+      core: 'To create, bring into existence (in Tanach, used for God creating ex nihilo — out of nothing), and created beings (בְּרִיּוֹת).',
       biblical: '“בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ” (Genesis 1:1) — “In the beginning God created the heavens and the earth.”',
       daily: [
-        'בְּרִיאוּת (beri’ut) — health',
-        'תִּהְיֶה בָּרִיא! (tihyeh bari!) — be well / bless you!',
-        'בְּרִיָּה (briyah) — creature / human being'
+        'בְּרִיאַת הָעוֹלָם — creation of the world',
+        'בְּרִיָּה (briyah) — creature / human being',
+        'בּוֹרֵא עוֹלָם — Creator of the universe'
       ],
-      related: 'בּוֹרֵא (Creator) • בְּרִיאָה (creation) • בְּרִיּוֹת (creatures/people) • בָּרִיא (healthy) • בְּרִיאוּת (health)',
-      matchTerms: ['ברא', 'נברא', 'הנברא', 'בורא', 'הבורא', 'בוראו', 'בוראיך', 'בריותיו', 'הבריות', 'בריה', 'בריא', 'ברי', 'ברואים', 'הברואים', 'וברואיו', 'בריאות', 'בריאה']
+      related: 'בּוֹרֵא (Creator) • בְּרִיאָה (creation) • בְּרִיּוֹת (creatures/people) • נִבְרָא (created)',
+      matchTerms: ['ברא', 'נברא', 'הנברא', 'בורא', 'הבורא', 'בוראו', 'בוראיך', 'בריותיו', 'הבריות', 'בריה', 'ברואים', 'הברואים', 'וברואיו', 'בריאה']
     },
     'ע–נ–ג': {
       key: 'ע–נ–ג',
@@ -340,17 +340,17 @@
     },
     'א–מ–ן': {
       key: 'א–מ–ן',
-      headword: 'אָמֵן / אֱמֶת / אֱמוּנָה',
+      headword: 'אֱמוּנָה / לְהַאֲמִין',
       root: 'א–מ–ן',
-      core: 'Firmness, reliability, truth, faith, and skilled craftsmanship (all connected: what is solid and trustworthy!).',
-      biblical: '“וְהֶאֱמִן בַּה׳” (Genesis 15:6) — “And he trusted/believed in Hashem.” Notice אֱמֶת drops the נ (from א–מ–ן)!',
+      core: 'Faith, trust, belief, and affirming something as true (אָמֵן).',
+      biblical: '“וְהֶאֱמִן בַּה׳” (Genesis 15:6) — “And he trusted/believed in Hashem.”',
       daily: [
-        'בֶּאֱמֶת! (be’emet!) — really! / truly!',
-        'אָמֵן (Amen) — “it is true / may it be confirmed”',
-        'אָמָּן (oman) — artist / craftsman'
+        'אֱמוּנָה (emunah) — faith / belief',
+        'אָמֵן (Amen) — “so may it be / it is true”',
+        'לְהַאֲמִין (leha’amin) — to believe'
       ],
-      related: 'אֱמוּנָה (faith/trust) • אֱמֶת (truth) • אֻמָּנוּת (craft/trade) • נֶאֱמָן (loyal/trustworthy) • מַאֲמִין (believer)',
-      matchTerms: ['אמן', 'אמת', 'אמתו', 'אמתת', 'אמתתו', 'אמונה', 'אמנות', 'האמת', 'נאמן', 'להאמין', 'מאמין', 'באמת']
+      related: 'אֱמוּנָה (faith/trust) • מַאֲמִין (believer) • נֶאֱמָן (loyal/trustworthy) • אֱמֶת (truth)',
+      matchTerms: ['אמן', 'אמונה', 'להאמין', 'מאמין']
     },
     'כ–ב–ד': {
       key: 'כ–ב–ד',
@@ -360,7 +360,7 @@
       biblical: '“כַּבֵּד אֶת אָבִיךָ וְאֶת אִמֶּךָ” (Exodus 20:12) — “Honor your father and your mother.”',
       daily: ['כָּל הַכָּבוֹד! (kol hakavod!) — well done!', 'כָּבֵד (kaved) — heavy', 'בְּכָבוֹד (bechavod) — with respect'],
       related: 'כָּבוֹד (honor) • כָּבֵד (heavy/liver) • נִכְבָּד (honorable) • מְכֻבָּד (respected) • כִּבּוּד (refreshments / honoring)',
-      matchTerms: ['כבד', 'כבוד', 'כבודו', 'כבודן', 'לכבד', 'מכבד', 'נכבד', 'הנכבד', 'כבדים', 'הכבד', 'בכבודו', 'לכבודו', 'לכבודן']
+      matchTerms: ['כבוד', 'כבודו', 'כבודן', 'לכבד', 'מכבד', 'נכבד', 'הנכבד', 'בכבודו', 'לכבודו', 'לכבודן']
     },
     'י–ר–א': {
       key: 'י–ר–א',
@@ -370,7 +370,7 @@
       biblical: '“אֶת ה׳ אֱלֹהֶיךָ תִּירָא” (Deuteronomy 6:13) — “You shall revere Hashem your God.”',
       daily: ['יִרְאַת שָׁמַיִם (yirat shamayim) — awe of Heaven', 'נוֹרָא (nora) — awesome / terrible', 'יָמִים נוֹרָאִים — High Holidays'],
       related: 'יִרְאָה (awe/fear) • מוֹרָא (reverence) • יָרֵא (afraid/reverent) • נוֹרָא (awesome)',
-      matchTerms: ['ירא', 'יראה', 'יראת', 'יראתו', 'ביראה', 'מיראה', 'תירא', 'מורא', 'כמורא', 'ממורא', 'נורא', 'והנורא']
+      matchTerms: ['ירא', 'יראת', 'יראתו', 'ביראה', 'מיראה', 'תירא', 'מורא', 'כמורא', 'ממורא']
     },
     'ב–ז–ה': {
       key: 'ב–ז–ה',
@@ -386,11 +386,11 @@
       key: 'נ–ד–ה',
       headword: 'נִדּוּי / לְנַדּוֹת',
       root: 'נ–ד–ה',
-      core: 'To banish, set apart, or place under a rabbinic ban of ostracism (niduy, usually 30 days).',
+      core: 'To banish, excommunicate, set apart, or place under a rabbinic ban of ostracism (niduy, usually 30 days).',
       biblical: '“הַמְנַדִּים לְיוֹם רָע” (Amos 6:3) — “those who push away the evil day.”',
       daily: ['לְנַדּוֹת (lenadot) — to ostracize / exclude', 'נִדּוּי חֶבְרָתִי — social ostracism', 'מְנֻדֶּה (menudeh) — banished / ostracized'],
       related: 'נִדּוּי (ostracism / ban) • מְנַדֶּה (one who bans) • מְנֻדֶּה (under a ban)',
-      matchTerms: ['נדה', 'נדהו', 'נדו', 'נדוהו', 'נדוי', 'נדויו', 'מנדה', 'המנדה', 'במנדה', 'מנדין', 'לנדות', 'ולנדותו', 'שנדה', 'שנדהו', 'שנדו', 'שנדוהו', 'מנדויו']
+      matchTerms: ['נדהו', 'נדו', 'נדוהו', 'נדוי', 'נדויו', 'מנדה', 'המנדה', 'במנדה', 'מנדין', 'לנדות', 'ולנדותו', 'שנדה', 'שנדהו', 'שנדו', 'שנדוהו', 'מנדויו']
     },
     'ח–ר–ם': {
       key: 'ח–ר–ם',
@@ -404,13 +404,13 @@
     },
     'י–ש–ב': {
       key: 'י–ש–ב',
-      headword: 'יוֹשֵׁב / לָשֶׁבֶת',
+      headword: 'יוֹשֵׁב / לְהוֹשִׁיב',
       root: 'י–ש–ב',
-      core: 'To sit, dwell, reside, settle, or gather in a study academy (yeshivah).',
+      core: 'To sit, dwell, reside, settle — and in Hif’il (הוֹשִׁיב / מוֹשִׁיבִין): to seat, establish, or appoint.',
       biblical: '“אֲשֶׁר לֹא יָשַׁב בְּמוֹשַׁב לֵצִים” (Psalm 1:1) — “who has not sat in the seat of scoffers.”',
-      daily: ['שֵׁב בְּבַקָּשָׁה (shev bevakashah) — please sit down', 'יְשִׁיבָה (yeshivah) — sitting / academy / meeting', 'מְיֻשָּׁב (meyushav) — calm / settled'],
+      daily: ['שֵׁב בְּבַקָּשָׁה (shev bevakashah) — please sit down', 'יְשִׁיבָה (yeshivah) — sitting / academy / meeting', 'לְהוֹשִׁיב — to seat / appoint'],
       related: 'יְשִׁיבָה (session/yeshivah) • מוֹשָׁב (seat/village) • תּוֹשָׁב (resident) • יִשּׁוּב הַדַּעַת (peace of mind)',
-      matchTerms: ['ישב', 'יושב', 'יושבים', 'יושבין', 'לשבת', 'ישיבה', 'מושיבין', 'שמושיבין', 'ומושיבין', 'להושיב', 'הושיבו', 'שיתישב', 'שתתישב', 'מישבת', 'כיושב', 'שיושב']
+      matchTerms: ['ישב', 'יושב', 'יושבים', 'יושבין', 'לשבת', 'מושיבין', 'שמושיבין', 'ומושיבין', 'להושיב', 'הושיבו', 'שיתישב', 'שתתישב', 'כיושב', 'שיושב']
     },
     'ע–מ–ד': {
       key: 'ע–מ–ד',
@@ -420,37 +420,37 @@
       biblical: '“עַל שְׁלֹשָׁה דְּבָרִים הָעוֹלָם עוֹמֵד” (Pirkei Avot 1:2) — “On three things the world stands.”',
       daily: ['לַעֲמֹד בַּתּוֹר — to stand in line', 'עַמּוּד (amud) — page / column / pillar', 'מַעֲמָד (ma’amad) — status / position'],
       related: 'עַמּוּד (pillar/page) • עֲמִידָה (standing / Amidah prayer) • מַעֲמָד (standing/status)',
-      matchTerms: ['עמד', 'עמדה', 'עומד', 'עומדים', 'עומדין', 'עומדת', 'יעמד', 'לעמד', 'עמידה', 'מעמד', 'ועמוד', 'מעמידין', 'מעמידן', 'שיעמד', 'שיעמדו', 'שעומדים']
+      matchTerms: ['עמד', 'עמדה', 'עומד', 'עומדים', 'עומדין', 'עומדת', 'יעמד', 'לעמד', 'עמידה', 'מעמידין', 'מעמידן', 'שיעמד', 'שיעמדו', 'שעומדים']
     },
     'ק–ו–ם': {
       key: 'ק–ו–ם',
-      headword: 'לָקוּם / לְקַיֵּם',
+      headword: 'לָקוּם / קִימָה',
       root: 'ק–ו–ם',
-      core: 'To rise, get up, stand, endure, or fulfill/uphold (in Pi’el: לְקַיֵּם — hollow root with ו!).',
+      core: 'To rise, stand up, or get up (hollow root with ו).',
       biblical: '“מִפְּנֵי שֵׂיבָה תָּקוּם” (Leviticus 19:32) — “Before the elderly you shall rise.”',
-      daily: ['קוּם! (kum!) — get up!', 'לְקַיֵּם הַבְטָחָה — to keep a promise', 'מָקוֹם (makom) — place (where something stands)'],
-      related: 'קִימָה (rising) • קִיּוּם (fulfillment/existence) • קַיָּם (exists/valid) • מָקוֹם (place) • תְּקוּמָה (revival)',
-      matchTerms: ['קום', 'תקום', 'יקם', 'קימה', 'קים', 'לקים', 'לקימה', 'המקים', 'מתקים', 'מתקימין', 'מתקימת', 'מקום', 'מקומות', 'במקומו', 'למקומו', 'למקומם', 'ממקומו', 'קומי']
+      daily: ['קוּם! (kum!) — get up!', 'לָקוּם בַּבֹּקֶר — to get up in the morning', 'תְּקוּמָה (tekumah) — revival'],
+      related: 'קִימָה (rising) • קִיּוּם (fulfillment/existence) • מָקוֹם (place) • תְּקוּמָה (revival)',
+      matchTerms: ['קום', 'תקום', 'יקם', 'קימה', 'קומי']
     },
     'ה–ל–ך': {
       key: 'ה–ל–ך',
-      headword: 'הוֹלֵךְ / הֲלָכָה',
+      headword: 'הוֹלֵךְ / לָלֶכֶת',
       root: 'ה–ל–ך',
-      core: 'To walk, go, progress, or live by a path. From this root comes הֲלָכָה — “the path to walk in life.”',
+      core: 'To walk, go, or travel along a path.',
       biblical: '“וְהָלַכְתָּ בִּדְרָכָיו” (Deuteronomy 28:9) — “And you shall walk in His ways.”',
       daily: ['לָלֶכֶת (lalechet) — to go/walk', 'מַה הוֹלֵךְ? (ma holech?) — what’s going on?', 'הֲלִיכָה (halichah) — walking / walk'],
       related: 'הֲלָכָה / הֲלָכוֹת (Jewish law) • הֲלִיכָה (walking) • מַהֲלָךְ (move/course) • הַלִּיךְ (process)',
-      matchTerms: ['הלך', 'הולך', 'הולכים', 'הולכין', 'ללכת', 'לילך', 'ילך', 'ילכו', 'והלכו', 'והלכת', 'הלכה', 'הלכות', 'מהלך', 'המהלך', 'כמהלך', 'במהלכי']
+      matchTerms: ['הלך', 'הולך', 'הולכים', 'הולכין', 'ללכת', 'לילך', 'ילך', 'ילכו', 'והלכו', 'והלכת', 'מהלך', 'המהלך', 'כמהלך', 'במהלכי']
     },
     'ד–ב–ר': {
       key: 'ד–ב–ר',
-      headword: 'דָּבָר / לְדַבֵּר',
+      headword: 'מְדַבֵּר / לְדַבֵּר',
       root: 'ד–ב–ר',
-      core: 'Word, speech, matter, or thing. (In Hebrew, a “word” and a “thing/matter” share the same root!)',
-      biblical: '“עַשְׂרֶת הַדְּבָרִים” (Deuteronomy 4:13) — “the Ten Commandments / Words.”',
-      daily: ['מַה אַתָּה מְדַבֵּר? — what are you saying?', 'בְּסֵדֶר / אֵין דָּבָר — no problem / it’s nothing', 'דִּבּוּר (dibur) — speech'],
-      related: 'דָּבָר (thing/word) • דִּבּוּר (speech) • מִדְבָּר (wilderness — “place of herding/speaking”) • דּוֹבֵר (spokesperson)',
-      matchTerms: ['דבר', 'דברים', 'דברי', 'דבריו', 'לדבר', 'מדבר', 'ידבר', 'ידברו', 'דבור', 'כדבור', 'ודברה', 'ודברי', 'ודברים', 'בדברי', 'בדברים', 'מדברי', 'לדברים', 'הדברים', 'וידבר', 'המדברים']
+      core: 'To speak, talk, or converse.',
+      biblical: '“וְלִמַּדְתֶּם אֹתָם אֶת בְּנֵיכֶם לְדַבֵּר בָּם” (Deuteronomy 11:19) — “to speak of them.”',
+      daily: ['מַה אַתָּה מְדַבֵּר? — what are you saying?', 'דִּבּוּר (dibur) — speech', 'דּוֹבֵר (dover) — spokesperson'],
+      related: 'דָּבָר (thing/word) • דִּבּוּר (speech) • דּוֹבֵר (spokesperson)',
+      matchTerms: ['לדבר', 'מדבר', 'ידבר', 'ידברו', 'דבור', 'כדבור', 'ודברה', 'וידבר', 'המדברים', 'דברה']
     },
     'א–מ–ר': {
       key: 'א–מ–ר',
@@ -460,7 +460,7 @@
       biblical: '“וַיֹּאמֶר אֱלֹהִים יְהִי אוֹר” (Genesis 1:3) — “And God said, Let there be light.”',
       daily: ['זֹאת אוֹמֶרֶת (zot omeret) — that means / in other words', 'מַאֲמָר (ma’amar) — article / essay / saying', 'אִמְרָה (imrah) — proverb / saying'],
       related: 'אֲמִירָה (saying) • מַאֲמָר (article/statement) • אִמְרָה (motto) • כְּלוֹמַר (that is to say)',
-      matchTerms: ['אמר', 'אמרו', 'אומר', 'אומרים', 'אומרו', 'אומרת', 'אמורים', 'יאמר', 'יאמרו', 'תאמר', 'לומר', 'כלומר', 'נאמר', 'ונאמר', 'שנאמר', 'אמרנו', 'שאמרנו', 'ואמרו', 'כשאמר', 'וכשאומר', 'שיאמר']
+      matchTerms: ['אמר', 'אמרו', 'אומר', 'אומרים', 'אומרו', 'אומרת', 'אמורים', 'יאמר', 'יאמרו', 'תאמר', 'לומר', 'נאמר', 'ונאמר', 'שנאמר', 'אמרנו', 'שאמרנו', 'ואמרו', 'כשאמר', 'וכשאומר', 'שיאמר']
     },
     'ש–מ–ע': {
       key: 'ש–מ–ע',
@@ -470,17 +470,17 @@
       biblical: '“שְׁמַע יִשְׂרָאֵל” (Deuteronomy 6:4) — “Hear / Listen, O Israel.”',
       daily: ['תִּשְׁמַע! (tishma!) — listen!', 'שְׁמוּעָה (shemuah) — rumor / report / tradition', 'מַשְׁמָעוּת (mashma’ut) — meaning / significance'],
       related: 'שְׁמוּעָה (tradition/news) • מַשְׁמָעוּת (meaning) • שְׁמִיעָה (hearing) • מִשְׁמַעַת (discipline)',
-      matchTerms: ['שמע', 'שומע', 'השומע', 'שומעים', 'ושומעים', 'לשמעו', 'נשמעים', 'שמועה', 'ששמועתו', 'משמע', 'במשמע', 'משמעות', 'המשמעות', 'משמיע', 'המשמיע']
+      matchTerms: ['שמע', 'שומע', 'השומע', 'שומעים', 'ושומעים', 'לשמעו', 'נשמעים', 'משמיע', 'המשמיע']
     },
     'ר–א–ה': {
       key: 'ר–א–ה',
       headword: 'רוֹאֶה / לִרְאוֹת',
       root: 'ר–א–ה',
-      core: 'To see, look, perceive, consider, or be fitting (רָאוּי = worthy/seen as proper).',
+      core: 'To see, look, perceive, or show (הֶרְאָה).',
       biblical: '“רְאֵה לִמַּדְתִּי אֶתְכֶם” (Deuteronomy 4:5) — “See, I have taught you.”',
       daily: ['לְהִתְרָאוֹת! (lehitra’ot!) — see you later!', 'רְאָיָה (re’ayah) — proof / evidence', 'רְאִיָּה (re’iyah) — vision / sight'],
       related: 'רָאוּי (fitting/worthy) • רְאָיָה (proof) • מַרְאֶה (appearance) • נִרְאֶה (seems/appears)',
-      matchTerms: ['ראה', 'ראו', 'ראהו', 'רואה', 'הרואה', 'רואים', 'ראיתם', 'יראו', 'יראהו', 'ראוי', 'וראוי', 'ראויה', 'ראויין', 'שראוי', 'כראוי', 'ראיה', 'ונראים', 'הראני', 'התראה']
+      matchTerms: ['ראה', 'ראו', 'ראהו', 'רואה', 'הרואה', 'רואים', 'ראיתם', 'יראו', 'יראהו', 'ונראים', 'הראני']
     },
     'ש–א–ל': {
       key: 'ש–א–ל',
@@ -500,7 +500,7 @@
       biblical: '“שׁוּבָה יִשְׂרָאֵל עַד ה׳ אֱלֹהֶיךָ” (Hosea 14:2) — “Return, O Israel, to Hashem your God.”',
       daily: ['תְּשׁוּבָה (teshuvah) — answer / repentance', 'לָשׁוּב (lashuv) — to return', 'הַשָּׁב (hashav) — one who returns'],
       related: 'תְּשׁוּבָה (answer/repentance) • מֵשִׁיב (answers/returns) • שִׁיבָה (return) • שׁוֹבָב (mischievous/wayward)',
-      matchTerms: ['שב', 'ושב', 'שובו', 'שובי', 'ישוב', 'וישוב', 'תשובה', 'תשובות', 'תשובתו', 'לשב', 'לשבים', 'השב', 'להשיב', 'משיב', 'משיבין', 'והשיבו', 'שובבים', 'משובתיכם']
+      matchTerms: ['שב', 'ושב', 'שובו', 'שובי', 'ישוב', 'וישוב', 'תשובה', 'תשובתו', 'לשב', 'לשבים', 'השב']
     },
     'נ–ת–ן': {
       key: 'נ–ת–ן',
@@ -510,7 +510,7 @@
       biblical: '“נוֹתֵן לֶחֶם לְכָל בָּשָׂר” (Psalm 136:25) — “Who gives bread to all flesh.”',
       daily: ['תֵּן לִי (ten li) — give me', 'מַתָּנָה (matanah) — gift', 'נְתִינָה (netinah) — giving'],
       related: 'מַתָּנָה (gift) • נְתִינָה (giving) • מַתָּן (giving, as in Matan Torah) • נָתִין (subject)',
-      matchTerms: ['נתן', 'נותן', 'נותנין', 'ונותנין', 'ונותנן', 'שנותנים', 'לתת', 'לתן', 'יתן', 'יתנו', 'תתן', 'שיתן', 'מתן', 'ומתן', 'מתנה', 'מתנת', 'המתנות', 'ממתנת']
+      matchTerms: ['נתן', 'נותן', 'נותנין', 'ונותנין', 'ונותנן', 'שנותנים', 'לתת', 'לתן', 'יתן', 'יתנו', 'תתן', 'שיתן']
     },
     'ל–ק–ח': {
       key: 'ל–ק–ח',
@@ -520,7 +520,7 @@
       biblical: '“כִּי לֶקַח טוֹב נָתַתִּי לָכֶם” (Proverbs 4:2) — “For I have given you a good teaching.”',
       daily: ['לָקַחַת (lakachat) — to take', 'לָקוֹחַ (lakoach) — customer / client', 'לֶקַח (lekach) — lesson learned / honey cake'],
       related: 'לֶקַח (lesson) • לָקוֹחַ (client) • מִקָּח (purchase) • מֶלְקָחַיִם (tongs)',
-      matchTerms: ['לקח', 'לוקח', 'לקחת', 'יקח', 'לקח', 'לקחו', 'ללקוח', 'מקח', 'לקוח']
+      matchTerms: ['לקח', 'לוקח', 'לקחת', 'יקח', 'לקחו', 'ללקוח']
     },
     'מ–צ–א': {
       key: 'מ–צ–א',
@@ -530,7 +530,7 @@
       biblical: '“יְגַעְתָּ וּמָצָאתָ תַּאֲמִין” (Megillah 6b) — “If you labored and found, believe it.”',
       daily: ['מְצִיאָה (metzi’ah) — bargain / find', 'מְצִיאוּת (metzi’ut) — reality / existence', 'נִמְצָא (nimtza) — is located / found'],
       related: 'מְצִיאוּת (reality) • מְצִיאָה (find/bargain) • מַמְצִיא (inventor) • הַמְצָאָה (invention)',
-      matchTerms: ['מצא', 'מצאתי', 'מוצא', 'נמצא', 'נמצאו', 'נמצאים', 'נמצאת', 'שנמצא', 'מציאות', 'במציאותן', 'מצוי', 'מצויה', 'מצויים', 'מצויין', 'להמצאות', 'ממציא', 'הנמצאים', 'ומצוין', 'תמצא']
+      matchTerms: ['מצא', 'מצאתי', 'מוצא', 'נמצא', 'נמצאו', 'נמצאים', 'נמצאת', 'שנמצא', 'להמצאות', 'הנמצאים', 'תמצא']
     },
     'ע–ש–ה': {
       key: 'ע–ש–ה',
@@ -550,17 +550,17 @@
       biblical: '“קְרִיאַת שְׁמַע” — reciting Shema; “מִקְרָא קֹדֶשׁ” (Leviticus 23:2) — holy convocation.',
       daily: ['אֵיךְ קוֹרְאִים לְךָ? — what is your name?', 'קְרִיאָה (kri’ah) — reading', 'לִקְרֹא סֵפֶר — to read a book'],
       related: 'קְרִיאָה (reading/call) • מִקְרָא (Scripture) • קוֹרֵא (reader) • נִקְרָא (is called)',
-      matchTerms: ['קרא', 'קראו', 'קראנו', 'קורא', 'קורין', 'לקרא', 'לקרות', 'יקרא', 'נקרא', 'נקראו', 'נקראים', 'נקראת', 'הנקרא', 'שנקרא', 'שנקראו', 'שנקראת', 'שקרא', 'קריאה', 'במקרא', 'מקרא', 'ואקרא']
+      matchTerms: ['קרא', 'קראו', 'קראנו', 'קורא', 'קורין', 'לקרא', 'לקרות', 'יקרא', 'נקרא', 'נקראו', 'נקראים', 'נקראת', 'הנקרא', 'שנקרא', 'שנקראו', 'שנקראת', 'שקרא', 'קריאה', 'ואקרא']
     },
     'ש–נ–ה': {
       key: 'ש–נ–ה',
-      headword: 'שׁוֹנֶה / מִשְׁנָה',
+      headword: 'שׁוֹנֶה / לִשְׁנוֹת',
       root: 'ש–נ–ה',
-      core: 'Two related meanings: (1) to repeat/review/teach orally (מִשְׁנָה!); (2) to change/be different (שׁוֹנֶה, שִׁנּוּי).',
-      biblical: '“לֹא שָׁנִיתִי” (Malachi 3:6) — “I have not changed.” In Chazal: “שׁוֹנֶה הֲלָכוֹת” (reviews laws).',
-      daily: ['שִׁנּוּי (shinuy) — change', 'מִשְׁנֶה (mishneh) — deputy / second / review', 'שָׁנָה טוֹבָה — Happy New Year'],
-      related: 'מִשְׁנָה (Mishnah) • שׁוֹנֶה (different / reviews) • שִׁנּוּי (change) • מִשְׁתַּנֶּה (changing)',
-      matchTerms: ['שנה', 'שונה', 'השונה', 'שונים', 'שונין', 'ושונה', 'ושונין', 'ששונין', 'לשנות', 'ישנה', 'וישנה', 'אשנה', 'שנוי', 'שניתי', 'משתנה', 'משתנין']
+      core: 'To repeat, review, or teach the Oral Torah by heart.',
+      biblical: 'In Chazal: “שׁוֹנֶה הֲלָכוֹת” — reviewing and teaching the Oral Law.',
+      daily: ['מִשְׁנָה (Mishnah) — oral teaching learned by repetition', 'שִׁנּוּי (shinuy) — change (related sense of the root)'],
+      related: 'מִשְׁנָה (Mishnah) • שׁוֹנֶה (reviews / different) • שִׁנּוּי (change)',
+      matchTerms: ['השונה', 'שונין', 'ושונין', 'ששונין', 'אשנה']
     },
     'כ–ת–ב': {
       key: 'כ–ת–ב',
@@ -570,7 +570,7 @@
       biblical: '“וְכָתַבְתָּם עַל מְזֻזוֹת בֵּיתֶךָ” (Deuteronomy 6:9) — “And you shall write them on the doorposts of your house.”',
       daily: ['לִכְתֹּב מִכְתָּב — to write a letter', 'כְּתֹבֶת (ktovet) — address', 'מִכְתָּב (michtav) — letter / note'],
       related: 'כְּתָב (writing/script) • כָּתוּב (written / verse) • מִכְתָּב (letter) • כְּתִיבָה (writing)',
-      matchTerms: ['כתב', 'כתוב', 'כתובים', 'לכתב', 'שבכתב', 'כתיבת', 'לכתוב', 'כותב', 'מכתב', 'כתיבה']
+      matchTerms: ['כתב', 'כתוב', 'לכתב', 'שבכתב', 'כתיבת', 'לכתוב', 'כותב', 'כתיבה']
     },
     'ז–כ–ר': {
       key: 'ז–כ–ר',
@@ -580,7 +580,7 @@
       biblical: '“זָכוֹר אֶת יוֹם הַשַּׁבָּת” (Exodus 20:8) — “Remember the Sabbath day.”',
       daily: ['זִכָּרוֹן (zikaron) — memory', 'לְהַזְכִּיר (lehazkir) — to remind / mention', 'מַזְכִּיר (mazkir) — secretary / reminds'],
       related: 'זִכָּרוֹן (memory) • זֵכֶר (remembrance) • אַזְכָּרָה (memorial) • מַזְכִּיר (reminds/mentions)',
-      matchTerms: ['זכר', 'זוכר', 'זוכרים', 'וזכר', 'הזכיר', 'המזכיר', 'ומזכיר', 'מזכירין', 'יזכיר', 'שיזכיר', 'שמזכיר', 'תזכרנו', 'לזכור', 'זכרונם']
+      matchTerms: ['זוכר', 'זוכרים', 'הזכיר', 'המזכיר', 'ומזכיר', 'מזכירין', 'יזכיר', 'שיזכיר', 'שמזכיר', 'תזכרנו', 'לזכור', 'זכרונם']
     },
     'ב–ט–ל': {
       key: 'ב–ט–ל',
@@ -590,7 +590,7 @@
       biblical: 'Ecclesiastes 12:3 — “וּבָטְלוּ הַטֹּחֲנוֹת” (“and the grinders cease”).',
       daily: ['לְבַטֵּל תּוֹר (levatel tor) — to cancel an appointment', 'בַּטָּלָה (batalah) — idleness / unemployment', 'בָּטֵל (batel) — null / void'],
       related: 'בִּטּוּל (cancellation/neglect) • בַּטָּלָה (idleness) • מְבֻטָּל (canceled)',
-      matchTerms: ['בטל', 'בטלה', 'לבטל', 'לבטלה', 'לבטולם', 'מבטלין', 'המבטל', 'יבטל', 'יבטלו', 'ובטל', 'ביטול']
+      matchTerms: ['בטל', 'לבטל', 'לבטולם', 'מבטלין', 'המבטל', 'יבטל', 'יבטלו', 'ובטל', 'ביטול']
     },
     'י–ר–ה': {
       key: 'י–ר–ה',
@@ -600,7 +600,7 @@
       biblical: '“וְלֹא יִכָּנֵף עוֹד מוֹרֶיךָ” (Isaiah 30:20) — “Your teachers shall no longer be hidden.”',
       daily: ['מוֹרֶה / מוֹרָה (moreh/morah) — teacher', 'הוֹרָאוֹת (hora’ot) — instructions', 'תּוֹרָה (Torah) — instruction / law'],
       related: 'תּוֹרָה (Torah) • מוֹרֶה (teacher) • הוֹרָאָה (ruling/instruction) • מוֹרָשָׁה (heritage)',
-      matchTerms: ['מורה', 'המורה', 'ומורה', 'ומורי', 'להורות', 'ולהורות', 'להוראה', 'שהורונו', 'הוראה', 'תורה', 'תורתך', 'בתורתו', 'מורשה']
+      matchTerms: ['מורה', 'המורה', 'ומורה', 'ומורי', 'להורות', 'ולהורות', 'להוראה', 'שהורונו', 'הוראה']
     },
     'מ–ח–ל': {
       key: 'מ–ח–ל',
@@ -626,7 +626,7 @@
       key: 'ג–ד–ל',
       headword: 'גָּדוֹל / לְגַדֵּל',
       root: 'ג–ד–ל',
-      core: 'To be large, great, grow up, or raise/exalt (לְגַדֵּל / הִגְדִּיל).',
+      core: 'To be large, great, grow up, raise/exalt, or aggrandize oneself (לְהִתְגַּדֵּל).',
       biblical: '“ה׳ גָּדוֹל וּמְהֻלָּל מְאֹד” (Psalm 48:2) — “Hashem is great and greatly praised.”',
       daily: ['גָּדוֹל (gadol) — big / great', 'גְּדֻלָּה (gedulah) — greatness', 'לְגַדֵּל יְלָדִים — to raise children'],
       related: 'גָּדוֹל (big/great) • גֹּדֶל (size) • גְּדֻלָּה (greatness) • מִגְדָּל (tower)',
@@ -654,13 +654,13 @@
     },
     'ר–ב–ה': {
       key: 'ר–ב–ה',
-      headword: 'הַרְבֵּה / רַב',
+      headword: 'הַרְבֵּה / לְהַרְבּוֹת',
       root: 'ר–ב–ה',
-      core: 'Many, much, increase, multiply — and also רַב (teacher, master, great one).',
+      core: 'Many, much, to increase or multiply.',
       biblical: '“פְּרוּ וּרְבוּ” (Genesis 1:28) — “Be fruitful and multiply.”',
-      daily: ['תּוֹדָה רַבָּה — thank you very much', 'הַרְבֵּה (harbeh) — a lot / many', 'רַבָּנוּת (rabanut) — rabbinate / authority'],
-      related: 'רַב / רַבִּי (teacher/Rabbi) • הַרְבֵּה (much/many) • רֹב (majority) • רַבִּים (many/public)',
-      matchTerms: ['רב', 'רבו', 'רבי', 'רבך', 'רבן', 'רבנא', 'רבנו', 'רבים', 'הרבה', 'הרבו', 'הרבית', 'מרבה', 'המרבה', 'המרבים', 'ירבה', 'ורבו', 'מרבו', 'מרבותי', 'לרבו', 'ברבו', 'הרבנות', 'שרבו']
+      daily: ['הַרְבֵּה (harbeh) — a lot / many', 'לְהַרְבּוֹת (leharbot) — to increase', 'רֹב (rov) — majority'],
+      related: 'הַרְבֵּה (much/many) • רֹב (majority) • רַבִּים (many/public) • רִבּוּי (plural/increase)',
+      matchTerms: ['רבים', 'הרבה', 'הרבו', 'הרבית', 'מרבה', 'המרבה', 'המרבים', 'ירבה']
     },
     'ח–ב–ר': {
       key: 'ח–ב–ר',
@@ -670,7 +670,7 @@
       biblical: '“חָבֵר אָנִי לְכָל אֲשֶׁר יְרֵאוּךָ” (Psalm 119:63) — “I am a friend to all who fear You.”',
       daily: ['חָבֵר / חֲבֵרָה (chaver/chaverah) — friend', 'חַבְרוּת (chaverut) — friendship', 'חֶבְרָה (chevrah) — company / society'],
       related: 'חָבֵר (friend/fellow scholar) • חִבּוּר (composition/essay) • מְחַבֵּר (author) • תַּחְבּוּרָה (transportation — connecting!)',
-      matchTerms: ['חבר', 'חברו', 'וחבריו', 'חבור', 'מחבר', 'מחברי', 'מחבריו', 'מחברים', 'המחברים']
+      matchTerms: ['חבר', 'חברו', 'וחבריו']
     },
     'ז–כ–ה': {
       key: 'ז–כ–ה',
@@ -730,7 +730,7 @@
       biblical: '“לֹא תַעֲבֹר” — “do not transgress / cross.”',
       daily: ['עִבְרִית (Ivrit) — Hebrew language', 'לַעֲבֹר (la’avor) — to pass / cross / move', 'מַעֲבָר (ma’avar) — passage / crossing'],
       related: 'עֲבֵרָה (transgression) • מַעֲבָר (crossing) • עָבָר (past tense!) • עִבְרִי (Hebrew)',
-      matchTerms: ['עבר', 'עובר', 'מעבר', 'שעבר', 'שיעבר', 'בעברה', 'בעברות', 'עברות', 'העברות', 'ועברתו', 'ועברתן']
+      matchTerms: ['עובר', 'שיעבר', 'בעברה', 'בעברות', 'עברות', 'העברות', 'ועברתו', 'ועברתן']
     },
     'ש–מ–ר': {
       key: 'ש–מ–ר',
@@ -746,21 +746,21 @@
       key: 'נ–ה–ג',
       headword: 'מִנְהָג / לִנְהֹג',
       root: 'נ–ה–ג',
-      core: 'To lead, guide, drive, conduct oneself, or follow an established custom (מִנְהָג).',
+      core: 'To act, practice, conduct oneself, or follow an established custom (מִנְהָג).',
       biblical: '“וַיִּנְהַג אֶת הַצֹּאן” (Exodus 3:1) — “He led the flock.”',
       daily: ['נַהָג (nahag) — driver', 'מִנְהָג (minhag) — custom / tradition', 'הִתְנַהֲגוּת (hitnahagut) — behavior'],
       related: 'מִנְהָג (custom) • מַנְהִיג (leader) • הַנְהָגָה (leadership/conduct) • נַהָג (driver)',
-      matchTerms: ['נהג', 'נהגו', 'ונהג', 'לנהג', 'שינהג', 'שינהיג', 'להנהיג', 'מנהג', 'המנהג', 'המנהיג', 'ומנהיגין', 'והנהיג', 'ינהיג', 'ושנוהגין']
+      matchTerms: ['נהג', 'נהגו', 'ונהג', 'לנהג', 'שינהג', 'מנהג', 'המנהג', 'ושנוהגין']
     },
     'י–צ–א': {
       key: 'י–צ–א',
       headword: 'יוֹצֵא / לָצֵאת',
       root: 'י–צ–א',
-      core: 'To go out, exit, come forth, or fulfill an obligation (יוֹצֵא יְדֵי חוֹבָה). In Hif’il (הוֹצִיא): to bring out / deduce.',
+      core: 'To go out, exit, come forth, or fulfill an obligation (יוֹצֵא יְדֵי חוֹבָה). In Hif’il (הוֹצִיא): to bring out, take out, or deduce.',
       biblical: '“מִמִּצְרַיִם הוֹצִיא ה׳” — “Hashem brought us out of Egypt.”',
       daily: ['יְצִיאָה (yetzi’ah) — exit', 'הוֹצָאָה (hotza’ah) — expense / publishing', 'יוֹצֵא (yotzei) — goes out / turns out'],
       related: 'יְצִיאָה (exit/Exodus) • מוֹצָא (origin) • הוֹצָאָה (expense/edition) • יוֹצֵא דֹּפֶן (exceptional)',
-      matchTerms: ['יצא', 'יוצא', 'יוצאין', 'והוציא', 'הוציא', 'שיוציא', 'ויוצא', 'ויוציא', 'שיצאה', 'מוציאין', 'כצאת', 'כיוצא', 'וכיוצא']
+      matchTerms: ['יצא', 'יוצא', 'יוצאין', 'והוציא', 'הוציא', 'שיוציא', 'ויוצא', 'ויוציא', 'שיצאה', 'מוציאין', 'כצאת']
     },
     'ב–ו–א': {
       key: 'ב–ו–א',
@@ -786,7 +786,7 @@
       key: 'א–ס–ר',
       headword: 'אָסוּר / אִסּוּר',
       root: 'א–ס–ר',
-      core: 'To bind, tie, imprison — and in halachah, to forbid/prohibit (אָסוּר, opposite of מֻתָּר!).',
+      core: 'To bind, tie, forbid, or prohibit (אָסוּר = forbidden / not allowed, opposite of מֻתָּר!).',
       biblical: '“לֶאְסֹר אִסָּר עַל נַפְשָׁהּ” (Numbers 30:3) — “to bind an obligation upon herself.”',
       daily: ['אָסוּר לְעַשֵּׁן — no smoking / forbidden to smoke', 'אִסּוּר (isur) — prohibition', 'אָסִיר (asir) — prisoner'],
       related: 'אִסּוּר (prohibition) • אָסִיר (prisoner) • מַאֲסָר (imprisonment)',
@@ -836,7 +836,7 @@
       key: 'מ–ו–ת',
       headword: 'מֵת / מָוֶת',
       root: 'מ–ו–ת',
-      core: 'Death, dying, or dead. (Hollow root: the ו drops in מֵת / מָתָה.)',
+      core: 'To die, death, dying, or dead. (Hollow root: the ו drops in מֵת / מָתָה.)',
       biblical: '“כִּי עַד יוֹם מוֹתוֹ” — “until the day of his death.”',
       daily: ['מָוֶת (mavet) — death', 'מִיתָה (mitah) — death / execution', 'לָמוּת (lamut) — to die'],
       related: 'מָוֶת (death) • מִיתָה (death/capital punishment) • מֵת (dead) • תְּמֻתָה (mortality)',
@@ -850,17 +850,17 @@
       biblical: '“וְחַי בָּהֶם” (Leviticus 18:5) — “and you shall live by them.”',
       daily: ['לְחַיִּים! (lechayim!) — to life! / cheers!', 'חַיָּה (chayah) — animal / living creature', 'מְחַיֶּה (mechayeh) — refreshing / gives life'],
       related: 'חַיִּים (life) • חַיָּה (living creature) • תְּחִיָּה (revival) • חִיּוּנִי (vital/essential)',
-      matchTerms: ['חי', 'חיי', 'חייו', 'חייך', 'חייהם', 'וחיי', 'לחיי', 'כחיי', 'תחיה', 'חיות', 'ימי חייך']
+      matchTerms: ['חי', 'חיי', 'חייו', 'חייך', 'חייהם', 'וחיי', 'לחיי', 'כחיי', 'תחיה']
     },
     'ע–ל–ה': {
       key: 'ע–ל–ה',
-      headword: 'עוֹלֶה / מַעֲלָה',
+      headword: 'עוֹלֶה / לַעֲלוֹת',
       root: 'ע–ל–ה',
-      core: 'To go up, ascend, rise, immigrate to Israel (עֲלִיָּה), or attain a high spiritual level (מַעֲלָה).',
+      core: 'To go up, ascend, or rise.',
       biblical: '“מִי יַעֲלֶה בְּהַר ה׳” (Psalm 24:3) — “Who may ascend the mountain of Hashem?”',
       daily: ['עֲלִיָּה (aliyah) — ascent / moving to Israel', 'מַעֲלִית (ma’alit) — elevator!', 'לְמַעְלָה (lema’alah) — upstairs / above'],
       related: 'עֲלִיָּה (ascent) • מַעֲלָה (virtue/level/step) • לְמַעְלָה (above) • מַעֲלִית (elevator)',
-      matchTerms: ['עלה', 'עולה', 'יעלה', 'תעלה', 'מעלה', 'למעלה', 'מעלות', 'מעלת', 'מעלתה', 'מעלתם', 'למעלת', 'ממעלתו', 'שעלתה', 'שמעלתם', 'עליה']
+      matchTerms: ['עולה', 'יעלה', 'שעלתה', 'עליה']
     },
     'ד–י–ן': {
       key: 'ד–י–ן',
@@ -870,7 +870,7 @@
       biblical: '“דִּין אֱמֶת שְׁפֹטוּ” (Zechariah 7:9) — “Judge with true justice.”',
       daily: ['בֵּית דִּין (beit din) — rabbinical court', 'עוֹרֵךְ דִּין (orech din) — lawyer', 'צֶדֶק וָדִין — justice and law'],
       related: 'דִּין (law/judgment) • דַּיָּן (judge) • מְדִינָה (state/province) • נִדּוֹן (judged/discussed)',
-      matchTerms: ['דין', 'דינו', 'דיני', 'דינים', 'נדון', 'מדינה', 'ומדינה', 'במדינה', 'ובמדינה']
+      matchTerms: ['דין', 'דינו', 'דיני', 'דינים', 'נדון']
     },
     'ס–מ–ך': {
       key: 'ס–מ–ך',
@@ -884,13 +884,13 @@
     },
     'פ–ס–ק': {
       key: 'פ–ס–ק',
-      headword: 'פָּסוּק / לִפְסֹק',
+      headword: 'פּוֹסֵק / לְהַפְסִיק',
       root: 'פ–ס–ק',
-      core: 'To stop, interrupt, break off, divide into verses (פָּסוּק), or decide/rule halachah (פּוֹסֵק).',
-      biblical: 'Rabbinic root; basis for פָּסוּק (Torah verse), פִּסְקָה (paragraph/passage), and הֶפְסֵק (interruption).',
+      core: 'To stop, interrupt, break off, or issue a halachic decision (פּוֹסֵק).',
+      biblical: 'Rabbinic root; also the source of פָּסוּק (verse) and פִּסְקָה (paragraph).',
       daily: ['הַפְסָקָה (hafsaqah) — break / recess', 'לְהַפְסִיק (lehafsik) — to stop', 'פְּסַק דִּין — court ruling'],
       related: 'פָּסוּק (verse) • פִּסְקָה (paragraph) • הֶפְסֵק (stop/interruption) • פּוֹסֵק (halachic decisor)',
-      matchTerms: ['פסק', 'הפסק', 'פוסק', 'מפסיק', 'יפסיק', 'פסוק', 'פסוקים', 'בפסוק', 'פסקה', 'הפסקה', 'פסקות']
+      matchTerms: ['פסק', 'הפסק', 'פוסק', 'מפסיק', 'יפסיק']
     },
     'ג–מ–ר': {
       key: 'ג–מ–ר',
@@ -914,23 +914,23 @@
     },
     'ע–י–ן': {
       key: 'ע–י–ן',
-      headword: 'עַיִן / עִיּוּן',
+      headword: 'עַיִן / עֵינַיִם',
       root: 'ע–י–ן',
-      core: 'Eye, sight, spring of water — and deep, careful analytical study (עִיּוּן).',
+      core: 'Eye or sight.',
       biblical: '“לְעֵינֵי כָל יִשְׂרָאֵל” (Deuteronomy 34:12) — “in the eyes/sight of all Israel.”',
-      daily: ['לְעַיֵּן בְּ (le’ayen be-) — to look closely at', 'מַעְיָן (ma’ayan) — spring / fountain', 'עַיִן טוֹבָה — generous outlook'],
-      related: 'עַיִן / עֵינַיִם (eye/s) • עִיּוּן (in-depth study) • מַעְיָן (spring) • מְעֻיָּן (rhombus / studied)',
-      matchTerms: ['עין', 'עיני', 'עיניו', 'לעיניו', 'מעיניו', 'עיון', 'לעיון']
+      daily: ['עַיִן טוֹבָה — generous outlook', 'מַעְיָן (ma’ayan) — spring / fountain', 'עִיּוּן (iyun) — deep look / study'],
+      related: 'עַיִן / עֵינַיִם (eye/s) • עִיּוּן (in-depth study) • מַעְיָן (spring)',
+      matchTerms: ['עין', 'עיני', 'עיניו', 'לעיניו', 'מעיניו']
     },
     'ס–פ–ר': {
       key: 'ס–פ–ר',
-      headword: 'סֵפֶר / סוֹפֵר',
+      headword: 'סֵפֶר / סְפָרִים',
       root: 'ס–פ–ר',
-      core: 'To count, tell a story (סִפּוּר), write a book (סֵפֶר), or be a scribe (סוֹפֵר).',
-      biblical: '“לִסְפֹּר הַכּוֹכָבִים” (Genesis 15:5) — “to count the stars.”',
-      daily: ['סֵפֶר (sefer) — book', 'סִפּוּר (sipur) — story', 'מִסְפָּר (mispar) — number'],
+      core: 'Book or scroll.',
+      biblical: '“וַיִּקְרְאוּ בַסֵּפֶר בְּתוֹרַת הָאֱלֹהִים” (Nehemiah 8:8) — “And they read from the book, from the Torah of God.”',
+      daily: ['סֵפֶר (sefer) — book', 'סִפְרִיָּה (sifriyah) — library', 'סִפּוּר (sipur) — story'],
       related: 'סֵפֶר (book) • סוֹפֵר (scribe/author) • סִפְרִיָּה (library) • מִסְפָּר (number)',
-      matchTerms: ['ספר', 'ספרים', 'סופרים', 'מספר', 'ספריה', 'סיפור']
+      matchTerms: ['ספר', 'ספרים']
     },
     'ת–ר–ג–ם': {
       key: 'ת–ר–ג–ם',
@@ -956,7 +956,7 @@
       key: 'פ–ת–ח',
       headword: 'פֶּתַח / לִפְתֹּחַ',
       root: 'פ–ת–ח',
-      core: 'To open, unlock, begin, or create a doorway/opening (פֶּתַח).',
+      core: 'To open, unlock, begin, or create a doorway/entrance (פֶּתַח).',
       biblical: '“פְּתַח לִי אֲחֹתִי” (Song of Songs 5:2) — “Open for me, my sister.”',
       daily: ['פָּתוּחַ (patuach) — open', 'מַפְתֵּחַ (mafteach) — key!', 'פְּתִיחָה (petichah) — opening'],
       related: 'פֶּתַח (doorway/opening) • מַפְתֵּחַ (key) • פְּתִיחָה (opening) • מְפַתֵּחַ (develops)',
@@ -976,11 +976,11 @@
       key: 'פ–ר–ש',
       headword: 'פֵּרוּשׁ / לְפָרֵשׁ',
       root: 'פ–ר–ש',
-      core: 'Two related meanings: (1) to explain/interpret/specify (פֵּרוּשׁ, מְפֹרָשׁ); (2) to separate/withdraw (לִפְרֹשׁ).',
+      core: 'To explain, interpret, or state explicitly (מְפֹרָשׁ).',
       biblical: '“וַיִּקְרְאוּ בַסֵּפֶר... מְפֹרָשׁ” (Nehemiah 8:8) — “and they read from the book clearly/explained.”',
-      daily: ['פֵּרוּשׁ (perush) — meaning / commentary', 'מְפֹרָשׁ (meforash) — explicit / clear', 'פָּרָשָׁה (parashah) — Torah portion'],
-      related: 'פֵּרוּשׁ (explanation/commentary) • מְפֹרָשׁ (explicit) • הַפְרָשָׁה (separation) • פָּרָשָׁה (section)',
-      matchTerms: ['פרש', 'פרשו', 'ופרש', 'מפרש', 'מפריש', 'ולהפריש', 'להפרישו', 'פרוש']
+      daily: ['פֵּרוּשׁ (perush) — meaning / commentary', 'מְפֹרָשׁ (meforash) — explicit / clear', 'לְפָרֵשׁ — to explain'],
+      related: 'פֵּרוּשׁ (explanation/commentary) • מְפֹרָשׁ (explicit) • פָּרָשָׁה (Torah portion)',
+      matchTerms: ['מפרש', 'פרוש']
     },
     'ב–ר–ר': {
       key: 'ב–ר–ר',
@@ -1004,13 +1004,13 @@
     },
     'ק–ר–ב': {
       key: 'ק–ר–ב',
-      headword: 'קָרוֹב / קָרְבָּן',
+      headword: 'קָרוֹב / לְהִתְקָרֵב',
       root: 'ק–ר–ב',
-      core: 'To come near, approach, draw close. (קָרְבָּן = offering/sacrifice — literally “that which brings one close” to God!)',
+      core: 'Near, close, or to approach / draw close.',
       biblical: '“קָרוֹב ה׳ לְכָל קֹרְאָיו” (Psalm 145:18) — “Hashem is near to all who call upon Him.”',
       daily: ['קָרוֹב (karov) — near / relative', 'בְּקָרוֹב (bekarov) — soon', 'הִתְקָרְבוּת — drawing closer'],
-      related: 'קָרוֹב (near/relative) • קָרְבָּן (offering) • בְּקָרוֹב (soon) • קְרָב (battle — close combat)',
-      matchTerms: ['קרוב', 'קרובה', 'משיקרב', 'בתקרבת', 'ולקרבן', 'בקרבנם', 'קרבנותיהן']
+      related: 'קָרוֹב (near/relative) • קָרְבָּן (offering) • בְּקָרוֹב (soon)',
+      matchTerms: ['קרוב', 'קרובה', 'משיקרב', 'בתקרבת']
     },
     'ש–ו–ה': {
       key: 'ש–ו–ה',
@@ -1050,7 +1050,7 @@
       biblical: '“הָכֵן לִקְרַאת אֱלֹהֶיךָ” (Amos 4:12) — “Prepare to meet your God.”',
       daily: ['נָכוֹן! (nachon!) — correct! / true!', 'כַּוָּנָה (kavvanah) — intention / focus', 'לְהָכִין (lehachin) — to prepare'],
       related: 'כַּוָּנָה (intention) • נָכוֹן (right/correct) • כִּוּוּן (direction) • הֲכָנָה (preparation)',
-      matchTerms: ['כון', 'נכון', 'מכון', 'ומכון', 'ויכון', 'ומתכון', 'וכיון']
+      matchTerms: ['ויכון', 'ומתכון']
     },
     'ח–ש–ב': {
       key: 'ח–ש–ב',
@@ -1060,7 +1060,7 @@
       biblical: '“וַיַּחְשְׁבֶהָ לּוֹ צְדָקָה” (Genesis 15:6) — “And He counted it to him as righteousness.”',
       daily: ['מַה אַתָּה חוֹשֵׁב? — what do you think?', 'חָשׁוּב (chashuv) — important', 'מַחְשֵׁב (machshev) — computer!'],
       related: 'מַחֲשָׁבָה (thought) • חָשׁוּב (important) • חֶשְׁבּוֹן (math/account/bill) • מַחְשֵׁב (computer)',
-      matchTerms: ['חשב', 'חשוב', 'חשובים', 'מחשבה', 'המחשב', 'וכשמחשב', 'ממחשבתו']
+      matchTerms: ['חשב', 'מחשבה', 'וכשמחשב', 'ממחשבתו']
     },
     'צ–ע–ר': {
       key: 'צ–ע–ר',
@@ -1114,33 +1114,33 @@
     },
     'ק–ש–ה': {
       key: 'ק–ש–ה',
-      headword: 'קָשֶׁה / לְהַקְשׁוֹת',
+      headword: 'קָשֶׁה / קֹשִׁי',
       root: 'ק–ש–ה',
-      core: 'Hard, difficult, stubborn — and in Talmud/Rambam, to ask a **difficult question / objection** (קֻשְׁיָא, מַקְשֶׁה)!',
+      core: 'Hard, difficult, or severe.',
       biblical: '“עַם קְשֵׁה עֹרֶף” (Exodus 32:9) — “a stiff-necked people.”',
-      daily: ['קָשֶׁה (kasheh) — hard / difficult', 'קֹשִׁי (koshi) — difficulty', 'קֻשְׁיָא (kushya) — a tough question (e.g. Four Questions!)'],
-      related: 'קָשֶׁה (hard) • קֹשִׁי (difficulty) • קֻשְׁיָא (objection/question) • עִקֵּשׁ (stubborn)',
-      matchTerms: ['קשה', 'המקשה', 'קשי', 'קושיא']
+      daily: ['קָשֶׁה (kasheh) — hard / difficult', 'קֹשִׁי (koshi) — difficulty', 'קֻשְׁיָא (kushya) — a tough question'],
+      related: 'קָשֶׁה (hard) • קֹשִׁי (difficulty) • קֻשְׁיָא (objection/question)',
+      matchTerms: ['קשה', 'קשי']
     },
     'נ–ו–ח': {
       key: 'נ–ו–ח',
-      headword: 'נַחַת / לְהַנִּיחַ',
+      headword: 'לָנוּחַ / נַחַת',
       root: 'נ–ו–ח',
-      core: 'To rest, be calm/gentle (נַחַת), or place/put down/leave alone (לְהַנִּיחַ).',
+      core: 'To rest, be calm, or act gently (בְּנַחַת).',
       biblical: '“וַיָּנַח בַּיּוֹם הַשְּׁבִיעִי” (Exodus 20:11) — “and He rested on the seventh day.”',
-      daily: ['מְנוּחָה (menuchah) — rest', 'נַחַת (nachat) — calm joy / pride (esp. from kids!)', 'לְהַנִּיחַ תְּפִלִּין — to put on tefillin'],
-      related: 'מְנוּחָה (rest) • נַחַת (serenity/pride) • נֹחַ (comfortable) • לְהַנִּיחַ (to place/assume)',
-      matchTerms: ['נוח', 'וינוח', 'בנחת', 'ונחת', 'להניח', 'והניח', 'מניח', 'מניחו', 'מניחים', 'מניחין', 'ומניחין', 'מנח']
+      daily: ['מְנוּחָה (menuchah) — rest', 'בְּנַחַת (benachat) — calmly / gently'],
+      related: 'מְנוּחָה (rest) • נַחַת (calmness/serenity) • נֹחַ (comfortable)',
+      matchTerms: ['נוח', 'וינוח', 'בנחת', 'ונחת']
     },
     'ר–פ–א': {
       key: 'ר–פ–א',
-      headword: 'רְפוּאָה / רוֹפֵא',
+      headword: 'רְפוּאָה / לְרַפֵּא',
       root: 'ר–פ–א',
-      core: 'To heal, cure, restore health (and in weaker ר–פ–ה form: to slacken/let go).',
+      core: 'To heal, cure, or restore health (רוֹפֵא = physician / doctor).',
       biblical: '“רְפָאֵנוּ ה׳ וְנֵרָפֵא” (Jeremiah 17:14) — “Heal us, Hashem, and we will be healed.”',
       daily: ['רְפוּאָה שְׁלֵמָה! — a complete recovery!', 'רוֹפֵא (rofe) — doctor', 'מִרְפָּאָה (mirpa’ah) — clinic'],
       related: 'רְפוּאָה (healing/medicine) • רוֹפֵא (doctor) • מַרְפֵּא (remedy)',
-      matchTerms: ['רפואה', 'רפואתם', 'רופאי', 'לרפא', 'וירפאו', 'ומתרפין', 'שמרפה', 'ארפה', 'התרפית']
+      matchTerms: ['רפואה', 'רפואתם', 'רופאי', 'לרפא', 'וירפאו']
     },
     'ח–ז–ר': {
       key: 'ח–ז–ר',
@@ -1184,13 +1184,13 @@
     },
     'נ–שׂ–א': {
       key: 'נ–שׂ–א',
-      headword: 'נוֹשֵׂא / נָשִׂיא',
+      headword: 'נוֹשֵׂא / לָשֵׂאת',
       root: 'נ–שׂ–א',
-      core: 'To lift, carry, bear, marry (לָשֵׂאת אִשָּׁה), or forgive (נָשָׂא עָוֹן). (נָשִׂיא = leader/president!)',
+      core: 'To lift, carry, bear, or marry (לָשֵׂאת אִשָּׁה).',
       biblical: '“לְעוֹלָם יִלְמַד אָדָם תּוֹרָה וְאַחַר כָּךְ יִשָּׂא אִשָּׁה” (Rambam, Talmud Torah 1:5).',
-      daily: ['נָשִׂיא (nasi) — president', 'נוֹשֵׂא (noseh) — topic / subject / carries', 'נִשּׂוּאִין (nisu’in) — marriage'],
-      related: 'נָשִׂיא (president/leader) • נִשּׂוּאִין (marriage) • מַשָּׂא (burden/business)',
-      matchTerms: ['נשא', 'ישא', 'נשוי', 'נושאים', 'נושאין', 'שנשאו', 'נשיא', 'הנשיא', 'לנשיא', 'כשהנשיא', 'והנשיא', 'משא']
+      daily: ['נִשּׂוּאִין (nisu’in) — marriage', 'נוֹשֵׂא (noseh) — carries / topic'],
+      related: 'נִשּׂוּאִין (marriage) • נָשִׂיא (leader/president) • מַשָּׂא (burden)',
+      matchTerms: ['נשא', 'ישא', 'נשוי', 'נושאים', 'נושאין', 'שנשאו']
     },
     'שׂ–י–ם': {
       key: 'שׂ–י–ם',
@@ -1290,7 +1290,7 @@
       biblical: '“וִידַמֶּה דָּבָר לְדָבָר” (Rambam, Talmud Torah 1:11) — “and compare one matter to another.”',
       daily: ['דִּמְיוֹן (dimyon) — imagination / similarity', 'לְדַמּוֹת (ledamot) — to compare', 'דֻּגְמָא / דְּמוּת — figure / likeness'],
       related: 'דְּמוּת (image/likeness) • דִּמְיוֹן (imagination) • דוֹמֶה (similar)',
-      matchTerms: ['דמה', 'דומה', 'וידמה', 'מדמה', 'ולהדמות', 'דמות', 'תדמיוני']
+      matchTerms: ['דמה', 'דומה', 'וידמה', 'מדמה', 'ולהדמות', 'תדמיוני']
     },
     'י–ס–ד': {
       key: 'י–ס–ד',
@@ -1304,27 +1304,50 @@
     }
   };
 
-  function strip(s) {
-    return (s || '').replace(/[\u0591-\u05C7]/g, '').replace(/[“”"'.,!?;:()\[\]\u05C3—–\u05BE]/g, '').trim();
+  function cleanPunct(s) {
+    return (s || '').replace(/^[“”"'„(\[—–\u05BE]+|[“”"'.,!?;:)\[\]\u05C3—–\u05BE]+$/g, '').trim();
   }
 
-  // Strip filler prefixes (ו, ה, ב, ל, מ, כ, ש) only for display deconstruction
-  // Keeps core/noun-forming letters intact!
+  function strip(s) {
+    return cleanPunct(s).replace(/[\u0591-\u05C7]/g, '').trim();
+  }
+
+  // Split a vocalized Hebrew word into clusters of [consonant + attached niqqud] so
+  // peeling a 1-2 letter filler prefix (ו, ה, ב, ל, מ, כ, ש) PRESERVES 100% of nikudot on the base word!
+  function splitClusters(vocalWord) {
+    const w = cleanPunct(vocalWord);
+    const out = [];
+    const re = /[\u05D0-\u05EA][\u0591-\u05C7]*/g;
+    let m;
+    while ((m = re.exec(w)) !== null) {
+      out.push({ full: m[0], ch: m[0].charAt(0) });
+    }
+    return out;
+  }
+
   const FILLER_PREFIXES = ['וה', 'וב', 'וכ', 'ול', 'ומ', 'וש', 'שה', 'שב', 'של', 'שמ', 'מה', 'לה', 'בה', 'כה', 'כש', 'ו', 'ה', 'ב', 'ל', 'מ', 'כ', 'ש'];
 
   function deconstructWord(rawWord) {
-    const clean = strip(rawWord);
-    if (!clean) return { base: '', prefix: '' };
+    const cleaned = cleanPunct(rawWord);
+    const plain = strip(cleaned);
+    if (!plain) return { base: '', plainBase: '', prefix: '' };
+    if (plain.includes(' ')) return { base: cleaned, plainBase: plain, prefix: '' };
+
     const dict = window.ReaderEngine && window.ReaderEngine.dict && window.ReaderEngine.dict.HE_DICT;
-    if (dict && dict[clean]) return { base: clean, prefix: '' };
+    if (dict && dict[plain]) return { base: cleaned, plainBase: plain, prefix: '' };
+
+    const clusters = splitClusters(cleaned);
     for (let i = 0; i < FILLER_PREFIXES.length; i++) {
       const p = FILLER_PREFIXES[i];
-      if (clean.startsWith(p) && clean.length > p.length + 1) {
-        const rest = clean.slice(p.length);
-        if (dict && dict[rest]) return { base: rest, prefix: p };
+      if (plain.startsWith(p) && clusters.length > p.length + 1) {
+        const restPlain = plain.slice(p.length);
+        if (dict && dict[restPlain]) {
+          const vocalRest = clusters.slice(p.length).map((c) => c.full).join('');
+          return { base: vocalRest, plainBase: restPlain, prefix: p };
+        }
       }
     }
-    return { base: clean, prefix: '' };
+    return { base: cleaned, plainBase: plain, prefix: '' };
   }
 
   // Build fast lookup index from matchTerms -> RICH_CARDS entry
@@ -1338,25 +1361,74 @@
     });
   });
 
-  function findRichCard(wordOrRoot, vf) {
-    if (vf && vf.root && TERM_INDEX[vf.root]) return TERM_INDEX[vf.root];
+  const EN_STOP = new Set([
+    'to', 'the', 'a', 'an', 'of', 'in', 'for', 'and', 'or', 'is', 'be', 'he', 'she', 'it',
+    'they', 'we', 'you', 'i', 'his', 'her', 'its', 'their', 'our', 'your', 'my', 'him', 'them', 'us',
+    'one', 'ones', 'who', 'whom', 'whose', 'that', 'which', 'with', 'from', 'as', 'on', 'by', 'at',
+    'are', 'was', 'were', 'will', 'not', 'very', 'pl', 'sg', 'm', 'f', 'lit', 'when', 'if', 'into', 'out', 'up'
+  ]);
+
+  // Irregular past/participle -> base stem map so "taught" matches "teach", "went" matches "go", "sat" matches "sit", etc.
+  const IRREG = {
+    taught: 'teach', went: 'go', spoke: 'speak', spoken: 'speak', said: 'say',
+    saw: 'see', seen: 'see', sees: 'see', gave: 'give', given: 'give', took: 'take', taken: 'take',
+    found: 'find', made: 'make', did: 'do', done: 'do', wrote: 'writ', written: 'writ',
+    forgave: 'forgiv', forgiven: 'forgiv', sat: 'sit', stood: 'stand', rose: 'rise',
+    risen: 'rise', arise: 'rise', arose: 'rise', came: 'come', brought: 'bring',
+    bought: 'buy', sold: 'sell', kept: 'keep', dies: 'die', died: 'die',
+    lost: 'lose', thought: 'think', knew: 'know', known: 'know', heard: 'hear',
+    ate: 'eat', eaten: 'eat', drank: 'drink', forgotten: 'forget', forgot: 'forget',
+    created: 'creat', blessed: 'bless', redeemed: 'redeem'
+  };
+
+  // Semantic guard: never force a root card onto a word if the word's actual contextual
+  // dictionary meaning does not match the root card's core meaning!
+  function meaningMatchesRichCard(wordMeaning, rc) {
+    if (!rc) return false;
+    if (!wordMeaning || wordMeaning === 'Hebrew term') return true;
+    const mLow = String(wordMeaning).toLowerCase();
+    if (mLow.indexOf(rc.core.split('.')[0].toLowerCase().slice(0, 14)) >= 0) return true;
+    const tokens = (mLow.match(/[a-z]{2,}/g) || []).filter((w) => !EN_STOP.has(w));
+    if (!tokens.length) return true;
+    const haystack = `${rc.core} ${(rc.daily || []).join(' ')}`.toLowerCase();
+    for (let i = 0; i < tokens.length; i++) {
+      const raw = tokens[i];
+      const w = IRREG[raw] || (raw.length >= 4 ? raw.replace(/(ing|ed|s)$/, '') : raw);
+      const stem = w.length >= 5 ? w.slice(0, 4) : (w.length >= 2 ? w : raw);
+      if (haystack.indexOf(stem) >= 0) return true;
+    }
+    return false;
+  }
+
+  function findRichCard(wordOrRoot, vf, wordMeaning) {
+    if (!wordOrRoot) return null;
     const clean = strip(wordOrRoot);
-    if (!clean) return null;
-    if (TERM_INDEX[clean]) return TERM_INDEX[clean];
-    for (let i = 0; i < FILLER_PREFIXES.length; i++) {
-      const p = FILLER_PREFIXES[i];
-      if (clean.startsWith(p) && clean.length > p.length + 1) {
-        const rest = clean.slice(p.length);
-        if (TERM_INDEX[rest]) return TERM_INDEX[rest];
+    if (!clean || clean.includes(' ')) return null;
+
+    let candidate = null;
+    if (vf && vf.root && TERM_INDEX[vf.root]) {
+      candidate = TERM_INDEX[vf.root];
+    } else if (TERM_INDEX[clean]) {
+      candidate = TERM_INDEX[clean];
+    } else {
+      for (let i = 0; i < FILLER_PREFIXES.length; i++) {
+        const p = FILLER_PREFIXES[i];
+        if (clean.startsWith(p) && clean.length > p.length + 1) {
+          const rest = clean.slice(p.length);
+          if (TERM_INDEX[rest]) { candidate = TERM_INDEX[rest]; break; }
+        }
       }
     }
-    return null;
+    if (!candidate) return null;
+    if (wordMeaning && !meaningMatchesRichCard(wordMeaning, candidate)) return null;
+    return candidate;
   }
 
   window.ReaderEngine = window.ReaderEngine || {};
   window.ReaderEngine.richCards = {
     RICH_CARDS,
     findRichCard,
+    meaningMatchesRichCard,
     deconstructWord
   };
 })();

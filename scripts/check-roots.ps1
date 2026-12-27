@@ -25,7 +25,18 @@ $blocks = [regex]::Matches($rcRaw, "'([^']+)'\s*:\s*\{\s*key:\s*'[^']+',\s*headw
 $seenTerms = @{}
 $dupes = @()
 $suspects = @()
-$stop = @('to','the','a','an','of','in','for','and','or','is','be','he','she','it','they','his','her','their','one','who','that','with','from','as','on','by','are','was','were','will','not','very')
+$stop = @('to','the','a','an','of','in','for','and','or','is','be','he','she','it','they','we','you','his','her','its','their','our','your','my','him','them','us','one','ones','who','whom','whose','that','which','with','from','as','on','by','at','are','was','were','will','not','very','pl','sg','lit','when','if','into','out','up','m','f')
+$irreg = @{
+  taught='teach'; went='go'; spoke='speak'; spoken='speak'; said='say';
+  saw='see'; seen='see'; sees='see'; gave='give'; given='give'; took='take'; taken='take';
+  found='find'; made='make'; did='do'; done='do'; wrote='writ'; written='writ';
+  forgave='forgiv'; forgiven='forgiv'; sat='sit'; stood='stand'; rose='rise';
+  risen='rise'; arise='rise'; arose='rise'; came='come'; brought='bring';
+  bought='buy'; sold='sell'; kept='keep'; dies='die'; died='die';
+  lost='lose'; thought='think'; knew='know'; known='know'; heard='hear';
+  ate='eat'; eaten='eat'; drank='drink'; forgotten='forget'; forgot='forget';
+  created='creat'; blessed='bless'; redeemed='redeem'
+}
 
 foreach ($b in $blocks) {
   $rootKey = $b.Groups[1].Value
@@ -34,8 +45,6 @@ foreach ($b in $blocks) {
   $termsRaw = $b.Groups[5].Value
   $terms = [regex]::Matches($termsRaw, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value }
 
-  $rootText = ($core + ' ' + $head).ToLower()
-  # Also grab any English words in related/daily from full block if needed
   $fullMatch = $b.Value.ToLower()
 
   foreach ($t in $terms) {
@@ -46,11 +55,12 @@ foreach ($b in $blocks) {
 
     if ($dict.ContainsKey($t)) {
       $dMean = $dict[$t].ToLower()
-      $words = [regex]::Matches($dMean, '[a-z]{3,}') | ForEach-Object { $_.Value } | Where-Object { $stop -notcontains $_ }
+      $words = [regex]::Matches($dMean, '[a-z]{2,}') | ForEach-Object { $_.Value } | Where-Object { $stop -notcontains $_ }
       if ($words.Count -gt 0) {
         $overlap = $false
-        foreach ($w in $words) {
-          $stem = if ($w.Length -ge 5) { $w.Substring(0, 4) } else { $w }
+        foreach ($rawW in $words) {
+          $w = if ($irreg.ContainsKey($rawW)) { $irreg[$rawW] } elseif ($rawW.Length -ge 4) { $rawW -replace '(ing|ed|s)$','' } else { $rawW }
+          $stem = if ($w.Length -ge 5) { $w.Substring(0, 4) } elseif ($w.Length -ge 2) { $w } else { $rawW }
           if ($fullMatch.Contains($stem)) { $overlap = $true; break }
         }
         if (-not $overlap) {
