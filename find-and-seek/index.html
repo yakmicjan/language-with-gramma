@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find &amp; Seek — מְצָא וְגַלֵּה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-ico">🔍</div>
+      <div>
+        <h1>Find &amp; Seek <span class="he" style="color:#d97706;">מְצָא וְגַלֵּה</span></h1>
+        <div class="sub" id="sceneSubtitle">Grocery Store • 69 Hebrew Nouns</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="mode-switch" role="tablist" aria-label="Game Mode">
+        <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Seek &amp; Find</button>
+        <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
+      </div>
+      <button class="pill-btn active" id="toggleEnBtn" type="button" title="Show or hide English in prompt">🌐 EN: On</button>
+      <button class="pill-btn" id="diffBtn" type="button" title="Change difficulty">🎚️ Medium</button>
+      <button class="pill-btn" id="bookBtn" type="button">📒 Word Book (<span id="bookCount">0</span>)</button>
+    </div>
+  </header>
+
+  <div id="fsProfileBar" class="fs-prof-bar" aria-label="Player profiles"></div>
+
+  <section class="prompt-wrap">
+    <div class="prompt-bar" id="promptBar">
+      <div class="prompt-main">
+        <button class="speak-btn" id="speakTargetBtn" type="button" aria-label="Hear word again">🔊</button>
+        <div class="prompt-text">
+          <div class="prompt-he he" id="promptHe">מְצָא אֶת <span class="target-word">הַתַּפּוּחַ</span></div>
+          <div class="prompt-sub" id="promptSub">Tap the object in the store! Wrong clicks still teach you their Hebrew name.</div>
+        </div>
+      </div>
+
+      <div class="prompt-right" id="promptRight">
+        <span class="stat-chip round" id="roundChip">1 / 10</span>
+        <span class="stat-chip score" id="scoreChip">⭐ 0</span>
+        <button class="hint-btn" id="hintBtn" type="button">💡 Hint</button>
+        <button class="pill-btn" id="newRoundBtn" type="button">🔄 New</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sub-bar">
+    <div class="chips" id="catChips"></div>
+    <div class="zoom-bar" aria-label="Zoom controls">
+      <button class="zoom-btn" id="zoomOutBtn" type="button" title="Zoom out">−</button>
+      <span class="zoom-val" id="zoomVal">100%</span>
+      <button class="zoom-btn" id="zoomInBtn" type="button" title="Zoom in">+</button>
+    </div>
+  </section>
+
+  <main class="stage-outer">
+    <div class="stage-scroll" id="stageScroll">
+      <div class="scene-canvas" id="sceneCanvas">
+        <img class="scene-img" id="sceneImg" src="scenes/grocery-store.jpg" alt="Busy neighborhood grocery store scene" draggable="false" />
+        <div class="fx-layer" id="fxLayer"></div>
+      </div>
+    </div>
+  </main>
+
+  <p class="helper-note">Tip: Use the + / − zoom buttons on a phone or tablet to tap smaller items like the cherry, bell, or coins.</p>
+
+  <!-- Round Complete Modal -->
+  <div class="modal" id="winModal">
+    <div class="mcard" style="text-align:center;">
+      <button class="close-x" id="winClose" type="button">✕</button>
+      <h2>כָּל הַכָּבוֹד! Great Job!</h2>
+      <div class="win-stars" id="winStars">⭐⭐⭐</div>
+      <div class="win-stats" id="winStats"></div>
+      <div class="win-actions">
+        <button class="primary-btn" id="winAgainBtn" type="button">🎯 Play Another Round</button>
+        <button class="secondary-btn" id="winExploreBtn" type="button">🧭 Switch to Explore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Word Book Modal -->
+  <div class="modal" id="bookModal">
+    <div class="mcard">
+      <button class="close-x" id="bookClose" type="button">✕</button>
+      <h2>📒 Word Book — <span class="he">אוֹצַר מִלִּים</span></h2>
+      <p style="margin:0;color:#64748b;font-size:14px;" id="bookProgressText"></p>
+      <div id="bookBody"></div>
+    </div>
+  </div>
+
+  <script src="../reader-engine/hebrew-roots.js"></script>
+  <script src="../reader-engine/hebrew-dict.js"></script>
+  <script src="../reader-engine/reader-core.js"></script>
+  <script src="../reader-engine/sync-ui.js"></script>
+  <script src="../reader-engine/home-fab.js"></script>
+  <script src="scenes/grocery-store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
