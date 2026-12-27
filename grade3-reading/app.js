@@ -895,6 +895,19 @@
     }
 
     dom.scrambleList.innerHTML = '';
+    const hearAllRow = document.createElement('div');
+    hearAllRow.className = 'scramble-hear-all';
+    hearAllRow.innerHTML = '<button type="button" class="hear-all-btn">🔊 Hear all the events in this order</button><span class="opt-desc">Tap 🔊 on any card to hear just that one.</span>';
+    hearAllRow.querySelector('button').addEventListener('click', () => {
+      audio.playClick();
+      const cards = Array.from(dom.scrambleList.querySelectorAll('.scramble-card'));
+      const seq = session.scrambleOrder.map((origIdx, i) => ({ text: items[origIdx], i }));
+      audio.readSequence(seq, activeStory.lang, (it) => {
+        cards.forEach((c) => c.classList.remove('speaking'));
+        if (cards[it.i]) cards[it.i].classList.add('speaking');
+      }, () => cards.forEach((c) => c.classList.remove('speaking')));
+    });
+    dom.scrambleList.appendChild(hearAllRow);
     session.scrambleOrder.forEach((origIdx, pos) => {
       const card = document.createElement('div');
       card.className = `scramble-card ${activeStory.lang === 'he' ? 'is-he' : ''}`;
@@ -908,10 +921,16 @@
         <div class="scramble-num">${pos + 1}</div>
         <div class="scramble-text">${items[origIdx]}</div>
         <div class="scramble-arrows">
+          <button type="button" class="hear-mini" title="Hear this event" aria-label="Hear this event">🔊</button>
           <button type="button" class="arr-btn" data-dir="up" ${pos === 0 || session.scrambleSolved ? 'disabled' : ''}>↑</button>
           <button type="button" class="arr-btn" data-dir="down" ${pos === session.scrambleOrder.length - 1 || session.scrambleSolved ? 'disabled' : ''}>↓</button>
         </div>
       `;
+
+      card.querySelector('.hear-mini').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        audio.speakOnce(items[origIdx], activeStory.lang);
+      });
 
       card.querySelectorAll('.arr-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
