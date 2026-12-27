@@ -709,7 +709,7 @@
   };
 
   function stripNiqqud(s) {
-    return (s || '').replace(/[\u0591-\u05C7]/g, '').replace(/[“”"'.,!?;:()\[\]]/g, '').trim();
+    return (s || '').replace(/[\u0591-\u05C7]/g, '').replace(/[“”"'.,!?;:()\[\]\u05C3—–]/g, '').trim();
   }
 
   function lookupFull(word, storyVocab) {

@@ -7,7 +7,8 @@
   // State (Synced with shared ReaderEngine.core profiles!)
   // ==========================================================
   const PREFS_KEY = 'bm_adult_prefs_v1';
-  const SEFARIA_CACHE_KEY = 'bm_sefaria_cache_v1';
+  const SEFARIA_CACHE_KEY = 'bm_sefaria_cache_v2';
+  try { localStorage.removeItem('bm_sefaria_cache_v1'); } catch (e) {}
 
   let prefs = { nikud: true, hoverDepth: 'root', hoverDelayMs: 2000, rate: 0.85 };
   try {
@@ -219,7 +220,12 @@
       const heArr = Array.isArray(json.he) ? json.he : [];
       const enArr = Array.isArray(json.text) ? json.text : [];
       const heNums = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט', 'י', 'יא', 'יב', 'יג', 'יד', 'טו', 'טז', 'יז', 'יח', 'יט', 'כ'];
-      const stripHtml = (s) => String(s || '').replace(/<[^>]+>/g, '').trim();
+      const stripHtml = (s) => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = String(s || '').replace(/<br\s*\/?>/gi, ' ');
+        tmp.querySelectorAll('.footnote-marker, .footnote, sup').forEach((el) => el.remove());
+        return (tmp.textContent || tmp.innerText || '').replace(/\s+([.,!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
+      };
 
       const items = heArr.map((h, i) => ({
         num: heNums[i] || String(i + 1),
@@ -398,7 +404,7 @@
 
   function openWordCard(rawWord, el) {
     hoverCtrl.hide();
-    const clean = rawWord.replace(/^[“”"'„(\[]+|[“”"'.,!?;:)\[\]]+$/g, '').trim();
+    const clean = rawWord.replace(/^[“”"'„(\[—–\u05BE]+|[“”"'.,!?;:)\[\]\u05C3—–\u05BE]+$/g, '').trim();
     if (!clean) return;
     const info = dict.lookupFull(clean);
     const vf = roots.lookupVerbFamily(clean);
