@@ -112,7 +112,7 @@
         'יְדִיעָה (yediah) — piece of knowledge / news item'
       ],
       related: 'דַּעַת (knowledge/mind) • מַדָּע (science/knowledge — as in Sefer HaMada!) • מוֹדָעָה (notice/announcement) • יָדוּעַ (known)',
-      matchTerms: ['ידע', 'יודע', 'יודעים', 'יודעין', 'יודעת', 'לדעת', 'לידע', 'ידיעה', 'ידיעת', 'ידוע']
+      matchTerms: ['ידע', 'יודע', 'יודעים', 'יודעין', 'יודעת', 'לדעת', 'לידע', 'ידיעה', 'ידיעת', 'ידוע', 'שהודעתנו', 'הודעתנו']
     },
     'ב–י–ן': {
       key: 'ב–י–ן',
@@ -308,7 +308,7 @@
         'בּוֹרֵא עוֹלָם — Creator of the universe'
       ],
       related: 'בּוֹרֵא (Creator) • בְּרִיאָה (creation) • בְּרִיּוֹת (creatures/people) • נִבְרָא (created)',
-      matchTerms: ['ברא', 'נברא', 'הנברא', 'בורא', 'הבורא', 'בוראו', 'בוראיך', 'בריותיו', 'הבריות', 'בריה', 'ברואים', 'הברואים', 'וברואיו', 'בריאה']
+      matchTerms: ['ברא', 'נברא', 'הנברא', 'בורא', 'הבורא', 'בוראו', 'בוראיך', 'בוראנו', 'בריותיו', 'הבריות', 'בריה', 'ברואים', 'הברואים', 'וברואיו', 'בריאה']
     },
     'ע–נ–ג': {
       key: 'ע–נ–ג',
@@ -760,7 +760,7 @@
       biblical: '“מִמִּצְרַיִם הוֹצִיא ה׳” — “Hashem brought us out of Egypt.”',
       daily: ['יְצִיאָה (yetzi’ah) — exit', 'הוֹצָאָה (hotza’ah) — expense / publishing', 'יוֹצֵא (yotzei) — goes out / turns out'],
       related: 'יְצִיאָה (exit/Exodus) • מוֹצָא (origin) • הוֹצָאָה (expense/edition) • יוֹצֵא דֹּפֶן (exceptional)',
-      matchTerms: ['יצא', 'יוצא', 'יוצאין', 'והוציא', 'הוציא', 'שיוציא', 'ויוצא', 'ויוציא', 'שיצאה', 'מוציאין', 'כצאת']
+      matchTerms: ['יצא', 'יוצא', 'יוצאין', 'והוציא', 'הוציא', 'שהוצאתנו', 'שיוציא', 'ויוצא', 'ויוציא', 'שיצאה', 'מוציאין', 'כצאת']
     },
     'ב–ו–א': {
       key: 'ב–ו–א',
@@ -1301,6 +1301,246 @@
       daily: ['בֵּית סֵפֶר יְסוֹדִי — elementary school', 'יְסוֹדִי (yesodi) — thorough / basic', 'מְיַסֵּד (meyased) — founder'],
       related: 'יְסוֹד / יְסוֹדוֹת (foundation/s) • יְסוֹדִי (fundamental) • מְיַסֵּד (founder)',
       matchTerms: ['יסוד', 'יסודי', 'היסודות', 'יסודם']
+    },
+    'ט–ו–ב': {
+      key: 'ט–ו–ב',
+      headword: 'טוֹב / לְהֵיטִיב',
+      root: 'ט–ו–ב',
+      core: 'Good, goodness, kindness — and in Hif’il (הֵיטִיב / מֵטִיב / יֵיטִיב): to do good or bestow goodness.',
+      biblical: '“הוֹדוּ לַה׳ כִּי טוֹב” (Psalm 118:1) — “Give thanks to Hashem, for He is good.”',
+      daily: ['טוֹב מְאֹד! (tov me’od!) — very good!', 'הַטּוֹב וְהַמֵּטִיב — Who is good and does good', 'הֲטָבָה (hatavah) — benefit / perk'],
+      related: 'טוֹב / טוֹבָה (good / goodness) • מֵטִיב (does good) • הֲטָבָה (benefit)',
+      matchTerms: ['טוב', 'טובה', 'הטוב', 'הטובה', 'בטובו', 'ובטובו', 'היטיב', 'מטיב', 'והמטיב', 'ייטיב']
+    },
+    'א–כ–ל': {
+      key: 'א–כ–ל',
+      headword: 'אוֹכֵל / לֶאֱכֹל',
+      root: 'א–כ–ל',
+      core: 'To eat, consume, or feed.',
+      biblical: '“וְאָכַלְתָּ וְשָׂבָעְתָּ וּבֵרַכְתָּ” (Deuteronomy 8:10) — “And you shall eat, be satisfied, and bless.”',
+      daily: ['לֶאֱכֹל (le’echol) — to eat', 'אֹכֶל (ochel) — food', 'אֲכִילָה (achilah) — eating'],
+      related: 'אֹכֶל (food) • אֲכִילָה (eating) • מַאֲכָל (dish/food)',
+      matchTerms: ['אכל', 'ואכלת', 'יאכל', 'לאכל', 'אכילה', 'אכילת', 'אוכלתו']
+    },
+    'ב–נ–ה': {
+      key: 'ב–נ–ה',
+      headword: 'בּוֹנֶה / לִבְנוֹת',
+      root: 'ב–נ–ה',
+      core: 'To build, construct, or rebuild (e.g., Jerusalem).',
+      biblical: '“בּוֹנֵה יְרוּשָׁלַיִם ה׳” (Psalm 147:2) — “Hashem rebuilds Jerusalem.”',
+      daily: ['בִּנְיָן (binyan) — building / verb pattern', 'לִבְנוֹת (livnot) — to build', 'בְּנִיָּה (beniyah) — construction'],
+      related: 'בִּנְיָן (building/structure) • בַּנַּאי (builder) • מִבְנֶה (structure)',
+      matchTerms: ['בנה', 'בונה', 'ובנה', 'בנין']
+    },
+    'ג–א–ל': {
+      key: 'ג–א–ל',
+      headword: 'גּוֹאֵל / גְּאֻלָּה',
+      root: 'ג–א–ל',
+      core: 'To redeem, rescue, liberate, or deliver from exile/bondage.',
+      biblical: '“גֹּאֲלֵנוּ ה׳ צְבָאוֹת שְׁמוֹ” (Isaiah 47:4) — “Our Redeemer, Hashem of Hosts is His Name.”',
+      daily: ['גְּאֻלָּה (ge’ulah) — redemption', 'גּוֹאֵל (go’el) — redeemer / savior'],
+      related: 'גְּאֻלָּה (redemption) • גּוֹאֵל (redeemer)',
+      matchTerms: ['גואלנו', 'גואל', 'גאולה', 'לגאל']
+    },
+    'ג–מ–ל': {
+      key: 'ג–מ–ל',
+      headword: 'גּוֹמֵל / לִגְמֹל',
+      root: 'ג–מ–ל',
+      core: 'To bestow kindness, repay, deal generously with (also in Birkat HaGomel).',
+      biblical: '“כִּי גָמַל עָלָי” (Psalm 13:6) — “for He has dealt bountifully with me.”',
+      daily: ['גְּמִילוּת חֲסָדִים — acts of loving-kindness', 'בִּרְכַּת הַגּוֹמֵל — blessing of thanksgiving after danger'],
+      related: 'גְּמוּל (reward/repayment) • גּוֹמֵל (bestower) • תַּגְמוּל (compensation)',
+      matchTerms: ['גמלנו', 'גומלנו', 'יגמלנו', 'גומל']
+    },
+    'י–צ–ר': {
+      key: 'י–צ–ר',
+      headword: 'יוֹצֵר / לִיצֹר',
+      root: 'י–צ–ר',
+      core: 'To form, fashion, shape, or create (like a potter shaping clay — יוֹצֵר = Maker / Creator).',
+      biblical: '“וַיִּיצֶר ה׳ אֱלֹהִים אֶת הָאָדָם” (Genesis 2:7) — “And Hashem God formed the human.”',
+      daily: ['יְצִירָה (yetzirah) — creation / artwork', 'יַצְרָן (yatzran) — manufacturer', 'יְצִירָתִי (yetzirati) — creative'],
+      related: 'יְצִירָה (creation/work) • יוֹצֵר (maker/creator) • יַצְרָן (producer)',
+      matchTerms: ['יוצרנו', 'היוצר', 'יוצר']
+    },
+    'ק–ד–ש': {
+      key: 'ק–ד–ש',
+      headword: 'קָדוֹשׁ / לְקַדֵּשׁ',
+      root: 'ק–ד–ש',
+      core: 'Holy, sacred, set apart for God, or to sanctify/dedicate.',
+      biblical: '“קָדוֹשׁ קָדוֹשׁ קָדוֹשׁ ה׳ צְבָאוֹת” (Isaiah 6:3) — “Holy, holy, holy is Hashem of Hosts.”',
+      daily: ['קִדּוּשׁ (kiddush) — sanctification over wine', 'קְדֻשָּׁה (kedushah) — holiness', 'בֵּית הַמִּקְדָּשׁ — the Holy Temple'],
+      related: 'קְדֻשָּׁה (holiness) • קֹדֶשׁ (sacredness) • מִקְדָּשׁ (sanctuary/Temple)',
+      matchTerms: ['קדוש', 'הקדוש', 'והקדוש', 'הקדושה', 'הקדש', 'קדושנו', 'קדושים', 'קדש', 'וקדוש', 'וקדשת', 'ויקדש', 'המקדש', 'מקדשת']
+    },
+    'מ–ל–ך': {
+      key: 'מ–ל–ך',
+      headword: 'מֶלֶךְ / מַלְכוּת',
+      root: 'מ–ל–ך',
+      core: 'King, royalty, sovereignty, kingdom, or to reign.',
+      biblical: '“ה׳ מָלָךְ גֵּאוּת לָבֵשׁ” (Psalm 93:1) — “Hashem reigns, robed in majesty.”',
+      daily: ['מֶלֶךְ (melech) — king', 'מַלְכָּה (malkah) — queen', 'מַלְכוּת (malchut) — kingdom / sovereignty'],
+      related: 'מַלְכָּה (queen) • מַלְכוּת (kingdom) • מְלוּכָה (monarchy) • מַמְלָכָה (kingdom)',
+      matchTerms: ['מלך', 'המלך', 'מלכנו', 'מלכות', 'מלכים', 'ימלכו']
+    },
+    'נ–ח–ל': {
+      key: 'נ–ח–ל',
+      headword: 'נַחֲלָה / לְהַנְחִיל',
+      root: 'נ–ח–ל',
+      core: 'To inherit, possess as a heritage — and in Hif’il (הִנְחִיל): to bequeath or give as an everlasting inheritance.',
+      biblical: '“עַל שֶׁהִנְחַלְתָּ לַאֲבוֹתֵינוּ אֶרֶץ חֶמְדָּה” (Birkat HaMazon) — “that You bequeathed to our ancestors a desirable land.”',
+      daily: ['נַחֲלָה (nachalah) — heritage / estate', 'לְהַנְחִיל (lehanchil) — to pass down / bequeath'],
+      related: 'נַחֲלָה (inheritance/heritage) • נֹחַל (inheritor)',
+      matchTerms: ['שהנחלת', 'ינחלו', 'נחלה']
+    },
+    'ח–ת–ם': {
+      key: 'ח–ת–ם',
+      headword: 'חָתַם / חֲתִימָה',
+      root: 'ח–ת–ם',
+      core: 'To seal, sign, stamp, or conclude (e.g., signing a document or sealing a covenant).',
+      biblical: '“וְעַל בְּרִיתְךָ שֶׁחָתַמְתָּ בִּבְשָׂרֵנוּ” (Birkat HaMazon) — “and for Your covenant that You sealed in our flesh.”',
+      daily: ['חֲתִימָה (chatimah) — signature', 'חוֹתָם (chotam) — seal / stamp', 'לַחְתֹּם (lachtom) — to sign'],
+      related: 'חֲתִימָה (signature) • חוֹתָם / חוֹתֶמֶת (seal/stamp) • מַחְתִּים (stamps)',
+      matchTerms: ['שחתמת', 'חתם', 'חותם', 'חתימה']
+    },
+    'ר–ע–ה': {
+      key: 'ר–ע–ה',
+      headword: 'רוֹעֶה / לִרְעוֹת',
+      root: 'ר–ע–ה',
+      core: 'To shepherd, tend, graze, or care for a flock/people.',
+      biblical: '“ה׳ רֹעִי לֹא אֶחְסָר” (Psalm 23:1) — “Hashem is my shepherd; I shall not lack.”',
+      daily: ['רוֹעֶה צֹאן (ro’eh tzon) — shepherd', 'מִרְעֶה (mir’eh) — pasture'],
+      related: 'רוֹעֶה (shepherd) • מִרְעֶה (pasture) • רְעִיָּה (tending/grazing)',
+      matchTerms: ['רועה', 'רוענו', 'רענו']
+    },
+    'כ–ל–כ–ל': {
+      key: 'כ–ל–כ–ל',
+      headword: 'לְכַלְכֵּל / כַּלְכָּלָה',
+      root: 'כ–ל–כ–ל',
+      core: 'To sustain, nourish, support financially, or manage an economy (4-letter root from כּוֹל).',
+      biblical: '“וַיְכַלְכֵּל יוֹסֵף אֶת אָבִיו וְאֶת אֶחָיו” (Genesis 47:12) — “And Yosef sustained his father and his brothers.”',
+      daily: ['כַּלְכָּלָה (kalkalah) — economy / economics', 'לְכַלְכֵּל (lechalkel) — to support / provide for'],
+      related: 'כַּלְכָּלָה (economy) • כַּלְכָּלִי (economic) • מְכַלְכֵּל (sustains/supports)',
+      matchTerms: ['וכלכלנו', 'כלכלה', 'לכלכל', 'מכלכל']
+    },
+    'ר–ו–ח': {
+      key: 'ר–ו–ח',
+      headword: 'רֶוַח / לְהַרְוִיחַ',
+      root: 'ר–ו–ח',
+      core: 'Relief, breathing room, space, expansion, or profit/earning (רֶוַח).',
+      biblical: '“רֶוַח וְהַצָּלָה יַעֲמוֹד לַיְּהוּדִים” (Esther 4:14) — “relief and deliverance will arise for the Jews.”',
+      daily: ['רֶוַח (revach) — profit / spacing / relief', 'לְהַרְוִיחַ (leharviach) — to earn / win'],
+      related: 'רְוָחָה (relief/well-being) • רֶוַח (profit/space) • מִרְוָח (interval)',
+      matchTerms: ['ברוח', 'ולרוח', 'והרוח']
+    },
+    'ח–ס–ר': {
+      key: 'ח–ס–ר',
+      headword: 'חָסֵר / לֶחְסֹר',
+      root: 'ח–ס–ר',
+      core: 'To lack, be missing, decrease, or be deficient.',
+      biblical: '“תָּמִיד לֹא חָסַר לָנוּ וְאַל יֶחְסַר לָנוּ” (Birkat HaMazon) — “we have never lacked, and may we never lack.”',
+      daily: ['חָסֵר (chaser) — missing', 'חִסָּרוֹן (chisaron) — shortcoming / lack', 'מַחְסוֹר (machsor) — shortage'],
+      related: 'חִסָּרוֹן (deficiency) • מַחְסוֹר (shortage/need) • חָסֵר (lacking)',
+      matchTerms: ['חסר', 'יחסר', 'חסרון']
+    },
+    'ת–ק–ן': {
+      key: 'ת–ק–ן',
+      headword: 'לְהַתְקִין / תִּקּוּן',
+      root: 'ת–ק–ן',
+      core: 'To prepare, install, establish, fix, or repair/improve (תִּקּוּן).',
+      biblical: '“וְהִתְקִין מִחְיָה וּמָזוֹן” (Birkat HaMazon) — “and He prepared sustenance and food.”',
+      daily: ['תִּקּוּן (tikkun) — repair / fix', 'לְתַקֵּן (letaken) — to fix', 'לְהַתְקִין (lehatkin) — to install / prepare'],
+      related: 'תִּקּוּן (repair) • תַּקָּנָה (enactment/remedy) • מְתֻקָּן (fixed/prepared)',
+      matchTerms: ['והתקין', 'תקון', 'ותקון', 'תקנת']
+    },
+    'נ–צ–ל': {
+      key: 'נ–צ–ל',
+      headword: 'הַצָּלָה / לְהַצִּיל',
+      root: 'נ–צ–ל',
+      core: 'To rescue, save, deliver from danger (initial נ drops in הַצָּלָה / הִצִּיל).',
+      biblical: '“רֶוַח וְהַצָּלָה” (Esther 4:14) — “relief and rescue/salvation.”',
+      daily: ['הַצִּילוּ! (hatzilu!) — help! / save me!', 'מַצִּיל (matzil) — lifeguard / rescuer', 'הַצָּלָה (hatzalah) — rescue / salvation'],
+      related: 'הַצָּלָה (salvation/rescue) • מַצִּיל (rescuer/lifeguard) • נִצּוֹל (survivor)',
+      matchTerms: ['והצלה', 'הצלה', 'להציל']
+    },
+    'ר–ח–ב': {
+      key: 'ר–ח–ב',
+      headword: 'רָחָב / הַרְחָבָה',
+      root: 'ר–ח–ב',
+      core: 'Wide, broad, spacious, open-handed, or generous.',
+      biblical: '“אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה” (Birkat HaMazon, echoing Exodus 3:8) — “a desirable, good, and spacious land.”',
+      daily: ['רָחָב (rachav) — wide', 'רְחוֹב (rechov) — street!', 'רֹחַב (rochav) — width'],
+      related: 'רֹחַב (width) • רְחוֹב (street) • הַרְחָבָה (expansion)',
+      matchTerms: ['ורחבה', 'והרחבה', 'רחבה', 'ומרחיבין']
+    },
+    'מ–ל–א': {
+      key: 'מ–ל–א',
+      headword: 'מָלֵא / לְמַלֵּא',
+      root: 'מ–ל–א',
+      core: 'Full, filled, complete, or to fill/fulfill.',
+      biblical: '“לְיָדְךָ הַמְּלֵאָה וְהַפְּתוּחָה” (Birkat HaMazon) — “Your full and open hand.”',
+      daily: ['מָלֵא (male) — full', 'לְמַלֵּא (lemale) — to fill', 'מְלֹא (melo) — fullness'],
+      related: 'מָלֵא (full) • מְלוֹא (fullness) • מִלּוּי (filling)',
+      matchTerms: ['המלאה', 'מלא', 'מלאה']
+    },
+    'ע–ר–ך': {
+      key: 'ע–ר–ך',
+      headword: 'עָרוּךְ / לַעֲרֹךְ',
+      root: 'ע–ר–ך',
+      core: 'To arrange, set in order (like setting a table — שֻׁלְחָן עָרוּךְ!), edit, or value.',
+      biblical: '“וְשֻׁלְחָנוֹ עָרוּךְ לַכֹּל” (Birkat HaMazon) — “and His table is set for all.”',
+      daily: ['לַעֲרֹךְ שֻׁלְחָן — to set the table', 'עֵרֶךְ (erech) — value / entry', 'עוֹרֵךְ (orech) — editor'],
+      related: 'עֵרֶךְ (value) • עוֹרֵךְ (editor) • מַעֲרָךְ (layout/array)',
+      matchTerms: ['ערוך', 'ערך']
+    },
+    'ח–מ–ד': {
+      key: 'ח–מ–ד',
+      headword: 'חֶמְדָּה / נֶחְמָד',
+      root: 'ח–מ–ד',
+      core: 'Desirable, cherished, lovely, precious, or to covet/long for.',
+      biblical: '“אֶרֶץ חֶמְדָּה” (Jeremiah 3:19) — “a desirable/cherished land.”',
+      daily: ['נֶחְמָד (nechmad) — nice / pleasant', 'חָמוּד (chamud) — cute / sweet'],
+      related: 'חֶמְדָּה (delight/desire) • נֶחְמָד (pleasant) • חָמוּד (cute/dear)',
+      matchTerms: ['חמדה', 'נחמדת']
+    },
+    'ש–כ–ן': {
+      key: 'ש–כ–ן',
+      headword: 'מִשְׁכָּן / שְׁכִינָה',
+      root: 'ש–כ–ן',
+      core: 'To dwell, reside, or settle (source of מִשְׁכָּן Tabernacle, שְׁכִינָה Divine Presence, and שָׁכֵן neighbor!).',
+      biblical: '“וְשָׁכַנְתִּי בְּתוֹכָם” (Exodus 25:8) — “and I will dwell among them.”',
+      daily: ['שָׁכֵן (shachen) — neighbor', 'שְׁכוּנָה (shechunah) — neighborhood', 'שְׁכִינָה (Shechinah) — Divine Presence'],
+      related: 'מִשְׁכָּן (dwelling/Tabernacle) • שְׁכִינָה (Divine Presence) • שָׁכֵן (neighbor) • שְׁכוּנָה (neighborhood)',
+      matchTerms: ['משכן', 'שכינה', 'השכינה', 'שכינתו', 'לשכינה', 'שכניו', 'שוכני']
+    },
+    'מ–ש–ח': {
+      key: 'מ–ש–ח',
+      headword: 'מָשִׁיחַ / לִמְשֹׁחַ',
+      root: 'מ–ש–ח',
+      core: 'To anoint (with oil, to designate a king or high priest — hence מָשִׁיחַ, “the Anointed One”).',
+      biblical: '“בֵּית דָּוִד מְשִׁיחֶךָ” (Birkat HaMazon) — “the House of David Your anointed.”',
+      daily: ['מָשִׁיחַ (Mashiach) — Messiah / anointed', 'מִשְׁחָה (mishchah) — ointment / paste (e.g. toothpaste!)'],
+      related: 'מָשִׁיחַ (anointed/Messiah) • מִשְׁחָה (ointment/cream) • מְשִׁיחָה (anointing)',
+      matchTerms: ['משיחך', 'משיח']
+    },
+    'ל–ו–ה': {
+      key: 'ל–ו–ה',
+      headword: 'הַלְוָאָה / לִלְווֹת',
+      root: 'ל–ו–ה',
+      core: 'To borrow, lend (הַלְוָאָה = loan), or accompany/escort (לְלַוּוֹת).',
+      biblical: '“וְלֹא לִידֵי הַלְוָאָתָם” (Birkat HaMazon) — “nor into the hands of their loans.”',
+      daily: ['הַלְוָאָה (halva’ah) — loan', 'לִלְווֹת (lilvot) — to borrow', 'לְהַלְווֹת (lehalvot) — to lend'],
+      related: 'הַלְוָאָה (loan) • מַלְוֶה (lender) • לוֹוֶה (borrower)',
+      matchTerms: ['הלואתם', 'הלואה']
+    },
+    'מ–ה–ר': {
+      key: 'מ–ה–ר',
+      headword: 'מְהֵרָה / לְמַהֵר',
+      root: 'מ–ה–ר',
+      core: 'To hurry, hasten, or act swiftly/speedily.',
+      biblical: '“בִּמְהֵרָה בְיָמֵינוּ” (Birkat HaMazon) — “speedily in our days.”',
+      daily: ['מַהֵר! (maher!) — hurry! / fast!', 'מְהִירוּת (mehirut) — speed', 'מָהִיר (mahir) — quick / fast'],
+      related: 'מָהִיר (fast) • מְהִירוּת (speed) • מְהֵרָה (speedily)',
+      matchTerms: ['מהרה', 'במהרה', 'מהיר', 'ימהר']
     }
   };
 
