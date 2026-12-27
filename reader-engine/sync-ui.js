@@ -95,7 +95,7 @@
   // Auto-sync: when a page opens, every 2 minutes while open, and when the page is hidden/shown
   (function autoSync() {
     const ready = () => navigator.onLine && core.getFamilyCode().length >= MIN_CODE;
-    const isHome = /\/(index\.html)?$/.test(location.pathname) && !/\/(grade3-reading|shoresh-lab|adult-seforim|letter-playground)\//.test(location.pathname);
+    const isHome = /\/(index\.html)?$/.test(location.pathname) && !/\/(grade3-reading|shoresh-lab|adult-seforim|letter-playground|find-and-seek)\//.test(location.pathname);
     let busy = false;
     async function run(allowReload) {
       if (busy || !ready()) return;

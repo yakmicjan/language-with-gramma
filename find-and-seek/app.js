@@ -2,7 +2,7 @@
   'use strict';
 
   const scenes = window.FIND_SEEK_SCENES || [];
-  const scene = scenes[0];
+  let scene = scenes[0];
   if (!scene) return;
 
   const ROUND_LEN = 10;
@@ -36,6 +36,8 @@
   const zoomVal = $('zoomVal');
   const stageScroll = $('stageScroll');
   const sceneCanvas = $('sceneCanvas');
+  const sceneImg = $('sceneImg');
+  const scenePicker = $('scenePicker');
   const fxLayer = $('fxLayer');
   const winModal = $('winModal');
   const winClose = $('winClose');
@@ -79,17 +81,47 @@
   }
 
   function loadDiscovered() {
+    const merged = new Set();
+    // 1) Legacy local-only key (backwards compatible)
     try {
       const raw = JSON.parse(localStorage.getItem(getProfileKey()) || '[]');
-      return new Set(Array.isArray(raw) ? raw : []);
-    } catch (e) {
-      return new Set();
-    }
+      if (Array.isArray(raw)) raw.forEach((id) => merged.add(id));
+    } catch (e) {}
+    // 2) Profile-attached synced progress (cross-device via Family Code)
+    try {
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const pid = core.getActiveProfileId(profiles);
+        const prof = profiles.find((p) => p.id === pid);
+        const arr = prof && prof.findSeek && prof.findSeek[scene.id];
+        if (Array.isArray(arr)) arr.forEach((id) => merged.add(id));
+      }
+    } catch (e) {}
+    return merged;
   }
 
   function saveDiscovered(set) {
+    const arr = Array.from(set);
+    // 1) Keep localStorage key updated
     try {
-      localStorage.setItem(getProfileKey(), JSON.stringify(Array.from(set)));
+      localStorage.setItem(getProfileKey(), JSON.stringify(arr));
+    } catch (e) {}
+    // 2) Save inside active profile so Family Cloud Sync merges across devices
+    try {
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const pid = core.getActiveProfileId(profiles);
+        const idx = profiles.findIndex((p) => p.id === pid);
+        if (idx >= 0) {
+          if (!profiles[idx].findSeek || typeof profiles[idx].findSeek !== 'object') {
+            profiles[idx].findSeek = {};
+          }
+          profiles[idx].findSeek[scene.id] = arr;
+          core.saveProfiles(profiles);
+        }
+      }
     } catch (e) {}
   }
 
@@ -182,6 +214,32 @@
     else run();
   }
 
+  function speakEnglish(text, delayMs, onDone) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof onDone === 'function') onDone();
+    };
+    if (!('speechSynthesis' in window) || !text) {
+      if (onDone) setTimeout(finish, 400);
+      return;
+    }
+    const run = () => {
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      const enVoice = voices.find((v) => /^en-US/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
+      if (enVoice) u.voice = enVoice;
+      u.rate = 0.95;
+      const fallback = setTimeout(finish, 3200);
+      u.onend = () => { clearTimeout(fallback); finish(); };
+      u.onerror = () => { clearTimeout(fallback); finish(); };
+      try { window.speechSynthesis.speak(u); } catch (e) { clearTimeout(fallback); finish(); }
+    };
+    if (delayMs) setTimeout(run, delayMs);
+    else run();
+  }
+
   // ---------- Helpers ----------
   function getItemBoxes(item) {
     return Array.isArray(item.boxes) ? item.boxes : [item.box];
@@ -231,8 +289,12 @@
     }
   }
 
+  function discoveredCount() {
+    return scene.items.filter((it) => discovered.has(it.id)).length;
+  }
+
   function updateBookBadge() {
-    bookCount.textContent = `${discovered.size}/${scene.items.length}`;
+    bookCount.textContent = `${discoveredCount()}/${scene.items.length}`;
   }
 
   function clearFeedback() {
@@ -343,8 +405,15 @@
 
   // ---------- Game Flow ----------
   function getPool() {
-    if (activeCat === 'all') return scene.items;
-    return scene.items.filter((it) => it.cat === activeCat);
+    const base = activeCat === 'all'
+      ? scene.items
+      : scene.items.filter((it) => it.cat === activeCat);
+    // In Seek & Find quiz mode, focus on indoor & yard items (skip exploreOnly background items)
+    if (mode === 'seek') {
+      const quizEligible = base.filter((it) => !it.exploreOnly);
+      return quizEligible.length ? quizEligible : base;
+    }
+    return base;
   }
 
   function startNewRound() {
@@ -373,15 +442,26 @@
   }
 
   function spokenPrompt(item) {
-    const base = item.speak ? `ה${item.speak}` : stripNikud(item.def || item.he);
+    if (item.speakDef) return `מצא את ${item.speakDef}`;
     if (item.id === 'oil') return 'מצא את שמן הזית';
+    // Avoid prepending "ה" to the first word of a 2-word construct phrase (e.g. תפוח אדמה)
+    const isMulti = String(item.he || '').trim().includes(' ');
+    if (isMulti) return `מצא את ${stripNikud(item.def || item.he)}`;
+    const base = item.speak ? `ה${item.speak}` : stripNikud(item.def || item.he);
     return `מצא את ${base}`;
   }
 
   function speakCurrentTarget(delayMs) {
     const t = currentTarget();
     if (!t) return;
-    speakHebrew(spokenPrompt(t), delayMs);
+    const isEasy = DIFFS[diffIdx].id === 'easy';
+    if (isEasy) {
+      speakHebrew(spokenPrompt(t), delayMs, () => {
+        speakEnglish(t.en, 220);
+      });
+    } else {
+      speakHebrew(spokenPrompt(t), delayMs);
+    }
   }
 
   function renderPrompt() {
@@ -394,7 +474,7 @@
       promptBar.classList.add('explore');
       promptRight.style.display = 'none';
       promptHe.innerHTML = 'לְחַץ עַל כָּל דָּבָר <span class="target-word">בַּמַּכּוֹלֶת</span>!';
-      promptSub.textContent = `Explore Mode — tap any of the ${scene.items.length} items to hear and see its Hebrew name! (${discovered.size} discovered)`;
+      promptSub.textContent = `Explore Mode — tap any of the ${scene.items.length} items to hear and see its Hebrew name! (${discoveredCount()} discovered)`;
       renderExploreDots();
       return;
     }
@@ -458,7 +538,7 @@
     winStars.textContent = pct >= 0.9 ? '⭐⭐⭐' : (pct >= 0.6 ? '⭐⭐' : '⭐');
     winStats.innerHTML = `
       <span class="stat-chip score">Score: ${score} / ${maxScore}</span>
-      <span class="stat-chip round">Word Book: ${discovered.size} / ${scene.items.length}</span>
+      <span class="stat-chip round">Word Book: ${discoveredCount()} / ${scene.items.length}</span>
       <span class="stat-chip">Extra taps: ${totalWrongClicks}</span>
     `;
     winModal.classList.add('on');
@@ -487,7 +567,7 @@
       showItemBubble(hit, 'explore', '', 2600);
       speakHebrew(spokenWord(hit.item), 60);
       renderExploreDots();
-      promptSub.textContent = `Explore Mode — discovered ${discovered.size} of ${scene.items.length} items!`;
+      promptSub.textContent = `Explore Mode — discovered ${discoveredCount()} of ${scene.items.length} items!`;
       return;
     }
 
@@ -495,9 +575,13 @@
     const target = currentTarget();
     if (!target) return;
 
-    if (hit.item.id === target.id) {
+    const isCorrect = hit.item.id === target.id ||
+      stripNikud(hit.item.he).trim() === stripNikud(target.he).trim();
+
+    if (isCorrect) {
       lockedTransition = true;
       clearHint();
+      markDiscovered(target);
       markDiscovered(hit.item);
       if (wrongClicksOnCurrent === 0) score += 1;
       playCorrectSfx();
@@ -554,7 +638,7 @@
 
   // ---------- Word Book Modal ----------
   function openBookModal() {
-    bookProgressText.textContent = `You have discovered ${discovered.size} out of ${scene.items.length} Hebrew nouns in the ${scene.titleEn}. Tap any discovered word to hear it!`;
+    bookProgressText.textContent = `You have discovered ${discoveredCount()} out of ${scene.items.length} Hebrew nouns in the ${scene.titleEn}. Tap any discovered word to hear it!`;
     bookBody.innerHTML = '';
     scene.categories.filter((c) => c.id !== 'all').forEach((cat) => {
       const items = scene.items.filter((i) => i.cat === cat.id);
@@ -698,9 +782,59 @@
     }
   }
 
+  // ---------- Scene Picker ----------
+  function selectScene(nextScene) {
+    if (!nextScene || nextScene.id === scene.id) return;
+    scene = nextScene;
+    activeCat = 'all';
+    setZoom(1);
+    sceneImg.src = scene.image;
+    sceneImg.alt = scene.titleEn;
+    sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
+    discovered = loadDiscovered();
+    renderScenePicker();
+    updateBookBadge();
+    renderCategories();
+    if (mode === 'seek') startNewRound();
+    else {
+      clearFeedback();
+      clearHint();
+      renderPrompt();
+    }
+  }
+
+  function renderScenePicker() {
+    if (!scenePicker) return;
+    scenePicker.innerHTML = '';
+    if (scenes.length < 2) return;
+    const lbl = document.createElement('span');
+    lbl.className = 'fs-plbl';
+    lbl.textContent = 'Scene:';
+    scenePicker.appendChild(lbl);
+    scenes.forEach((sc) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-tab' + (sc.id === scene.id ? ' active' : '');
+      btn.innerHTML = `<span>${sc.icon}</span><span>${sc.titleEn}</span><span class="he">${sc.titleHe}</span><span style="opacity:.8;font-size:12px;">(${sc.items.length})</span>`;
+      btn.onclick = () => selectScene(sc);
+      scenePicker.appendChild(btn);
+    });
+  }
+
+  // Refresh progress live whenever automatic cloud sync finishes merging new data
+  window.addEventListener('lwg:synced', () => {
+    discovered = loadDiscovered();
+    renderProfileBar();
+    updateBookBadge();
+    renderExploreDots();
+    renderPrompt();
+  });
+
   // ---------- Init ----------
+  sceneImg.src = scene.image;
   sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
   renderProfileBar();
+  renderScenePicker();
   updateBookBadge();
   renderCategories();
   startNewRound();

@@ -1,0 +1,113 @@
+/* Find & Seek — Scene 2: Family Home (הַבַּיִת)
+ * Focused 5-room cutaway illustration (1344x756) where every object is large
+ * and easy to click. Roof/chimney/clouds/flowers outside are marked
+ * `exploreOnly: true` so the quiz focuses on the 5 rooms inside.
+ */
+window.FIND_SEEK_SCENES = window.FIND_SEEK_SCENES || [];
+
+window.FIND_SEEK_SCENES.push({
+  id: 'family-house',
+  titleEn: 'Family Home',
+  titleHe: 'הַבַּיִת',
+  icon: '🏠',
+  image: 'scenes/family-house.jpg',
+  width: 1344,
+  height: 756,
+  categories: [
+    { id: 'all', labelEn: 'All', labelHe: 'הַכֹּל', icon: '✨' },
+    { id: 'bedroom', labelEn: 'Bedroom', labelHe: 'חֶדֶר שֵׁנָה', icon: '🛏️' },
+    { id: 'bathroom', labelEn: 'Bathroom', labelHe: 'חֶדֶר אַמְבַּטְיָה', icon: '🛁' },
+    { id: 'playroom', labelEn: 'Playroom', labelHe: 'חֶדֶר מִשְׂחָקִים', icon: '🧸' },
+    { id: 'kitchen', labelEn: 'Kitchen', labelHe: 'מִטְבָּח', icon: '🍳' },
+    { id: 'living', labelEn: 'Living & Entry', labelHe: 'סָלוֹן', icon: '🛋️' },
+    { id: 'outside', labelEn: 'Outside', labelHe: 'בַּחוּץ', icon: '🌷' }
+  ],
+  items: [
+    // ---------- UPSTAIRS LEFT: BEDROOM ----------
+    { id: 'flower_pic', he: 'תְּמוּנָה', def: 'הַתְּמוּנָה', en: 'Picture', cat: 'bedroom', box: [13.5, 31.2, 3.0, 6.2] },
+    { id: 'lamp', he: 'מְנוֹרָה', def: 'הַמְּנוֹרָה', speak: 'מנורה', en: 'Lamp', cat: 'bedroom', box: [9.5, 40.5, 3.1, 8.6] },
+    { id: 'alarm_clock', he: 'שָׁעוֹן מְעוֹרֵר', def: 'הַשָּׁעוֹן הַמְּעוֹרֵר', speak: 'שעון מעורר', speakDef: 'השעון המעורר', en: 'Alarm clock', cat: 'bedroom', box: [12.0, 45.2, 2.2, 4.4] },
+    { id: 'nightstand', he: 'שִׁדָּה', def: 'הַשִּׁדָּה', speak: 'שידה', en: 'Nightstand', cat: 'bedroom', box: [9.4, 48.2, 4.8, 7.6] },
+    { id: 'pillow', he: 'כָּרִית', def: 'הַכָּרִית', speak: 'כרית', en: 'Pillow', cat: 'bedroom', box: [14.8, 41.2, 4.2, 4.4] },
+    { id: 'blanket', he: 'שְׂמִיכָה', def: 'הַשְּׂמִיכָה', speak: 'שמיכה', en: 'Blanket', cat: 'bedroom', box: [16.5, 44.0, 8.6, 8.0] },
+    { id: 'bed', he: 'מִטָּה', def: 'הַמִּטָּה', speak: 'מיטה', en: 'Bed', cat: 'bedroom', box: [13.5, 39.2, 13.6, 15.6] },
+    { id: 'slippers', he: 'נַעֲלֵי בַּיִת', def: 'נַעֲלֵי הַבַּיִת', speak: 'נעלי בית', speakDef: 'נעלי הבית', en: 'Slippers', cat: 'bedroom', box: [16.8, 53.5, 4.2, 3.6] },
+    { id: 'curtains', he: 'וִילוֹן', def: 'הַוִּילוֹן', speak: 'וילון', en: 'Curtains', cat: 'bedroom', box: [19.4, 29.6, 7.6, 10.6] },
+    { id: 'window_bed', he: 'חַלּוֹן', def: 'הַחַלּוֹן', en: 'Window', cat: 'bedroom', box: [21.2, 31.2, 4.2, 8.2] },
+    { id: 'mirror_bed', he: 'מַרְאָה', def: 'הַמַּרְאָה', en: 'Mirror', cat: 'bedroom', box: [28.4, 33.0, 3.4, 15.8] },
+    { id: 'wardrobe', he: 'אָרוֹן', def: 'הָאָרוֹן', en: 'Wardrobe', cat: 'bedroom', box: [32.2, 30.8, 4.2, 22.8] },
+    { id: 'rug_bed', he: 'שָׁטִיחַ', def: 'הַשָּׁטִיחַ', en: 'Rug', cat: 'bedroom', box: [26.8, 51.4, 8.6, 5.4] },
+    { id: 'teddy', he: 'דֻּבּוֹן', def: 'הַדֻּבּוֹן', speak: 'דובון', en: 'Teddy bear', cat: 'bedroom', box: [32.0, 46.8, 4.4, 8.2] },
+
+    // ---------- UPSTAIRS CENTER: BATHROOM ----------
+    { id: 'shower', he: 'מִקְלַחַת', def: 'הַמִּקְלַחַת', en: 'Shower', cat: 'bathroom', box: [39.6, 29.2, 4.0, 15.8] },
+    { id: 'duck', he: 'בַּרְוָז', def: 'הַבַּרְוָז', speak: 'ברווז', en: 'Rubber duck', cat: 'bathroom', box: [43.0, 40.8, 2.8, 4.8] },
+    { id: 'bathtub', he: 'אַמְבַּטְיָה', def: 'הָאַמְבַּטְיָה', en: 'Bathtub', cat: 'bathroom', box: [38.2, 43.2, 9.8, 12.6] },
+    { id: 'soap', he: 'סַבּוֹן', def: 'הַסַּבּוֹן', en: 'Soap', cat: 'bathroom', box: [47.2, 35.8, 2.6, 3.2] },
+    { id: 'toothbrush', he: 'מִבְרֶשֶׁת שִׁנַּיִם', def: 'מִבְרֶשֶׁת הַשִּׁנַּיִם', speak: 'מברשת שיניים', speakDef: 'מברשת השיניים', en: 'Toothbrush', cat: 'bathroom', box: [51.6, 34.4, 2.2, 5.2] },
+    { id: 'sink', he: 'כִּיּוֹר', def: 'הַכִּיּוֹר', speak: 'כיור', en: 'Sink', cat: 'bathroom', box: [48.2, 39.2, 5.8, 13.0] },
+    { id: 'towel', he: 'מַגֶּבֶת', def: 'הַמַּגֶּבֶת', en: 'Towel', cat: 'bathroom', box: [54.6, 35.2, 4.2, 6.2] },
+    { id: 'toilet', he: 'שֵׁרוּתִים', def: 'הַשֵּׁרוּתִים', speak: 'שירותים', en: 'Toilet', cat: 'bathroom', box: [54.8, 41.2, 6.0, 12.8] },
+    { id: 'laundry_basket', he: 'סַל כְּבִיסָה', def: 'סַל הַכְּבִיסָה', speak: 'סל כביסה', speakDef: 'סל הכביסה', en: 'Laundry basket', cat: 'bathroom', box: [58.0, 48.0, 4.4, 8.8] },
+
+    // ---------- UPSTAIRS RIGHT: PLAYROOM & STUDY ----------
+    { id: 'books', he: 'סְפָרִים', def: 'הַסְּפָרִים', speak: 'ספרים', en: 'Books', cat: 'playroom', box: [63.2, 34.2, 5.6, 6.0] },
+    { id: 'bookshelf', he: 'סִפְרִיָּה', def: 'הַסִּפְרִיָּה', speak: 'ספרייה', en: 'Bookshelf', cat: 'playroom', box: [63.2, 39.2, 5.8, 12.8] },
+    { id: 'soccer_ball', he: 'כַּדּוּרֶגֶל', def: 'הַכַּדּוּרֶגֶל', speak: 'כדורגל', en: 'Soccer ball', cat: 'playroom', box: [64.4, 51.4, 3.8, 5.4] },
+    { id: 'globe', he: 'גְּלוֹבּוּס', def: 'הַגְּלוֹבּוּס', speak: 'גלובוס', en: 'Globe', cat: 'playroom', box: [70.6, 36.2, 3.4, 6.6] },
+    { id: 'laptop', he: 'מַחְשֵׁב נַיָּד', def: 'הַמַּחְשֵׁב הַנַּיָּד', speak: 'מחשב נייד', speakDef: 'המחשב הנייד', en: 'Laptop', cat: 'playroom', box: [74.0, 36.8, 4.4, 5.8] },
+    { id: 'pencils', he: 'עֶפְרוֹנוֹת', def: 'הָעֶפְרוֹנוֹת', speak: 'עפרונות', en: 'Pencils', cat: 'playroom', box: [78.4, 36.2, 2.2, 6.2] },
+    { id: 'desk_chair', he: 'כִּסֵּא', def: 'הַכִּסֵּא', speak: 'כיסא', en: 'Chair', cat: 'playroom', box: [74.4, 43.2, 3.8, 8.6] },
+    { id: 'desk', he: 'שֻׁלְחַן כְּתִיבָה', def: 'שֻׁלְחַן הַכְּתִיבָה', speak: 'שולחן כתיבה', speakDef: 'שולחן הכתיבה', en: 'Desk', cat: 'playroom', box: [70.2, 41.2, 11.4, 10.6] },
+    { id: 'mouse', he: 'עַכְבָּר', def: 'הָעַכְבָּר', en: 'Mouse', cat: 'playroom', box: [70.0, 44.2, 5.4, 11.2] },
+    { id: 'train', he: 'רַכֶּבֶת', def: 'הָרַכֶּבֶת', en: 'Toy train', cat: 'playroom', box: [73.2, 50.8, 8.6, 5.8] },
+    { id: 'backpack', he: 'תִּיק', def: 'הַתִּיק', speak: 'תיק', en: 'Backpack', cat: 'playroom', box: [81.6, 44.8, 3.4, 6.8] },
+    { id: 'blocks', he: 'קֻבִּיּוֹת', def: 'הַקֻּבִּיּוֹת', speak: 'קוביות', en: 'Blocks', cat: 'playroom', box: [82.0, 50.8, 4.4, 6.2] },
+    { id: 'window_play', he: 'חַלּוֹן', def: 'הַחַלּוֹן', en: 'Window', cat: 'playroom', box: [84.2, 29.8, 4.6, 13.8] },
+    { id: 'guitar', he: 'גִּיטָרָה', def: 'הַגִּיטָרָה', speak: 'גיטרה', en: 'Guitar', cat: 'playroom', box: [85.8, 40.4, 4.8, 16.4] },
+
+    // ---------- DOWNSTAIRS LEFT: KITCHEN ----------
+    { id: 'broom', he: 'מַטְאֲטֵא', def: 'הַמַּטְאֲטֵא', en: 'Broom', cat: 'kitchen', boxes: [[10.0, 82.0, 4.2, 12.2], [9.8, 70.5, 2.0, 12.0]] },
+    { id: 'fridge', he: 'מְקָרֵר', def: 'הַמְּקָרֵר', en: 'Fridge', cat: 'kitchen', box: [11.2, 65.5, 8.2, 26.8] },
+    { id: 'kettle', he: 'קֻמְקוּם', def: 'הַקֻּמְקוּם', speak: 'קומקום', en: 'Kettle', cat: 'kitchen', box: [20.6, 70.8, 3.2, 4.6] },
+    { id: 'cat', he: 'חָתוּל', def: 'הֶחָתוּל', en: 'Cat', cat: 'kitchen', box: [22.2, 66.4, 7.6, 20.6] },
+    { id: 'pot', he: 'סִיר', def: 'הַסִּיר', en: 'Pot', cat: 'kitchen', box: [29.0, 72.2, 3.2, 3.4] },
+    { id: 'frying_pan', he: 'מַחֲבַת', def: 'הַמַּחֲבַת', speak: 'מחבת', en: 'Frying pan', cat: 'kitchen', box: [31.8, 72.4, 4.3, 3.4] },
+    { id: 'spatula', he: 'מָרִית', def: 'הַמָּרִית', speak: 'מרית', en: 'Spatula', cat: 'kitchen', box: [36.2, 70.0, 3.0, 3.6] },
+    { id: 'stove', he: 'תַּנּוּר', def: 'הַתַּנּוּר', speak: 'תנור', en: 'Stove & oven', cat: 'kitchen', box: [28.4, 74.2, 6.2, 8.4] },
+    { id: 'toaster', he: 'טוֹסְטֶר', def: 'הַטּוֹסְטֶר', speak: 'טוסטר', en: 'Toaster', cat: 'kitchen', box: [39.6, 71.0, 3.4, 4.6] },
+    { id: 'microwave', he: 'מִיקְרוֹגַל', def: 'הַמִּיקְרוֹגַל', speak: 'מיקרוגל', en: 'Microwave', cat: 'kitchen', box: [43.7, 70.0, 4.8, 5.2] },
+    { id: 'trash_can', he: 'פַּח', def: 'הַפַּח', en: 'Trash can', cat: 'kitchen', box: [46.2, 80.2, 3.2, 7.6] },
+    { id: 'fruit_bowl', he: 'קְעָרַת פֵּרוֹת', def: 'קְעָרַת הַפֵּרוֹת', speak: 'קערת פירות', speakDef: 'קערת הפירות', en: 'Fruit bowl', cat: 'kitchen', box: [34.0, 77.4, 4.0, 5.8] },
+    { id: 'cup_kitch', he: 'כּוֹס', def: 'הַכּוֹס', en: 'Cup', cat: 'kitchen', box: [38.1, 78.6, 1.5, 3.4] },
+    { id: 'plates', he: 'צַלַּחַת', def: 'הַצַּלַּחַת', en: 'Plate', cat: 'kitchen', boxes: [[31.2, 80.8, 3.2, 2.4], [38.9, 80.8, 3.1, 2.5]] },
+    { id: 'spoon', he: 'כַּף', def: 'הַכַּף', en: 'Spoon', cat: 'kitchen', box: [36.6, 81.8, 2.2, 2.6] },
+    { id: 'knife', he: 'סַכִּין', def: 'הַסַּכִּין', speak: 'סכין', en: 'Knife', cat: 'kitchen', box: [31.1, 83.0, 3.1, 1.6] },
+    { id: 'kitchen_table', he: 'שֻׁלְחָן', def: 'הַשֻּׁלְחָן', speak: 'שולחן', en: 'Table', cat: 'kitchen', box: [29.8, 80.2, 13.0, 13.0] },
+    { id: 'kitchen_chair', he: 'כִּסֵּא', def: 'הַכִּסֵּא', speak: 'כיסא', en: 'Chair', cat: 'kitchen', boxes: [[27.0, 77.6, 3.8, 14.2], [41.8, 78.8, 3.6, 14.0]] },
+
+    // ---------- DOWNSTAIRS RIGHT: LIVING ROOM & ENTRY ----------
+    { id: 'plant', he: 'עָצִיץ', def: 'הָעָצִיץ', en: 'Potted plant', cat: 'living', box: [50.4, 80.2, 3.8, 13.6] },
+    { id: 'tv', he: 'טֶלֶוִיזְיָה', def: 'הַטֶּלֶוִיזְיָה', speak: 'טלוויזיה', en: 'TV', cat: 'living', box: [51.8, 69.2, 5.6, 14.2] },
+    { id: 'floor_lamp', he: 'מְנוֹרָה עוֹמֶדֶת', def: 'הַמְּנוֹרָה הָעוֹמֶדֶת', speak: 'מנורה עומדת', speakDef: 'המנורה העומדת', en: 'Floor lamp', cat: 'living', box: [58.8, 65.2, 3.6, 20.6] },
+    { id: 'living_pic', he: 'תְּמוּנָה', def: 'הַתְּמוּנָה', en: 'Picture', cat: 'living', box: [65.2, 62.2, 7.6, 8.8] },
+    { id: 'clock', he: 'שָׁעוֹן', def: 'הַשָּׁעוֹן', en: 'Clock', cat: 'living', box: [75.8, 63.2, 3.6, 6.2] },
+    { id: 'rabbit', he: 'אַרְנָב', def: 'הָאַרְנָב', en: 'Rabbit', cat: 'living', box: [69.8, 65.8, 5.4, 17.6] },
+    { id: 'book_rabbit', he: 'סֵפֶר', def: 'הַסֵּפֶר', speak: 'ספר', en: 'Book', cat: 'living', box: [69.6, 75.8, 3.8, 5.0] },
+    { id: 'cushion', he: 'כָּרִית', def: 'הַכָּרִית', speak: 'כרית', en: 'Pillow', cat: 'living', boxes: [[63.8, 74.2, 3.2, 6.2], [66.6, 75.0, 2.8, 5.2]] },
+    { id: 'sofa', he: 'סַפָּה', def: 'הַסַּפָּה', en: 'Sofa', cat: 'living', box: [61.6, 73.2, 16.4, 12.2] },
+    { id: 'coffee_table', he: 'שֻׁלְחַן קָפֶה', def: 'שֻׁלְחַן הַקָּפֶה', speak: 'שולחן קפה', speakDef: 'שולחן הקפה', en: 'Coffee table', cat: 'living', box: [64.2, 83.2, 11.2, 8.2] },
+    { id: 'rug_living', he: 'שָׁטִיחַ', def: 'הַשָּׁטִיחַ', en: 'Rug', cat: 'living', box: [59.0, 86.2, 22.0, 7.6] },
+    { id: 'umbrella', he: 'מִטְרִיָּה', def: 'הַמִּטְרִיָּה', speak: 'מטרייה', en: 'Umbrella', cat: 'living', box: [78.4, 72.8, 3.8, 12.8] },
+    { id: 'shoes', he: 'נַעֲלַיִם', def: 'הַנַּעֲלַיִם', en: 'Shoes', cat: 'living', box: [81.6, 86.2, 3.6, 4.0] },
+    { id: 'door', he: 'דֶּלֶת', def: 'הַדֶּלֶת', en: 'Door', cat: 'living', box: [82.6, 65.2, 5.8, 22.4] },
+    { id: 'keys', he: 'מַפְתֵּחוֹת', def: 'הַמַּפְתֵּחוֹת', speak: 'מפתחות', en: 'Keys', cat: 'living', box: [88.6, 71.2, 2.4, 6.2] },
+    { id: 'pet_bowl', he: 'קְעָרָה', def: 'הַקְּעָרָה', en: 'Pet bowl', cat: 'living', box: [85.6, 91.2, 3.2, 3.6] },
+
+    // ---------- OUTSIDE (EXPLORE ONLY — keeps quiz focused on the 5 rooms!) ----------
+    { id: 'chimney', he: 'אֲרֻבָּה', def: 'הָאֲרֻבָּה', speak: 'ארובה', en: 'Chimney', cat: 'outside', exploreOnly: true, box: [59.4, 4.4, 4.8, 10.2] },
+    { id: 'roof', he: 'גַּג', def: 'הַגַּג', en: 'Roof', cat: 'outside', exploreOnly: true, box: [10.0, 9.0, 78.0, 12.6] },
+    { id: 'cloud', he: 'עָנָן', def: 'הָעָנָן', en: 'Cloud', cat: 'outside', exploreOnly: true, boxes: [[0.0, 4.2, 9.0, 8.8], [91.5, 9.5, 8.5, 9.2], [93.0, 38.0, 7.0, 8.5]] },
+    { id: 'flowers', he: 'פְּרָחִים', def: 'הַפְּרָחִים', en: 'Flowers', cat: 'outside', exploreOnly: true, boxes: [[0.0, 78.0, 7.6, 17.5], [92.4, 78.0, 7.6, 17.5]] }
+  ]
+});

@@ -680,6 +680,17 @@
       }
     });
 
+    // Find & Seek discovered nouns per scene: additive union merge across devices
+    const locFS = (loc.findSeek && typeof loc.findSeek === 'object') ? loc.findSeek : {};
+    const incFS = (inc.findSeek && typeof inc.findSeek === 'object') ? inc.findSeek : {};
+    const fsSceneIds = unionStrings(Object.keys(locFS), Object.keys(incFS));
+    if (fsSceneIds.length) {
+      merged.findSeek = {};
+      fsSceneIds.forEach((sid) => {
+        merged.findSeek[sid] = unionStrings(locFS[sid], incFS[sid]);
+      });
+    }
+
     return merged;
   }
 

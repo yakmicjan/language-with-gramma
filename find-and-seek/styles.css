@@ -156,6 +156,43 @@ body {
   min-height: 36px;
 }
 
+/* ---------- Scene Picker ---------- */
+.scene-picker {
+  max-width: 1280px;
+  margin: 0 auto 8px;
+  padding: 0 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.scene-tab {
+  border: 2px solid #cbd5e1;
+  background: rgba(255,255,255,.92);
+  color: #334155;
+  border-radius: 14px;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform .1s, background .15s, border-color .15s;
+}
+.scene-tab:hover { transform: translateY(-1px); background: #fff; }
+.scene-tab.active {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(99,102,241,.28);
+}
+.scene-tab .he {
+  font-size: 16px;
+  font-weight: 700;
+  opacity: .92;
+}
+
 /* ---------- Prompt Bar (Seek & Find / Explore) ---------- */
 .prompt-wrap {
   max-width: 1280px;
@@ -223,8 +260,12 @@ body {
 .prompt-he .target-word {
   color: #c2410c;
   background: #ffedd5;
-  padding: 0 10px;
+  padding: 2px 12px;
   border-radius: 10px;
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  word-break: keep-all;
 }
 .prompt-sub {
   font-size: 13px;
