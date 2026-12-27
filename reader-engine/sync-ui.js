@@ -102,7 +102,10 @@
       busy = true;
       const res = await cloudSync();
       busy = false;
-      if (res.ok && res.changed && allowReload) location.reload();
+      if (res.ok && res.changed) {
+        window.dispatchEvent(new CustomEvent('lwg:synced'));
+        if (allowReload) location.reload();
+      }
     }
     if (!sessionStorage.getItem('lwg_synced_once')) {
       sessionStorage.setItem('lwg_synced_once', '1');

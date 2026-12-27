@@ -1048,6 +1048,12 @@
     ev.target.value = '';
   });
 
+  window.addEventListener('lwg:synced', () => {
+    profiles = core.loadProfiles();
+    activeProfileId = core.getActiveProfileId(profiles);
+    refreshAll();
+  });
+
   // Init
   renderProfileBar();
   updateHeaderCounts();

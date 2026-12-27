@@ -80,7 +80,7 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((p, idx) => ({
+          return parsed.map((p, idx) => Object.assign({}, p, {
             id: p.id || `p-${idx}`,
             name: p.name || `Reader ${idx + 1}`,
             color: p.color || PROFILE_COLORS[idx % PROFILE_COLORS.length],
