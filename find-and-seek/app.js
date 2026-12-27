@@ -54,7 +54,7 @@
   let mode = 'seek'; // 'seek' | 'explore'
   let showEn = true;
   let diffIdx = 1; // 0=easy, 1=medium, 2=hard
-  let activeCat = 'all';
+  let activeCats = new Set(); // empty = All categories
   let zoom = 1;
   let roundItems = [];
   let currentIdx = 0;
@@ -392,7 +392,7 @@
     if (mode !== 'explore') return;
     for (const item of scene.items) {
       if (!discovered.has(item.id)) continue;
-      if (activeCat !== 'all' && item.cat !== activeCat) continue;
+      if (activeCats.size > 0 && !activeCats.has(item.cat)) continue;
       const [x, y, w, h] = getPrimaryBox(item);
       const dot = document.createElement('div');
       dot.className = 'discovered-badge';
@@ -405,9 +405,9 @@
 
   // ---------- Game Flow ----------
   function getPool() {
-    const base = activeCat === 'all'
+    const base = activeCats.size === 0
       ? scene.items
-      : scene.items.filter((it) => it.cat === activeCat);
+      : scene.items.filter((it) => activeCats.has(it.cat));
     // In Seek & Find quiz mode, focus on indoor & yard items (skip exploreOnly background items)
     if (mode === 'seek') {
       const quizEligible = base.filter((it) => !it.exploreOnly);
@@ -621,13 +621,24 @@
   function renderCategories() {
     catChips.innerHTML = '';
     scene.categories.forEach((cat) => {
+      const isAll = cat.id === 'all';
+      const isActive = isAll ? activeCats.size === 0 : activeCats.has(cat.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cat-chip' + (cat.id === activeCat ? ' active' : '');
-      const count = cat.id === 'all' ? scene.items.length : scene.items.filter((i) => i.cat === cat.id).length;
+      btn.className = 'cat-chip' + (isActive ? ' active' : '');
+      btn.setAttribute('aria-pressed', String(isActive));
+      const count = isAll ? scene.items.length : scene.items.filter((i) => i.cat === cat.id).length;
       btn.textContent = `${cat.icon} ${cat.labelEn} (${count})`;
       btn.onclick = () => {
-        activeCat = cat.id;
+        if (isAll) {
+          activeCats.clear();
+        } else {
+          if (activeCats.has(cat.id)) activeCats.delete(cat.id);
+          else activeCats.add(cat.id);
+          // If every individual category is selected, collapse cleanly back to "All"
+          const nonAll = scene.categories.filter((c) => c.id !== 'all');
+          if (activeCats.size >= nonAll.length) activeCats.clear();
+        }
         renderCategories();
         if (mode === 'seek') startNewRound();
         else renderExploreDots();
@@ -786,7 +797,7 @@
   function selectScene(nextScene) {
     if (!nextScene || nextScene.id === scene.id) return;
     scene = nextScene;
-    activeCat = 'all';
+    activeCats.clear();
     setZoom(1);
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
