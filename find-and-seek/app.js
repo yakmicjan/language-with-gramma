@@ -795,7 +795,18 @@
       return;
     }
     if (isListening) {
-      stopListening();
+      // Finalize and process what was spoken (do NOT abort!)
+      const r = recognition;
+      if (micBtn) micBtn.textContent = '⏳ Checking…';
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = 'Checking what you said…';
+      }
+      if (r) {
+        try { r.stop(); } catch (e) { stopListening(true); }
+      } else {
+        stopListening(true);
+      }
       return;
     }
     const target = currentTarget();
@@ -806,28 +817,23 @@
 
     recognition = new SR();
     recognition.lang = 'he-IL';
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.maxAlternatives = 5;
 
     isListening = true;
     micBtn.classList.add('listening');
-    micBtn.textContent = '🔴 Listening…';
+    micBtn.textContent = '⏹ Stop';
     if (speakHeardChip) {
       speakHeardChip.style.display = 'inline-flex';
-      speakHeardChip.textContent = 'Say the Hebrew word…';
+      speakHeardChip.textContent = 'Say the word, then tap Stop';
     }
 
     let gotResult = false;
-    recognition.onresult = (event) => {
+    let lastAlts = [];
+    const evaluateAlts = (alts) => {
+      if (gotResult) return;
       gotResult = true;
       stopListening(true);
-      const res = event.results && event.results[0];
-      const alts = [];
-      if (res) {
-        for (let i = 0; i < res.length; i++) {
-          if (res[i] && res[i].transcript) alts.push(res[i].transcript.trim());
-        }
-      }
       const bestHeard = alts[0] || '';
       const matched = alts.some((alt) => doesTranscriptMatch(alt, target));
 
@@ -867,6 +873,24 @@
       }
     };
 
+    recognition.onresult = (event) => {
+      const res = event.results && event.results[event.results.length - 1];
+      const alts = [];
+      if (res) {
+        for (let i = 0; i < res.length; i++) {
+          if (res[i] && res[i].transcript) alts.push(res[i].transcript.trim());
+        }
+      }
+      if (alts.length) lastAlts = alts;
+
+      if (res && res.isFinal) {
+        evaluateAlts(alts);
+      } else if (alts[0] && speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = `Hearing: "${alts[0]}" — tap Stop`;
+      }
+    };
+
     recognition.onnomatch = () => {
       if (gotResult) return;
       stopListening(true);
@@ -878,6 +902,10 @@
 
     recognition.onerror = (ev) => {
       const err = ev && ev.error ? String(ev.error) : 'unknown';
+      if (lastAlts.length && (err === 'no-speech' || err === 'aborted')) {
+        evaluateAlts(lastAlts);
+        return;
+      }
       stopListening(true);
       if (!speakHeardChip) return;
       if (err === 'aborted' && gotResult) return;
@@ -903,6 +931,10 @@
     };
 
     recognition.onend = () => {
+      if (!gotResult && lastAlts.length) {
+        evaluateAlts(lastAlts);
+        return;
+      }
       if (isListening) stopListening(true);
     };
 
