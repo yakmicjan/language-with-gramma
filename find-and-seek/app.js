@@ -748,6 +748,32 @@
     activeSpeakEl = ring;
   }
 
+  async function probeMicForAudioCapture() {
+    if (!speakHeardChip) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      speakHeardChip.textContent = 'Browser blocked mic API (no mediaDevices)';
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const track = stream.getAudioTracks()[0];
+      const label = track && track.label ? track.label : 'default mic';
+      stream.getTracks().forEach((t) => t.stop());
+      speakHeardChip.textContent = `Mic OK (${label}) — SpeechRecognition failed (audio-capture)`;
+    } catch (e) {
+      const name = (e && e.name) ? e.name : 'unknown';
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        speakHeardChip.textContent = 'No mic visible to browser (NotFoundError)';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        speakHeardChip.textContent = 'Mic busy or blocked by OS/driver (NotReadableError)';
+      } else if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        speakHeardChip.textContent = 'Browser denied mic permission (NotAllowedError)';
+      } else {
+        speakHeardChip.textContent = `Mic check failed: ${name}`;
+      }
+    }
+  }
+
   function startMicListening() {
     if (mode !== 'speak' || lockedTransition) return;
     ensureAudio();
@@ -863,7 +889,8 @@
       } else if (err === 'language-not-supported') {
         speakHeardChip.textContent = 'Hebrew speech not supported here — try Chrome';
       } else if (err === 'audio-capture') {
-        speakHeardChip.textContent = 'No microphone found — check your mic!';
+        speakHeardChip.textContent = 'Checking microphone…';
+        probeMicForAudioCapture();
       } else if (err === 'network') {
         speakHeardChip.textContent = 'Speech service unreachable (check internet / try Chrome)';
       } else if (err === 'no-speech') {
