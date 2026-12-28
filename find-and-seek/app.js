@@ -532,14 +532,16 @@
     if (activeSpeakEl) { activeSpeakEl.remove(); activeSpeakEl = null; }
   }
 
-  function stopListening() {
+  function stopListening(skipAbort) {
     isListening = false;
     if (micBtn) {
       micBtn.classList.remove('listening');
       micBtn.textContent = '🎤 Tap to Speak';
     }
-    if (recognition) {
-      try { recognition.abort(); } catch (e) {}
+    const r = recognition;
+    recognition = null;
+    if (r && !skipAbort) {
+      try { r.abort(); } catch (e) {}
     }
   }
 
@@ -773,6 +775,9 @@
     const target = currentTarget();
     if (!target) return;
 
+    // Cancel any active TTS so it does not compete with the microphone
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+
     recognition = new SR();
     recognition.lang = 'he-IL';
     recognition.interimResults = false;
@@ -786,8 +791,10 @@
       speakHeardChip.textContent = 'Say the Hebrew word…';
     }
 
+    let gotResult = false;
     recognition.onresult = (event) => {
-      stopListening();
+      gotResult = true;
+      stopListening(true);
       const res = event.results && event.results[0];
       const alts = [];
       if (res) {
@@ -834,21 +841,53 @@
       }
     };
 
-    recognition.onerror = (ev) => {
-      stopListening();
+    recognition.onnomatch = () => {
+      if (gotResult) return;
+      stopListening(true);
       if (speakHeardChip) {
         speakHeardChip.style.display = 'inline-flex';
-        speakHeardChip.textContent = ev && ev.error === 'not-allowed'
-          ? 'Allow microphone permission to speak'
-          : 'Could not hear clearly — try again!';
+        speakHeardChip.textContent = 'Heard something — try saying the word clearly!';
+      }
+    };
+
+    recognition.onerror = (ev) => {
+      const err = ev && ev.error ? String(ev.error) : 'unknown';
+      stopListening(true);
+      if (!speakHeardChip) return;
+      if (err === 'aborted' && gotResult) return;
+      speakHeardChip.style.display = 'inline-flex';
+      if (err === 'not-allowed' || err === 'permission-denied') {
+        speakHeardChip.textContent = 'Allow microphone permission in browser settings';
+      } else if (err === 'service-not-allowed') {
+        speakHeardChip.textContent = 'Speech service blocked by browser — try Chrome';
+      } else if (err === 'language-not-supported') {
+        speakHeardChip.textContent = 'Hebrew speech not supported here — try Chrome';
+      } else if (err === 'audio-capture') {
+        speakHeardChip.textContent = 'No microphone found — check your mic!';
+      } else if (err === 'network') {
+        speakHeardChip.textContent = 'Speech service unreachable (check internet / try Chrome)';
+      } else if (err === 'no-speech') {
+        speakHeardChip.textContent = 'No speech heard — tap & say the word clearly!';
+      } else if (err === 'aborted') {
+        speakHeardChip.textContent = 'Mic stopped — tap to try again';
+      } else {
+        speakHeardChip.textContent = `Mic error (${err}) — try again`;
       }
     };
 
     recognition.onend = () => {
-      if (isListening) stopListening();
+      if (isListening) stopListening(true);
     };
 
-    try { recognition.start(); } catch (e) { stopListening(); }
+    try {
+      recognition.start();
+    } catch (e) {
+      stopListening(true);
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = 'Mic could not start — try again!';
+      }
+    }
   }
 
   function startNewRound() {
