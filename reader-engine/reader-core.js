@@ -691,6 +691,23 @@
       });
     }
 
+    // Find & Seek mastery levels per scene: keep highest level (0..3) per word
+    const locFSM = (loc.findSeekMastery && typeof loc.findSeekMastery === 'object') ? loc.findSeekMastery : {};
+    const incFSM = (inc.findSeekMastery && typeof inc.findSeekMastery === 'object') ? inc.findSeekMastery : {};
+    const fsmSceneIds = unionStrings(Object.keys(locFSM), Object.keys(incFSM));
+    if (fsmSceneIds.length) {
+      merged.findSeekMastery = {};
+      fsmSceneIds.forEach((sid) => {
+        const a = (locFSM[sid] && typeof locFSM[sid] === 'object') ? locFSM[sid] : {};
+        const b = (incFSM[sid] && typeof incFSM[sid] === 'object') ? incFSM[sid] : {};
+        const out = {};
+        unionStrings(Object.keys(a), Object.keys(b)).forEach((itemId) => {
+          out[itemId] = Math.max(Number(a[itemId]) || 0, Number(b[itemId]) || 0);
+        });
+        merged.findSeekMastery[sid] = out;
+      });
+    }
+
     return merged;
   }
 

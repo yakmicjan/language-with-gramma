@@ -16,15 +16,26 @@
   const $ = (id) => document.getElementById(id);
   const modeSeekBtn = $('modeSeekBtn');
   const modeExploreBtn = $('modeExploreBtn');
+  const modeSpeakBtn = $('modeSpeakBtn');
   const toggleEnBtn = $('toggleEnBtn');
   const diffBtn = $('diffBtn');
   const bookBtn = $('bookBtn');
   const bookCount = $('bookCount');
+  const badgesBtn = $('badgesBtn');
+  const badgeCount = $('badgeCount');
+  const badgesTray = $('badgesTray');
+  const waveChips = $('waveChips');
+  const unlockToast = $('unlockToast');
   const sceneSubtitle = $('sceneSubtitle');
   const promptBar = $('promptBar');
   const promptHe = $('promptHe');
   const promptSub = $('promptSub');
   const promptRight = $('promptRight');
+  const speakControls = $('speakControls');
+  const speakHeardChip = $('speakHeardChip');
+  const micBtn = $('micBtn');
+  const speakRevealBtn = $('speakRevealBtn');
+  const speakSkipBtn = $('speakSkipBtn');
   const speakTargetBtn = $('speakTargetBtn');
   const roundChip = $('roundChip');
   const scoreChip = $('scoreChip');
@@ -49,12 +60,17 @@
   const bookClose = $('bookClose');
   const bookProgressText = $('bookProgressText');
   const bookBody = $('bookBody');
+  const menuModal = $('menuModal');
+  const openMenuBtn = $('openMenuBtn');
+  const menuClose = $('menuClose');
+  const menuDoneBtn = $('menuDoneBtn');
 
   // ---------- State ----------
-  let mode = 'seek'; // 'seek' | 'explore'
+  let mode = 'seek'; // 'seek' | 'explore' | 'speak'
   let showEn = true;
   let diffIdx = 1; // 0=easy, 1=medium, 2=hard
   let activeCats = new Set(); // empty = All categories
+  let activeWave = 0; // 0 = All Unlocked, 1..4 = specific wave
   let zoom = 1;
   let roundItems = [];
   let currentIdx = 0;
@@ -65,7 +81,13 @@
   let activeBubbleEl = null;
   let activeRingEl = null;
   let activeHintEl = null;
+  let activeSpeakEl = null;
   let bubbleTimer = null;
+  let toastTimer = null;
+  let recognition = null;
+  let isListening = false;
+  let lastUnlockedWave = 1;
+  let lastBadgeIds = new Set();
 
   // ---------- Profile-scoped storage ----------
   function getProfileKey() {
@@ -126,6 +148,196 @@
   }
 
   let discovered = loadDiscovered();
+
+  function getMasteryKey() {
+    return getProfileKey() + '_mastery';
+  }
+
+  function loadMastery() {
+    const out = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem(getMasteryKey()) || '{}');
+      if (raw && typeof raw === 'object') {
+        Object.keys(raw).forEach((k) => { out[k] = Number(raw[k]) || 0; });
+      }
+    } catch (e) {}
+    try {
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const pid = core.getActiveProfileId(profiles);
+        const prof = profiles.find((p) => p.id === pid);
+        const map = prof && prof.findSeekMastery && prof.findSeekMastery[scene.id];
+        if (map && typeof map === 'object') {
+          Object.keys(map).forEach((k) => {
+            out[k] = Math.max(out[k] || 0, Number(map[k]) || 0);
+          });
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
+  function saveMastery(map) {
+    try { localStorage.setItem(getMasteryKey(), JSON.stringify(map)); } catch (e) {}
+    try {
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const pid = core.getActiveProfileId(profiles);
+        const idx = profiles.findIndex((p) => p.id === pid);
+        if (idx >= 0) {
+          if (!profiles[idx].findSeekMastery || typeof profiles[idx].findSeekMastery !== 'object') {
+            profiles[idx].findSeekMastery = {};
+          }
+          profiles[idx].findSeekMastery[scene.id] = Object.assign({}, map);
+          core.saveProfiles(profiles);
+        }
+      }
+    } catch (e) {}
+  }
+
+  let mastery = loadMastery();
+
+  // ---------- Toast, Waves & Category Badges ----------
+  function showToast(msg) {
+    if (!unlockToast) return;
+    unlockToast.textContent = msg;
+    unlockToast.classList.add('on');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => unlockToast.classList.remove('on'), 3400);
+  }
+
+  const WAVE_COUNT = 4;
+  function getWaves() {
+    const eligible = scene.items.filter((it) => !it.exploreOnly);
+    const size = Math.ceil(eligible.length / WAVE_COUNT);
+    const waves = [];
+    for (let i = 0; i < WAVE_COUNT; i++) {
+      const slice = eligible.slice(i * size, (i + 1) * size);
+      if (slice.length) waves.push({ num: i + 1, items: slice });
+    }
+    return waves;
+  }
+
+  function getUnlockedWaveMax() {
+    const waves = getWaves();
+    let maxUnlocked = 1;
+    for (let i = 0; i < waves.length - 1; i++) {
+      const w = waves[i];
+      const seen = w.items.filter((it) => discovered.has(it.id) || (mastery[it.id] || 0) >= 1).length;
+      if (w.items.length > 0 && seen / w.items.length >= 0.7) {
+        maxUnlocked = i + 2;
+      } else {
+        break;
+      }
+    }
+    return maxUnlocked;
+  }
+
+  function getWaveItemIdSet(waveNum) {
+    const waves = getWaves();
+    const set = new Set();
+    if (waveNum === 0) {
+      const maxU = getUnlockedWaveMax();
+      waves.slice(0, maxU).forEach((w) => w.items.forEach((it) => set.add(it.id)));
+    } else {
+      const w = waves.find((x) => x.num === waveNum);
+      if (w) w.items.forEach((it) => set.add(it.id));
+    }
+    return set;
+  }
+
+  function getCategoryBadges() {
+    return scene.categories
+      .filter((c) => c.id !== 'all')
+      .map((cat) => {
+        const items = scene.items.filter((it) => it.cat === cat.id);
+        const found = items.filter((it) => discovered.has(it.id)).length;
+        const mastered = items.filter((it) => (mastery[it.id] || 0) >= 3).length;
+        return {
+          cat,
+          total: items.length,
+          found,
+          mastered,
+          earned: items.length > 0 && found >= items.length
+        };
+      });
+  }
+
+  function updateBadgeCount() {
+    if (!badgeCount) return;
+    const list = getCategoryBadges();
+    const earned = list.filter((b) => b.earned).length;
+    badgeCount.textContent = `${earned}/${list.length}`;
+  }
+
+  function renderWaves() {
+    if (!waveChips) return;
+    const waves = getWaves();
+    const maxUnlocked = getUnlockedWaveMax();
+    if (activeWave > maxUnlocked) activeWave = 0;
+
+    waveChips.innerHTML = '';
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'wave-chip' + (activeWave === 0 ? ' active' : '');
+    allBtn.textContent = `🌟 Unlocked (1–${maxUnlocked})`;
+    allBtn.onclick = () => {
+      activeWave = 0;
+      renderWaves();
+      if (mode === 'seek') startNewRound();
+      else if (mode === 'speak') startSpeakRound();
+    };
+    waveChips.appendChild(allBtn);
+
+    waves.forEach((w) => {
+      const unlocked = w.num <= maxUnlocked;
+      const seen = w.items.filter((it) => discovered.has(it.id)).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wave-chip' + (activeWave === w.num ? ' active' : '') + (unlocked ? '' : ' locked');
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked
+        ? `Wave ${w.num} (${seen}/${w.items.length})`
+        : `🔒 Wave ${w.num}`;
+      btn.title = unlocked
+        ? `${seen} of ${w.items.length} words discovered in Wave ${w.num}`
+        : `Discover 70% of Wave ${w.num - 1} to unlock!`;
+      btn.onclick = () => {
+        if (!unlocked) return;
+        activeWave = w.num;
+        renderWaves();
+        if (mode === 'seek') startNewRound();
+        else if (mode === 'speak') startSpeakRound();
+      };
+      waveChips.appendChild(btn);
+    });
+    updateBadgeCount();
+  }
+
+  function checkUnlocks(silent) {
+    const maxW = getUnlockedWaveMax();
+    const earnedIds = new Set(getCategoryBadges().filter((b) => b.earned).map((b) => b.cat.id));
+    if (!silent) {
+      if (maxW > lastUnlockedWave) {
+        showToast(`🎉 Wave ${maxW} Unlocked! New words are ready to play!`);
+        playCorrectSfx();
+      } else {
+        for (const id of earnedIds) {
+          if (!lastBadgeIds.has(id)) {
+            const cat = scene.categories.find((c) => c.id === id);
+            if (cat) showToast(`🏆 Badge Earned: ${cat.icon} ${cat.labelEn}!`);
+            playCorrectSfx();
+            break;
+          }
+        }
+      }
+    }
+    lastUnlockedWave = maxW;
+    lastBadgeIds = earnedIds;
+    renderWaves();
+  }
 
   // ---------- Audio: SFX + Hebrew TTS ----------
   let audioCtx = null;
@@ -281,12 +493,21 @@
     return best;
   }
 
-  function markDiscovered(item) {
+  function markDiscovered(item, minLevel) {
+    let changed = false;
     if (!discovered.has(item.id)) {
       discovered.add(item.id);
       saveDiscovered(discovered);
       updateBookBadge();
+      changed = true;
     }
+    const lvl = minLevel || 1;
+    if ((mastery[item.id] || 0) < lvl) {
+      mastery[item.id] = lvl;
+      saveMastery(mastery);
+      changed = true;
+    }
+    if (changed) checkUnlocks(false);
   }
 
   function discoveredCount() {
@@ -305,6 +526,66 @@
 
   function clearHint() {
     if (activeHintEl) { activeHintEl.remove(); activeHintEl = null; }
+  }
+
+  function clearSpeakSpotlight() {
+    if (activeSpeakEl) { activeSpeakEl.remove(); activeSpeakEl = null; }
+  }
+
+  function stopListening() {
+    isListening = false;
+    if (micBtn) {
+      micBtn.classList.remove('listening');
+      micBtn.textContent = '🎤 Tap to Speak';
+    }
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+    }
+  }
+
+  // ---------- Speech Normalization (Speak Mode) ----------
+  function normHebrewSpeech(str) {
+    return stripNikud(str)
+      .replace(/[^\u05D0-\u05EA\s]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/יי/g, 'י')
+      .replace(/וו/g, 'ו');
+  }
+
+  function getAcceptedHebrewForms(item) {
+    const forms = new Set();
+    const add = (raw) => {
+      if (!raw) return;
+      const n = normHebrewSpeech(raw);
+      if (!n) return;
+      forms.add(n);
+      if (n.startsWith('ה') && n.length > 2) forms.add(n.slice(1));
+    };
+    add(item.he);
+    add(item.def);
+    add(item.speak);
+    add(item.speakDef);
+    if (Array.isArray(item.aliases)) item.aliases.forEach(add);
+    return forms;
+  }
+
+  function doesTranscriptMatch(transcript, item) {
+    const raw = normHebrewSpeech(transcript);
+    if (!raw) return false;
+    const accepted = getAcceptedHebrewForms(item);
+    if (accepted.has(raw)) return true;
+    if (raw.startsWith('ה') && raw.length > 2 && accepted.has(raw.slice(1))) return true;
+    // Also accept if the spoken phrase contains the target word (e.g., "זה תפוח")
+    const words = raw.split(' ');
+    for (const w of words) {
+      if (accepted.has(w)) return true;
+      if (w.startsWith('ה') && w.length > 2 && accepted.has(w.slice(1))) return true;
+    }
+    for (const acc of accepted) {
+      if (acc.length >= 3 && raw.includes(acc)) return true;
+    }
+    return false;
   }
 
   function showTapDot(px, py) {
@@ -405,15 +686,169 @@
 
   // ---------- Game Flow ----------
   function getPool() {
-    const base = activeCats.size === 0
+    let base = activeCats.size === 0
       ? scene.items
       : scene.items.filter((it) => activeCats.has(it.cat));
-    // In Seek & Find quiz mode, focus on indoor & yard items (skip exploreOnly background items)
+    // In Seek & Find quiz mode, focus on indoor & yard items and unlocked wave
     if (mode === 'seek') {
       const quizEligible = base.filter((it) => !it.exploreOnly);
-      return quizEligible.length ? quizEligible : base;
+      if (quizEligible.length) base = quizEligible;
+      // When no specific category is overriding, respect the selected wave
+      if (activeCats.size === 0) {
+        const waveSet = getWaveItemIdSet(activeWave);
+        const waveFiltered = base.filter((it) => waveSet.has(it.id));
+        if (waveFiltered.length) return waveFiltered;
+      }
     }
     return base;
+  }
+
+  function getSpeakPool() {
+    let base = activeCats.size === 0
+      ? scene.items
+      : scene.items.filter((it) => activeCats.has(it.cat));
+    // Prefer words the player already discovered so Speak Mode reinforces learned words!
+    const learned = base.filter((it) => discovered.has(it.id) && !it.exploreOnly);
+    if (learned.length >= 3) return learned;
+    const waveSet = getWaveItemIdSet(activeWave);
+    const waveItems = base.filter((it) => waveSet.has(it.id) && !it.exploreOnly);
+    return waveItems.length ? waveItems : base;
+  }
+
+  function startSpeakRound() {
+    stopListening();
+    clearFeedback();
+    clearHint();
+    clearSpeakSpotlight();
+    lockedTransition = false;
+    roundItems = shuffle(getSpeakPool()).slice(0, ROUND_LEN);
+    currentIdx = 0;
+    score = 0;
+    if (speakHeardChip) speakHeardChip.style.display = 'none';
+    renderPrompt();
+    showSpeakSpotlight();
+  }
+
+  function showSpeakSpotlight() {
+    clearSpeakSpotlight();
+    if (mode !== 'speak') return;
+    const t = currentTarget();
+    if (!t) return;
+    const [x, y, w, h] = getPrimaryBox(t);
+    const pad = 0.8;
+    const ring = document.createElement('div');
+    ring.className = 'speak-spotlight';
+    ring.style.left = `${Math.max(0, x - pad)}%`;
+    ring.style.top = `${Math.max(0, y - pad)}%`;
+    ring.style.width = `${w + pad * 2}%`;
+    ring.style.height = `${h + pad * 2}%`;
+    fxLayer.appendChild(ring);
+    activeSpeakEl = ring;
+  }
+
+  function startMicListening() {
+    if (mode !== 'speak' || lockedTransition) return;
+    ensureAudio();
+    if (location.protocol === 'file:') {
+      showToast('Mic needs the live GitHub Pages site (https://) or localhost — browsers block saving mic permission on file://');
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = 'Open the https:// site to use the mic!';
+      }
+      return;
+    }
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      showToast('Voice recognition needs Chrome, Edge, or Safari with microphone access.');
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = 'No mic support — tap Hear It!';
+      }
+      return;
+    }
+    if (isListening) {
+      stopListening();
+      return;
+    }
+    const target = currentTarget();
+    if (!target) return;
+
+    recognition = new SR();
+    recognition.lang = 'he-IL';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 5;
+
+    isListening = true;
+    micBtn.classList.add('listening');
+    micBtn.textContent = '🔴 Listening…';
+    if (speakHeardChip) {
+      speakHeardChip.style.display = 'inline-flex';
+      speakHeardChip.textContent = 'Say the Hebrew word…';
+    }
+
+    recognition.onresult = (event) => {
+      stopListening();
+      const res = event.results && event.results[0];
+      const alts = [];
+      if (res) {
+        for (let i = 0; i < res.length; i++) {
+          if (res[i] && res[i].transcript) alts.push(res[i].transcript.trim());
+        }
+      }
+      const bestHeard = alts[0] || '';
+      const matched = alts.some((alt) => doesTranscriptMatch(alt, target));
+
+      if (matched) {
+        lockedTransition = true;
+        score += 1;
+        markDiscovered(target, 3); // Mastered!
+        playCorrectSfx();
+        if (speakHeardChip) {
+          speakHeardChip.style.display = 'inline-flex';
+          speakHeardChip.textContent = `✓ "${bestHeard}"`;
+        }
+        showItemBubble({ item: target, box: getPrimaryBox(target) }, 'correct', '✓ מְצוּיָן!', 0);
+        let done = false;
+        const next = () => {
+          if (done) return;
+          done = true;
+          setTimeout(() => {
+            clearFeedback();
+            lockedTransition = false;
+            currentIdx += 1;
+            if (currentIdx >= roundItems.length) showWinModal();
+            else {
+              if (speakHeardChip) speakHeardChip.style.display = 'none';
+              renderPrompt();
+              showSpeakSpotlight();
+            }
+          }, 550);
+        };
+        speakHebrew(spokenWord(target), 200, next);
+      } else {
+        playWrongSfx();
+        if (speakHeardChip) {
+          speakHeardChip.style.display = 'inline-flex';
+          speakHeardChip.textContent = bestHeard ? `Heard: "${bestHeard}" — try again!` : 'Try again!';
+        }
+      }
+    };
+
+    recognition.onerror = (ev) => {
+      stopListening();
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = ev && ev.error === 'not-allowed'
+          ? 'Allow microphone permission to speak'
+          : 'Could not hear clearly — try again!';
+      }
+    };
+
+    recognition.onend = () => {
+      if (isListening) stopListening();
+    };
+
+    try { recognition.start(); } catch (e) { stopListening(); }
   }
 
   function startNewRound() {
@@ -472,14 +907,33 @@
 
     if (mode === 'explore') {
       promptBar.classList.add('explore');
+      promptBar.classList.remove('speak');
       promptRight.style.display = 'none';
+      if (speakControls) speakControls.style.display = 'none';
       promptHe.innerHTML = 'לְחַץ עַל כָּל דָּבָר <span class="target-word">בַּמַּכּוֹלֶת</span>!';
       promptSub.textContent = `Explore Mode — tap any of the ${scene.items.length} items to hear and see its Hebrew name! (${discoveredCount()} discovered)`;
       renderExploreDots();
       return;
     }
 
+    if (mode === 'speak') {
+      promptBar.classList.remove('explore');
+      promptBar.classList.add('speak');
+      promptRight.style.display = 'none';
+      if (speakControls) speakControls.style.display = 'flex';
+      const t = currentTarget();
+      if (!t) return;
+      promptHe.innerHTML = `מַה זֶּה? <span class="target-word">🎤 ${currentIdx + 1}/${roundItems.length}</span>`;
+      promptSub.textContent = showEn
+        ? `Say the Hebrew word for "${t.en}" highlighted on the scene!`
+        : 'Look at the glowing object and say its Hebrew name into the mic!';
+      renderExploreDots();
+      return;
+    }
+
     promptBar.classList.remove('explore');
+    promptBar.classList.remove('speak');
+    if (speakControls) speakControls.style.display = 'none';
     promptRight.style.display = 'flex';
     const t = currentTarget();
     if (!t) return;
@@ -562,12 +1016,19 @@
     }
 
     if (mode === 'explore') {
-      markDiscovered(hit.item);
+      markDiscovered(hit.item, 1);
       playExploreSfx();
       showItemBubble(hit, 'explore', '', 2600);
       speakHebrew(spokenWord(hit.item), 60);
       renderExploreDots();
       promptSub.textContent = `Explore Mode — discovered ${discoveredCount()} of ${scene.items.length} items!`;
+      return;
+    }
+
+    if (mode === 'speak') {
+      playExploreSfx();
+      showItemBubble(hit, 'explore', '', 2000);
+      speakHebrew(spokenWord(hit.item), 60);
       return;
     }
 
@@ -581,8 +1042,9 @@
     if (isCorrect) {
       lockedTransition = true;
       clearHint();
-      markDiscovered(target);
-      markDiscovered(hit.item);
+      const lvl = wrongClicksOnCurrent === 0 ? 3 : 2;
+      markDiscovered(target, lvl);
+      markDiscovered(hit.item, lvl);
       if (wrongClicksOnCurrent === 0) score += 1;
       playCorrectSfx();
       // Keep the bubble up until the spoken word finishes completely
@@ -647,9 +1109,25 @@
     });
   }
 
-  // ---------- Word Book Modal ----------
+  // ---------- Word Book & Badges Modal ----------
   function openBookModal() {
-    bookProgressText.textContent = `You have discovered ${discoveredCount()} out of ${scene.items.length} Hebrew nouns in the ${scene.titleEn}. Tap any discovered word to hear it!`;
+    const badges = getCategoryBadges();
+    const earnedCount = badges.filter((b) => b.earned).length;
+    bookProgressText.textContent = `Discovered ${discoveredCount()}/${scene.items.length} nouns • ${earnedCount}/${badges.length} category badges earned! Tap any discovered word to hear it.`;
+    if (badgesTray) {
+      badgesTray.innerHTML = '';
+      badges.forEach((b) => {
+        const pct = b.total ? Math.round((b.found / b.total) * 100) : 0;
+        const card = document.createElement('div');
+        card.className = 'badge-card' + (b.earned ? ' earned' : '');
+        card.innerHTML = `
+          <div class="badge-ico">${b.earned ? '🏆' : b.cat.icon}</div>
+          <div class="badge-title">${b.cat.labelEn}</div>
+          <div class="badge-prog">${b.found}/${b.total} found • ${b.mastered}⭐</div>
+          <div class="badge-bar"><span style="width:${pct}%"></span></div>`;
+        badgesTray.appendChild(card);
+      });
+    }
     bookBody.innerHTML = '';
     scene.categories.filter((c) => c.id !== 'all').forEach((cat) => {
       const items = scene.items.filter((i) => i.cat === cat.id);
@@ -661,11 +1139,13 @@
       grid.className = 'book-grid';
       items.forEach((it) => {
         const isFound = discovered.has(it.id);
+        const lvl = mastery[it.id] || 0;
+        const stars = lvl >= 3 ? '⭐⭐⭐' : (lvl === 2 ? '⭐⭐' : (lvl === 1 ? '⭐' : ''));
         const tile = document.createElement('button');
         tile.type = 'button';
-        tile.className = 'book-tile ' + (isFound ? 'found' : 'locked');
+        tile.className = 'book-tile ' + (lvl >= 3 ? 'mastered' : (isFound ? 'found' : 'locked'));
         tile.innerHTML = isFound
-          ? `<div class="book-he he">${it.he}</div><div class="book-en">${it.en}</div>`
+          ? `<div class="book-he he">${it.he}</div><div class="book-en">${it.en}</div><div class="book-stars">${stars}</div>`
           : `<div class="book-he">?</div><div class="book-en">Not found yet</div>`;
         tile.onclick = () => {
           ensureAudio();
@@ -691,19 +1171,62 @@
 
   // ---------- Buttons ----------
   modeSeekBtn.onclick = () => {
+    stopListening();
+    clearSpeakSpotlight();
     mode = 'seek';
     modeSeekBtn.classList.add('active');
     modeExploreBtn.classList.remove('active');
+    if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
     startNewRound();
   };
   modeExploreBtn.onclick = () => {
+    stopListening();
+    clearSpeakSpotlight();
     mode = 'explore';
     modeExploreBtn.classList.add('active');
     modeSeekBtn.classList.remove('active');
+    if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
     clearHint();
     clearFeedback();
     renderPrompt();
   };
+  if (modeSpeakBtn) {
+    modeSpeakBtn.onclick = () => {
+      mode = 'speak';
+      modeSpeakBtn.classList.add('active');
+      modeSeekBtn.classList.remove('active');
+      modeExploreBtn.classList.remove('active');
+      startSpeakRound();
+    };
+  }
+  if (micBtn) micBtn.onclick = startMicListening;
+  if (speakRevealBtn) {
+    speakRevealBtn.onclick = () => {
+      const t = currentTarget();
+      if (!t) return;
+      ensureAudio();
+      showItemBubble({ item: t, box: getPrimaryBox(t) }, 'explore', '', 2200);
+      speakHebrew(spokenWord(t), 40);
+    };
+  }
+  if (speakSkipBtn) {
+    speakSkipBtn.onclick = () => {
+      stopListening();
+      clearFeedback();
+      currentIdx += 1;
+      if (currentIdx >= roundItems.length) showWinModal();
+      else {
+        if (speakHeardChip) speakHeardChip.style.display = 'none';
+        renderPrompt();
+        showSpeakSpotlight();
+      }
+    };
+  }
+  if (badgesBtn) badgesBtn.onclick = openBookModal;
+  if (openMenuBtn && menuModal) openMenuBtn.onclick = () => menuModal.classList.add('on');
+  if (menuClose && menuModal) menuClose.onclick = () => menuModal.classList.remove('on');
+  if (menuDoneBtn && menuModal) menuDoneBtn.onclick = () => menuModal.classList.remove('on');
+  if (menuModal) menuModal.onclick = (e) => { if (e.target === menuModal) menuModal.classList.remove('on'); };
   toggleEnBtn.onclick = () => {
     showEn = !showEn;
     renderPrompt();
@@ -716,6 +1239,7 @@
   speakTargetBtn.onclick = () => {
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
+    else if (mode === 'speak') speakHebrew('מה זה', 0);
     else speakHebrew('לחץ על כל דבר במכולת', 0);
   };
   hintBtn.onclick = showHint;
@@ -732,6 +1256,9 @@
   // ---------- Profile Bar ----------
   function switchToActiveProfile() {
     discovered = loadDiscovered();
+    mastery = loadMastery();
+    activeWave = 0;
+    checkUnlocks(true);
     updateBookBadge();
     renderProfileBar();
     renderExploreDots();
@@ -796,17 +1323,23 @@
   // ---------- Scene Picker ----------
   function selectScene(nextScene) {
     if (!nextScene || nextScene.id === scene.id) return;
+    stopListening();
+    clearSpeakSpotlight();
     scene = nextScene;
     activeCats.clear();
+    activeWave = 0;
     setZoom(1);
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
     sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
     discovered = loadDiscovered();
+    mastery = loadMastery();
+    checkUnlocks(true);
     renderScenePicker();
     updateBookBadge();
     renderCategories();
     if (mode === 'seek') startNewRound();
+    else if (mode === 'speak') startSpeakRound();
     else {
       clearFeedback();
       clearHint();
@@ -835,6 +1368,8 @@
   // Refresh progress live whenever automatic cloud sync finishes merging new data
   window.addEventListener('lwg:synced', () => {
     discovered = loadDiscovered();
+    mastery = loadMastery();
+    checkUnlocks(true);
     renderProfileBar();
     updateBookBadge();
     renderExploreDots();
@@ -846,6 +1381,7 @@
   sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
   renderProfileBar();
   renderScenePicker();
+  checkUnlocks(true);
   updateBookBadge();
   renderCategories();
   startNewRound();
