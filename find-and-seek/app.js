@@ -24,7 +24,11 @@
   const badgesBtn = $('badgesBtn');
   const badgeCount = $('badgeCount');
   const badgesTray = $('badgesTray');
-  const waveChips = $('waveChips');
+  const sectionHudBtn = $('sectionHudBtn');
+  const sectionHudText = $('sectionHudText');
+  const sectionsList = $('sectionsList');
+  const sectionsGroup = $('sectionsGroup');
+  const parentUnlockToggle = $('parentUnlockToggle');
   const unlockToast = $('unlockToast');
   const sceneSubtitle = $('sceneSubtitle');
   const promptBar = $('promptBar');
@@ -88,8 +92,7 @@
   let mode = 'seek'; // 'seek' | 'explore' | 'speak'
   let showEn = true;
   let diffIdx = 1; // 0=easy, 1=medium, 2=hard
-  let activeCats = new Set(); // empty = All categories
-  let activeWave = 0; // 0 = All Unlocked, 1..4 = specific wave
+  let activeCats = new Set(); // empty = All unlocked categories
   let zoom = 1;
   let roundItems = [];
   let currentIdx = 0;
@@ -105,7 +108,8 @@
   let toastTimer = null;
   let recognition = null;
   let isListening = false;
-  let lastUnlockedWave = 1;
+  let lastUnlockedSectionCount = 1;
+  let lastUnlockedSceneIds = new Set();
   let lastBadgeIds = new Set();
 
   // ---------- Phase 4: Clean v2 Star Storage & Family Cloud Sync ----------
@@ -251,52 +255,38 @@
   let discovered = loadDiscovered();
   let mastery = loadMastery();
 
-  // ---------- Toast, Waves & Category Badges ----------
+  // ---------- Phase 5: Toast, Section-by-Section Unlocking, Scene Gate & Category Badges ----------
   function showToast(msg) {
     if (!unlockToast) return;
     unlockToast.textContent = msg;
     unlockToast.classList.add('on');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => unlockToast.classList.remove('on'), 3400);
+    toastTimer = setTimeout(() => unlockToast.classList.remove('on'), 3600);
   }
 
-  const WAVE_COUNT = 4;
-  function getWaves() {
-    const eligible = scene.items.filter((it) => !it.exploreOnly);
-    const size = Math.ceil(eligible.length / WAVE_COUNT);
-    const waves = [];
-    for (let i = 0; i < WAVE_COUNT; i++) {
-      const slice = eligible.slice(i * size, (i + 1) * size);
-      if (slice.length) waves.push({ num: i + 1, items: slice });
-    }
-    return waves;
+  function isSceneUnlocked(sc) {
+    if (v2State.parentUnlockAll) return true;
+    const req = Number(sc.worldUnlockStars) || 0;
+    return getTotalWorldStars() >= req;
   }
 
-  function getUnlockedWaveMax() {
-    const waves = getWaves();
-    let maxUnlocked = 1;
-    for (let i = 0; i < waves.length - 1; i++) {
-      const w = waves[i];
-      const seen = w.items.filter((it) => discovered.has(it.id) || (mastery[it.id] || 0) >= 1).length;
-      if (w.items.length > 0 && seen / w.items.length >= 0.7) {
-        maxUnlocked = i + 2;
-      } else {
-        break;
-      }
-    }
-    return maxUnlocked;
+  function getUnlockedSections(sc) {
+    const secs = sc.sections || [];
+    if (!secs.length) return [];
+    if (v2State.parentUnlockAll) return secs.slice();
+    const scStars = getSceneStarsTotal(sc);
+    const unlocked = secs.filter((s) => scStars >= (Number(s.unlockStars) || 0));
+    return unlocked.length ? unlocked : [secs[0]];
   }
 
-  function getWaveItemIdSet(waveNum) {
-    const waves = getWaves();
+  function getUnlockedCatSet(sc) {
     const set = new Set();
-    if (waveNum === 0) {
-      const maxU = getUnlockedWaveMax();
-      waves.slice(0, maxU).forEach((w) => w.items.forEach((it) => set.add(it.id)));
-    } else {
-      const w = waves.find((x) => x.num === waveNum);
-      if (w) w.items.forEach((it) => set.add(it.id));
+    const secs = getUnlockedSections(sc);
+    if (!secs.length) {
+      sc.items.forEach((it) => set.add(it.cat));
+      return set;
     }
+    secs.forEach((s) => (s.cats || [s.id]).forEach((c) => set.add(c)));
     return set;
   }
 
@@ -324,59 +314,74 @@
     badgeCount.textContent = `${earned}/${list.length}`;
   }
 
-  function renderWaves() {
-    if (!waveChips) return;
-    const waves = getWaves();
-    const maxUnlocked = getUnlockedWaveMax();
-    if (activeWave > maxUnlocked) activeWave = 0;
+  function renderSectionsUI() {
+    const allSecs = scene.sections || [];
+    const unlockedSecs = getUnlockedSections(scene);
+    const scStars = getSceneStarsTotal(scene);
 
-    waveChips.innerHTML = '';
-    const allBtn = document.createElement('button');
-    allBtn.type = 'button';
-    allBtn.className = 'wave-chip' + (activeWave === 0 ? ' active' : '');
-    allBtn.textContent = `🌟 Unlocked (1–${maxUnlocked})`;
-    allBtn.onclick = () => {
-      activeWave = 0;
-      renderWaves();
-      if (mode === 'seek') startNewRound();
-      else if (mode === 'speak') startSpeakRound();
-    };
-    waveChips.appendChild(allBtn);
+    if (sectionHudText && allSecs.length) {
+      const latest = unlockedSecs[unlockedSecs.length - 1] || allSecs[0];
+      sectionHudText.textContent = `${latest.icon} ${unlockedSecs.length}/${allSecs.length}`;
+    }
 
-    waves.forEach((w) => {
-      const unlocked = w.num <= maxUnlocked;
-      const seen = w.items.filter((it) => discovered.has(it.id)).length;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'wave-chip' + (activeWave === w.num ? ' active' : '') + (unlocked ? '' : ' locked');
-      btn.disabled = !unlocked;
-      btn.textContent = unlocked
-        ? `Wave ${w.num} (${seen}/${w.items.length})`
-        : `🔒 Wave ${w.num}`;
-      btn.title = unlocked
-        ? `${seen} of ${w.items.length} words discovered in Wave ${w.num}`
-        : `Discover 70% of Wave ${w.num - 1} to unlock!`;
-      btn.onclick = () => {
-        if (!unlocked) return;
-        activeWave = w.num;
-        renderWaves();
-        if (mode === 'seek') startNewRound();
-        else if (mode === 'speak') startSpeakRound();
-      };
-      waveChips.appendChild(btn);
-    });
+    if (parentUnlockToggle) {
+      parentUnlockToggle.checked = Boolean(v2State.parentUnlockAll);
+    }
+
+    if (sectionsList) {
+      sectionsList.innerHTML = '';
+      allSecs.forEach((sec, idx) => {
+        const unlocked = v2State.parentUnlockAll || scStars >= (Number(sec.unlockStars) || 0);
+        const catSet = new Set(sec.cats || [sec.id]);
+        const secItems = scene.items.filter((it) => !it.exploreOnly && catSet.has(it.cat));
+        const earnedStars = secItems.reduce((acc, it) => acc + (mastery[it.id] || 0), 0);
+        const maxStars = secItems.length * 3;
+        const rem = Math.max(0, (Number(sec.unlockStars) || 0) - scStars);
+
+        const row = document.createElement('div');
+        row.className = 'sec-row ' + (unlocked ? 'unlocked' : 'locked');
+        row.innerHTML = `
+          <div class="sec-left">
+            <span class="sec-ico">${unlocked ? sec.icon : '🔒'}</span>
+            <div>
+              <div class="sec-title">${idx + 1}. ${sec.labelEn} <span class="he" style="color:#d97706;">${sec.labelHe}</span></div>
+              <div class="sec-sub">${unlocked ? `${secItems.length} words · ⭐ ${earnedStars}/${maxStars}` : `Unlocks at ⭐ ${sec.unlockStars} in ${scene.titleEn}`}</div>
+            </div>
+          </div>
+          <span class="sec-badge" style="color:${unlocked ? '#059669' : '#64748b'};">
+            ${unlocked ? '✓ Open' : `${rem} ⭐ left`}
+          </span>`;
+        sectionsList.appendChild(row);
+      });
+    }
     updateBadgeCount();
   }
 
   function checkUnlocks(silent) {
-    const maxW = getUnlockedWaveMax();
-    const earnedIds = new Set(getCategoryBadges().filter((b) => b.earned).map((b) => b.cat.id));
+    const unlockedSecs = getUnlockedSections(scene);
+    const openSceneIds = new Set(scenes.filter(isSceneUnlocked).map((s) => s.id));
+    const earnedBadges = new Set(getCategoryBadges().filter((b) => b.earned).map((b) => b.cat.id));
+
     if (!silent) {
-      if (maxW > lastUnlockedWave) {
-        showToast(`🎉 Wave ${maxW} Unlocked! New words are ready to play!`);
-        playCorrectSfx();
-      } else {
-        for (const id of earnedIds) {
+      let announced = false;
+      for (const sc of scenes) {
+        if (openSceneIds.has(sc.id) && !lastUnlockedSceneIds.has(sc.id)) {
+          showToast(`🌟 New Scene Unlocked: ${sc.icon} ${sc.titleEn}!`);
+          playCorrectSfx();
+          announced = true;
+          break;
+        }
+      }
+      if (!announced && unlockedSecs.length > lastUnlockedSectionCount) {
+        const newest = unlockedSecs[unlockedSecs.length - 1];
+        if (newest) {
+          showToast(`🎉 Section Unlocked: ${newest.icon} ${newest.labelEn}!`);
+          playCorrectSfx();
+          announced = true;
+        }
+      }
+      if (!announced) {
+        for (const id of earnedBadges) {
           if (!lastBadgeIds.has(id)) {
             const cat = scene.categories.find((c) => c.id === id);
             if (cat) showToast(`🏆 Badge Earned: ${cat.icon} ${cat.labelEn}!`);
@@ -386,9 +391,12 @@
         }
       }
     }
-    lastUnlockedWave = maxW;
-    lastBadgeIds = earnedIds;
-    renderWaves();
+
+    lastUnlockedSectionCount = unlockedSecs.length;
+    lastUnlockedSceneIds = openSceneIds;
+    lastBadgeIds = earnedBadges;
+    renderSectionsUI();
+    renderCategories();
   }
 
   // ---------- Audio: SFX + Hebrew TTS ----------
@@ -764,35 +772,62 @@
     }
   }
 
-  // ---------- Game Flow ----------
-  function getPool() {
-    let base = activeCats.size === 0
-      ? scene.items
-      : scene.items.filter((it) => activeCats.has(it.cat));
-    // In Seek & Find quiz mode, focus on indoor & yard items and unlocked wave
-    if (mode === 'seek') {
-      const quizEligible = base.filter((it) => !it.exploreOnly);
-      if (quizEligible.length) base = quizEligible;
-      // When no specific category is overriding, respect the selected wave
-      if (activeCats.size === 0) {
-        const waveSet = getWaveItemIdSet(activeWave);
-        const waveFiltered = base.filter((it) => waveSet.has(it.id));
-        if (waveFiltered.length) return waveFiltered;
-      }
+  // ---------- Game Flow (Section-by-Section Curriculum + ~20% Low-Frequency Mastered Retention) ----------
+  function getUnlockedPool() {
+    const unlockedCats = getUnlockedCatSet(scene);
+    let base = scene.items.filter((it) => !it.exploreOnly && unlockedCats.has(it.cat));
+    if (activeCats.size > 0) {
+      const filtered = base.filter((it) => activeCats.has(it.cat));
+      if (filtered.length) base = filtered;
     }
-    return base;
+    return base.length ? base : scene.items.filter((it) => !it.exploreOnly);
+  }
+
+  function dealSectionRound() {
+    const pool = getUnlockedPool();
+    const scState = ensureSceneV2(scene.id);
+    const unlockedSecs = getUnlockedSections(scene);
+    const newestSec = unlockedSecs[unlockedSecs.length - 1];
+    const newestCats = new Set(newestSec ? (newestSec.cats || [newestSec.id]) : []);
+
+    const activeLearning = [];
+    const mastered = [];
+    pool.forEach((it) => {
+      const rec = ensureWordV2(scene.id, it.id);
+      if (rec.stars >= 2) mastered.push(it);
+      else activeLearning.push(it);
+    });
+
+    // Prioritize: (1) needsReview, (2) spaced ⭐ ready for ⭐⭐, (3) newest unlocked section
+    const prioritized = activeLearning.slice().sort((a, b) => {
+      const ra = ensureWordV2(scene.id, a.id);
+      const rb = ensureWordV2(scene.id, b.id);
+      const pa = (ra.needsReview ? 4 : 0) + (ra.stars === 1 && (scState.turnSeq - (ra.lastTurn || 0)) >= SPACE_TURNS ? 2 : 0) + (newestCats.has(a.cat) ? 1 : 0);
+      const pb = (rb.needsReview ? 4 : 0) + (rb.stars === 1 && (scState.turnSeq - (rb.lastTurn || 0)) >= SPACE_TURNS ? 2 : 0) + (newestCats.has(b.cat) ? 1 : 0);
+      if (pb !== pa) return pb - pa;
+      return Math.random() - 0.5;
+    });
+
+    const targetLen = Math.min(ROUND_LEN, pool.length);
+    // ~20% low-frequency review of already-mastered words from earlier sections
+    const reviewSlots = mastered.length
+      ? Math.min(2, mastered.length, Math.max(0, targetLen - Math.min(8, prioritized.length)))
+      : 0;
+    const activeSlots = Math.min(prioritized.length, targetLen - reviewSlots);
+    const chosen = [
+      ...prioritized.slice(0, activeSlots),
+      ...shuffle(mastered).slice(0, targetLen - activeSlots)
+    ];
+    return shuffle(chosen);
   }
 
   function getSpeakPool() {
-    let base = activeCats.size === 0
-      ? scene.items
-      : scene.items.filter((it) => activeCats.has(it.cat));
-    // Prefer words the player already discovered so Speak Mode reinforces learned words!
-    const learned = base.filter((it) => discovered.has(it.id) && !it.exploreOnly);
-    if (learned.length >= 3) return learned;
-    const waveSet = getWaveItemIdSet(activeWave);
-    const waveItems = base.filter((it) => waveSet.has(it.id) && !it.exploreOnly);
-    return waveItems.length ? waveItems : base;
+    const base = getUnlockedPool();
+    // Prefer words already at ⭐ or ⭐⭐ in unlocked sections so kids speak words they've practiced
+    const practiced = base.filter((it) => (mastery[it.id] || 0) >= 1 && (mastery[it.id] || 0) < 3);
+    if (practiced.length >= 3) return practiced;
+    const seen = base.filter((it) => discovered.has(it.id));
+    return seen.length >= 3 ? seen : base;
   }
 
   function startSpeakRound() {
@@ -1032,9 +1067,7 @@
     clearFeedback();
     clearHint();
     lockedTransition = false;
-    const pool = shuffle(getPool());
-    const len = Math.min(ROUND_LEN, pool.length);
-    roundItems = pool.slice(0, len);
+    roundItems = dealSectionRound();
     currentIdx = 0;
     score = 0;
     wrongClicksOnCurrent = 0;
@@ -1259,30 +1292,44 @@
     }
   });
 
-  // ---------- Categories ----------
+  // ---------- Categories (Only unlocked categories are selectable for Find/Speak) ----------
   function renderCategories() {
+    if (!catChips) return;
+    const unlockedCats = getUnlockedCatSet(scene);
+    // Drop any selected category that isn't unlocked in this scene
+    Array.from(activeCats).forEach((cid) => {
+      if (!unlockedCats.has(cid)) activeCats.delete(cid);
+    });
+
     catChips.innerHTML = '';
     scene.categories.forEach((cat) => {
       const isAll = cat.id === 'all';
+      const isUnlocked = isAll || unlockedCats.has(cat.id);
       const isActive = isAll ? activeCats.size === 0 : activeCats.has(cat.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'cat-chip' + (isActive ? ' active' : '');
+      btn.className = 'cat-chip' + (isActive ? ' active' : '') + (isUnlocked ? '' : ' locked');
+      btn.disabled = !isUnlocked;
       btn.setAttribute('aria-pressed', String(isActive));
-      const count = isAll ? scene.items.length : scene.items.filter((i) => i.cat === cat.id).length;
-      btn.textContent = `${cat.icon} ${cat.labelEn} (${count})`;
+      const count = isAll
+        ? scene.items.filter((i) => !i.exploreOnly && unlockedCats.has(i.cat)).length
+        : scene.items.filter((i) => i.cat === cat.id).length;
+      btn.textContent = isUnlocked
+        ? `${cat.icon} ${cat.labelEn} (${count})`
+        : `🔒 ${cat.labelEn}`;
       btn.onclick = () => {
+        if (!isUnlocked) return;
         if (isAll) {
           activeCats.clear();
         } else {
           if (activeCats.has(cat.id)) activeCats.delete(cat.id);
           else activeCats.add(cat.id);
-          // If every individual category is selected, collapse cleanly back to "All"
-          const nonAll = scene.categories.filter((c) => c.id !== 'all');
-          if (activeCats.size >= nonAll.length) activeCats.clear();
+          const unlockedNonAll = scene.categories.filter((c) => c.id !== 'all' && unlockedCats.has(c.id));
+          if (activeCats.size >= unlockedNonAll.length) activeCats.clear();
         }
         renderCategories();
         if (mode === 'seek') startNewRound();
+        else if (mode === 'speak') startSpeakRound();
         else renderExploreDots();
       };
       catChips.appendChild(btn);
@@ -1610,6 +1657,24 @@
   if (openMenuBtn) openMenuBtn.onclick = openMenu;
   if (bottomMenuBtn) bottomMenuBtn.onclick = openMenu;
   if (hubMenuBtn) hubMenuBtn.onclick = openMenu;
+  if (sectionHudBtn) {
+    sectionHudBtn.onclick = () => {
+      openMenu();
+      if (sectionsGroup) sectionsGroup.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+  if (parentUnlockToggle) {
+    parentUnlockToggle.onchange = () => {
+      v2State.parentUnlockAll = parentUnlockToggle.checked;
+      saveV2State();
+      checkUnlocks(true);
+      renderHub();
+      if (gameView && gameView.classList.contains('active')) {
+        if (mode === 'seek') startNewRound();
+        else if (mode === 'speak') startSpeakRound();
+      }
+    };
+  }
   if (hubBookBtn) hubBookBtn.onclick = openBookModal;
   if (menuClose && menuModal) menuClose.onclick = () => menuModal.classList.remove('on');
   if (menuDoneBtn && menuModal) menuDoneBtn.onclick = () => menuModal.classList.remove('on');
@@ -1691,7 +1756,6 @@
     v2State = loadV2State();
     discovered = loadDiscovered();
     mastery = loadMastery();
-    activeWave = 0;
     checkUnlocks(true);
     updateBookBadge();
     updateStarPills();
@@ -1784,26 +1848,48 @@
 
     hubSceneGrid.innerHTML = '';
     updateStarPills();
+    const worldStars = getTotalWorldStars();
     scenes.forEach((sc) => {
+      const unlocked = isSceneUnlocked(sc);
+      const req = Number(sc.worldUnlockStars) || 0;
       const found = countDiscoveredForScene(sc);
       const scStars = getSceneStarsTotal(sc);
       const scMaxStars = getSceneMaxStars(sc);
+      const unlockedSecCount = getUnlockedSections(sc).length;
+      const totalSecCount = (sc.sections || []).length;
+      const progPct = unlocked
+        ? (scMaxStars ? Math.round((scStars / scMaxStars) * 100) : 0)
+        : Math.min(100, Math.round((worldStars / Math.max(1, req)) * 100));
+
       const card = document.createElement('div');
-      card.className = 'hub-card';
+      card.className = 'hub-card' + (unlocked ? '' : ' locked');
       card.innerHTML = `
         <div class="hub-card-thumb">
           <img src="${sc.image}" alt="${sc.titleEn}" />
+          ${unlocked ? '' : `
+            <div class="hub-lock-overlay">
+              <div class="hub-lock-ico">🔒</div>
+              <div class="hub-lock-txt">Earn ${Math.max(0, req - worldStars)} more ⭐ to unlock!</div>
+            </div>`}
         </div>
         <div class="hub-card-body">
           <div class="hub-card-head">
             <h3>${sc.icon} ${sc.titleEn}</h3>
             <span class="hub-card-he he">${sc.titleHe}</span>
           </div>
-          <div class="hub-card-meta">⭐ ${scStars} / ${scMaxStars} stars · 📒 ${found} / ${sc.items.length} words</div>
-          <button class="hub-play-btn" type="button">▶ Play Scene</button>
+          <div class="hub-card-meta">
+            ${unlocked
+              ? `⭐ ${scStars}/${scMaxStars} · 🗺️ ${unlockedSecCount}/${totalSecCount} sections · 📒 ${found}/${sc.items.length}`
+              : `Requires ⭐ ${req} in World 1 (you have ⭐ ${worldStars})`}
+          </div>
+          <div class="hub-prog-bar"><span style="width:${progPct}%"></span></div>
+          <button class="hub-play-btn" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? '▶ Play Scene' : `🔒 ${worldStars} / ${req} ⭐`}
+          </button>
         </div>`;
-      // Trigger directly inside click event so mobile browsers allow first spoken prompt
-      card.onclick = () => enterSceneFromHub(sc, 'seek');
+      if (unlocked) {
+        card.onclick = () => enterSceneFromHub(sc, 'seek');
+      }
       hubSceneGrid.appendChild(card);
     });
 
@@ -1834,7 +1920,6 @@
 
     scene = nextScene || scenes[0];
     activeCats.clear();
-    activeWave = 0;
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
     if (sceneTitleBar) sceneTitleBar.textContent = `${scene.icon} ${scene.titleEn}`;
@@ -1890,7 +1975,6 @@
     clearSpeakSpotlight();
     scene = nextScene;
     activeCats.clear();
-    activeWave = 0;
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
     if (sceneTitleBar) sceneTitleBar.textContent = `${scene.icon} ${scene.titleEn}`;

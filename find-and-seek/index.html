@@ -70,6 +70,9 @@
       </div>
 
       <div class="top-actions">
+        <button class="section-hud-pill" id="sectionHudBtn" type="button" title="Unlocked Sections">
+          <span id="sectionHudText">🍎 1/5</span>
+        </button>
         <span class="hub-star-pill" id="sceneStarPill">⭐ 0</span>
         <button class="badge-summary-btn desktop-only" id="badgesBtn" type="button" title="Category Badges">
           🏆 <span id="badgeCount">0</span>
@@ -175,14 +178,22 @@
         <div class="opt-row" id="fsSpeedRow"></div>
       </div>
 
-      <div class="opt-group">
-        <h3>🌟 Waves</h3>
-        <div class="wave-chips" id="waveChips"></div>
+      <div class="opt-group" id="sectionsGroup">
+        <h3>🗺️ Scene Sections</h3>
+        <div class="sections-list" id="sectionsList"></div>
       </div>
 
       <div class="opt-group">
-        <h3>🏷️ Categories <span style="font-weight:500;color:#64748b;font-size:12px;">(pick one or more)</span></h3>
+        <h3>🏷️ Filter Unlocked Categories <span style="font-weight:500;color:#64748b;font-size:12px;">(optional)</span></h3>
         <div class="chips" id="catChips"></div>
+      </div>
+
+      <div class="opt-group">
+        <h3>🔓 Parent / Teacher Controls</h3>
+        <label class="parent-toggle-row">
+          <input type="checkbox" id="parentUnlockToggle" />
+          <span>Unlock all scenes &amp; sections immediately</span>
+        </label>
       </div>
 
       <div class="win-actions" style="margin-top:18px;">

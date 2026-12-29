@@ -7,12 +7,20 @@ window.FIND_SEEK_SCENES = window.FIND_SEEK_SCENES || [];
 
 window.FIND_SEEK_SCENES.push({
   id: 'family-house',
+  worldUnlockStars: 35,
   titleEn: 'Family Home',
   titleHe: 'הַבַּיִת',
   icon: '🏠',
   image: 'scenes/family-house.jpg',
   width: 1344,
   height: 756,
+  sections: [
+    { id: 'bedroom', labelEn: 'Bedroom', labelHe: 'חֶדֶר שֵׁנָה', icon: '🛏️', cats: ['bedroom'], unlockStars: 0 },
+    { id: 'bathroom', labelEn: 'Bathroom', labelHe: 'חֶדֶר אַמְבַּטְיָה', icon: '🛁', cats: ['bathroom'], unlockStars: 10 },
+    { id: 'playroom', labelEn: 'Playroom', labelHe: 'חֶדֶר מִשְׂחָקִים', icon: '🧸', cats: ['playroom'], unlockStars: 20 },
+    { id: 'kitchen', labelEn: 'Kitchen', labelHe: 'מִטְבָּח', icon: '🍳', cats: ['kitchen'], unlockStars: 34 },
+    { id: 'living', labelEn: 'Living & Entry', labelHe: 'סָלוֹן', icon: '🛋️', cats: ['living'], unlockStars: 50 }
+  ],
   categories: [
     { id: 'all', labelEn: 'All', labelHe: 'הַכֹּל', icon: '✨' },
     { id: 'bedroom', labelEn: 'Bedroom', labelHe: 'חֶדֶר שֵׁנָה', icon: '🛏️' },
