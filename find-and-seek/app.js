@@ -29,6 +29,14 @@
   };
   const activeLang = LANG_CONFIG.he;
 
+  // ---------- Phase 7: Global Milestone Stickers (10 / 25 / 50 / 100 ⭐⭐⭐) ----------
+  const MILESTONE_STICKERS = [
+    { id: 'ms_10', need: 10, icon: '🌱', title: 'First Steps', titleHe: 'צְעָדִים רִאשׁוֹנִים' },
+    { id: 'ms_25', need: 25, icon: '🧭', title: 'Word Explorer', titleHe: 'חוֹקֵר מִלִּים' },
+    { id: 'ms_50', need: 50, icon: '🎒', title: 'Hebrew Adventurer', titleHe: 'הַרְפַּתְקָן עִבְרִי' },
+    { id: 'ms_100', need: 100, icon: '👑', title: 'Hebrew Champion', titleHe: 'אַלּוּף הָעִבְרִית' }
+  ];
+
   // ---------- Elements ----------
   const $ = (id) => document.getElementById(id);
   const modeSeekBtn = $('modeSeekBtn');
@@ -84,6 +92,9 @@
   const bookModal = $('bookModal');
   const bookClose = $('bookClose');
   const bookProgressText = $('bookProgressText');
+  const milestonesTray = $('milestonesTray');
+  const bookToolbar = $('bookToolbar');
+  const hubMilestonesBar = $('hubMilestonesBar');
   const bookBody = $('bookBody');
   const menuModal = $('menuModal');
   const openMenuBtn = $('openMenuBtn');
@@ -134,6 +145,9 @@
   let lastUnlockedSectionCount = 1;
   let lastUnlockedSceneIds = new Set();
   let lastBadgeIds = new Set();
+  let lastMilestoneIds = new Set();
+  let bookSceneId = null;
+  let bookFilter = 'all'; // 'all' | 'found' | 'star1' | 'star3'
 
   // ---------- Phase 4: Clean v2 Star Storage & Family Cloud Sync ----------
   const SPACE_TURNS = 6;
@@ -251,6 +265,31 @@
     return scenes.reduce((acc, sc) => acc + getSceneStarsTotal(sc), 0);
   }
 
+  function getTotalMasteredWords() {
+    let count = 0;
+    scenes.forEach((sc) => {
+      const st = ensureSceneV2(sc.id);
+      sc.items.forEach((it) => {
+        if (it.exploreOnly) return;
+        const rec = st.words[it.id];
+        if (rec && (Number(rec.stars) || 0) >= 3) count += 1;
+      });
+    });
+    return count;
+  }
+
+  function getTotalDiscoveredWords() {
+    let count = 0;
+    scenes.forEach((sc) => {
+      const st = ensureSceneV2(sc.id);
+      sc.items.forEach((it) => {
+        const rec = st.words[it.id];
+        if (rec && (rec.discovered > 0 || (Number(rec.stars) || 0) > 0)) count += 1;
+      });
+    });
+    return count;
+  }
+
   function updateStarPills() {
     if (hubTotalStars) hubTotalStars.textContent = `⭐ ${getTotalWorldStars()}`;
     if (sceneStarPill) sceneStarPill.textContent = `⭐ ${getSceneStarsTotal(scene)}`;
@@ -313,21 +352,37 @@
     return set;
   }
 
-  function getCategoryBadges() {
-    return scene.categories
+  function getCategoryBadgesForScene(sc) {
+    const st = ensureSceneV2(sc.id);
+    return sc.categories
       .filter((c) => c.id !== 'all')
       .map((cat) => {
-        const items = scene.items.filter((it) => it.cat === cat.id);
-        const found = items.filter((it) => discovered.has(it.id)).length;
-        const mastered = items.filter((it) => (mastery[it.id] || 0) >= 3).length;
+        const items = sc.items.filter((it) => it.cat === cat.id);
+        const found = items.filter((it) => {
+          const r = st.words[it.id];
+          return Boolean(r && (r.discovered > 0 || (Number(r.stars) || 0) > 0));
+        }).length;
+        const starsSum = items.reduce((acc, it) => {
+          const r = st.words[it.id];
+          return acc + (it.exploreOnly ? 0 : Math.min(3, Number(r && r.stars) || 0));
+        }, 0);
+        const mastered = items.filter((it) => {
+          const r = st.words[it.id];
+          return Boolean(r && (Number(r.stars) || 0) >= 3);
+        }).length;
         return {
           cat,
           total: items.length,
           found,
+          starsSum,
           mastered,
           earned: items.length > 0 && found >= items.length
         };
       });
+  }
+
+  function getCategoryBadges() {
+    return getCategoryBadgesForScene(scene);
   }
 
   function setPanelMsg(text, tone) {
@@ -480,15 +535,27 @@
     const unlockedSecs = getUnlockedSections(scene);
     const openSceneIds = new Set(scenes.filter(isSceneUnlocked).map((s) => s.id));
     const earnedBadges = new Set(getCategoryBadges().filter((b) => b.earned).map((b) => b.cat.id));
+    const totalMastered = getTotalMasteredWords();
+    const earnedMilestones = new Set(MILESTONE_STICKERS.filter((m) => totalMastered >= m.need).map((m) => m.id));
 
     if (!silent) {
       let announced = false;
-      for (const sc of scenes) {
-        if (openSceneIds.has(sc.id) && !lastUnlockedSceneIds.has(sc.id)) {
-          showToast(`🌟 New Scene Unlocked: ${sc.icon} ${sc.titleEn}!`);
+      for (const ms of MILESTONE_STICKERS) {
+        if (earnedMilestones.has(ms.id) && !lastMilestoneIds.has(ms.id)) {
+          showToast(`🎖️ Milestone Sticker: ${ms.icon} ${ms.title}!`);
           playCorrectSfx();
           announced = true;
           break;
+        }
+      }
+      if (!announced) {
+        for (const sc of scenes) {
+          if (openSceneIds.has(sc.id) && !lastUnlockedSceneIds.has(sc.id)) {
+            showToast(`🌟 New Scene Unlocked: ${sc.icon} ${sc.titleEn}!`);
+            playCorrectSfx();
+            announced = true;
+            break;
+          }
         }
       }
       if (!announced && unlockedSecs.length > lastUnlockedSectionCount) {
@@ -514,6 +581,7 @@
     lastUnlockedSectionCount = unlockedSecs.length;
     lastUnlockedSceneIds = openSceneIds;
     lastBadgeIds = earnedBadges;
+    lastMilestoneIds = earnedMilestones;
     renderSectionsUI();
     renderCategories();
   }
@@ -1645,11 +1713,153 @@
     });
   }
 
-  // ---------- Word Book & Badges Modal ----------
-  function openBookModal() {
-    const badges = getCategoryBadges();
-    const earnedCount = badges.filter((b) => b.earned).length;
-    bookProgressText.textContent = `Discovered ${discoveredCount()}/${scene.items.length} nouns • ${earnedCount}/${badges.length} category badges earned! Tap any discovered word to hear it.`;
+  // ---------- Phase 7: Auto-Cropped Visual Dictionary & Global Milestone Stickers ----------
+  function getThumbBox(item) {
+    const boxes = getItemBoxes(item);
+    if (boxes.length <= 1) return boxes[0];
+    const [x0, y0, w0, h0] = boxes[0];
+    let minX = x0;
+    let minY = y0;
+    let maxX = x0 + w0;
+    let maxY = y0 + h0;
+    // Union touching parts of one object (e.g. broom handle + bristles),
+    // while keeping separate repeated instances (e.g. two chairs / plates) focused on one crisp item!
+    for (let i = 1; i < boxes.length; i++) {
+      const [bx, by, bw, bh] = boxes[i];
+      const touchesX = bx <= maxX + 1.5 && (bx + bw) >= minX - 1.5;
+      const touchesY = by <= maxY + 1.5 && (by + bh) >= minY - 1.5;
+      if (touchesX && touchesY) {
+        minX = Math.min(minX, bx);
+        minY = Math.min(minY, by);
+        maxX = Math.max(maxX, bx + bw);
+        maxY = Math.max(maxY, by + bh);
+      }
+    }
+    return [minX, minY, maxX - minX, maxY - minY];
+  }
+
+  function buildThumbImgHtml(sc, item) {
+    const [x, y, w, h] = getThumbBox(item);
+    const aspect = (sc.width || 2000) / (sc.height || 1125);
+    const wPhys = w * aspect;
+    const hPhys = h;
+    const sidePhys = Math.min(100, Math.max(7.5, Math.max(wPhys, hPhys) * 1.32));
+    const cxPhys = (x + w / 2) * aspect;
+    const cyPhys = y + h / 2;
+    const leftPhys = Math.max(0, Math.min(100 * aspect - sidePhys, cxPhys - sidePhys / 2));
+    const topPhys = Math.max(0, Math.min(100 - sidePhys, cyPhys - sidePhys / 2));
+    const imgW = (((100 * aspect) / sidePhys) * 100).toFixed(2);
+    const imgH = ((100 / sidePhys) * 100).toFixed(2);
+    const imgL = (-(leftPhys / sidePhys) * 100).toFixed(2);
+    const imgT = (-(topPhys / sidePhys) * 100).toFixed(2);
+    return `<img class="book-thumb-img" src="${sc.image}" alt="${item.en}" loading="lazy" draggable="false" style="width:${imgW}%;height:${imgH}%;left:${imgL}%;top:${imgT}%;" /><span class="book-thumb-audio" aria-hidden="true">🔊</span>`;
+  }
+
+  function renderHubMilestones() {
+    if (!hubMilestonesBar) return;
+    const totalMastered = getTotalMasteredWords();
+    hubMilestonesBar.innerHTML = '';
+    MILESTONE_STICKERS.forEach((ms) => {
+      const earned = totalMastered >= ms.need;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hub-ms-pill' + (earned ? ' earned' : '');
+      btn.title = 'Open Visual Dictionary & Stickers';
+      btn.innerHTML = `
+        <span class="hub-ms-ico">${ms.icon}</span>
+        <span class="hub-ms-meta">
+          <div class="hub-ms-title">${ms.title} <span class="he" style="color:var(--green);">${ms.titleHe}</span></div>
+          <div class="hub-ms-sub">${earned ? `✓ Sticker Earned! (${ms.need} ⭐⭐⭐)` : `${Math.min(totalMastered, ms.need)} / ${ms.need} ⭐⭐⭐ mastered`}</div>
+        </span>`;
+      btn.onclick = () => openBookModal();
+      hubMilestonesBar.appendChild(btn);
+    });
+  }
+
+  function renderBookModalContents() {
+    const bookSc = scenes.find((s) => s.id === bookSceneId) || scene;
+    const scState = ensureSceneV2(bookSc.id);
+    const isItemFound = (it) => {
+      const r = scState.words[it.id];
+      return Boolean(r && (r.discovered > 0 || (Number(r.stars) || 0) > 0));
+    };
+    const getItemStars = (it) => {
+      const r = scState.words[it.id];
+      return Math.min(3, Number(r && r.stars) || 0);
+    };
+
+    const totalMastered = getTotalMasteredWords();
+    const totalDiscoveredAll = getTotalDiscoveredWords();
+    const totalWordsAll = scenes.reduce((acc, s) => acc + s.items.length, 0);
+    const scFoundCount = bookSc.items.filter(isItemFound).length;
+    const badges = getCategoryBadgesForScene(bookSc);
+    const earnedBadgesCount = badges.filter((b) => b.earned).length;
+
+    bookProgressText.textContent =
+      `All Scenes: ${totalDiscoveredAll}/${totalWordsAll} discovered · ⭐ ${getTotalWorldStars()} stars · ⭐⭐⭐ ${totalMastered} mastered! ` +
+      `Tap any discovered picture card below to hear its Hebrew pronunciation.`;
+
+    if (milestonesTray) {
+      milestonesTray.innerHTML = '';
+      MILESTONE_STICKERS.forEach((ms) => {
+        const earned = totalMastered >= ms.need;
+        const pct = Math.min(100, Math.round((totalMastered / ms.need) * 100));
+        const card = document.createElement('div');
+        card.className = 'milestone-card' + (earned ? ' earned' : '');
+        card.innerHTML = `
+          <div class="ms-top">
+            <div class="ms-sticker">${ms.icon}</div>
+            <div>
+              <div class="ms-name">${ms.title}</div>
+              <div class="ms-he he">${ms.titleHe}</div>
+            </div>
+          </div>
+          <div class="ms-prog">${earned ? `✓ Unlocked (${ms.need} ⭐⭐⭐)` : `${totalMastered} / ${ms.need} ⭐⭐⭐ mastered`}</div>
+          <div class="badge-bar"><span style="width:${pct}%"></span></div>`;
+        milestonesTray.appendChild(card);
+      });
+    }
+
+    if (bookToolbar) {
+      bookToolbar.innerHTML = '';
+      const sceneTabs = document.createElement('div');
+      sceneTabs.className = 'book-tab-group';
+      scenes.forEach((sc) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'book-pill' + (sc.id === bookSc.id ? ' active' : '');
+        const foundInSc = countDiscoveredForScene(sc);
+        b.textContent = `${sc.icon} ${sc.titleEn} (${foundInSc}/${sc.items.length})`;
+        b.onclick = () => {
+          bookSceneId = sc.id;
+          renderBookModalContents();
+        };
+        sceneTabs.appendChild(b);
+      });
+
+      const filterTabs = document.createElement('div');
+      filterTabs.className = 'book-tab-group';
+      [
+        { id: 'all', label: `All (${bookSc.items.length})` },
+        { id: 'found', label: `Found (${scFoundCount})` },
+        { id: 'star1', label: '⭐+ Learning' },
+        { id: 'star3', label: '⭐⭐⭐ Mastered' }
+      ].forEach((f) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'book-pill' + (bookFilter === f.id ? ' active' : '');
+        b.textContent = f.label;
+        b.onclick = () => {
+          bookFilter = f.id;
+          renderBookModalContents();
+        };
+        filterTabs.appendChild(b);
+      });
+
+      bookToolbar.appendChild(sceneTabs);
+      bookToolbar.appendChild(filterTabs);
+    }
+
     if (badgesTray) {
       badgesTray.innerHTML = '';
       badges.forEach((b) => {
@@ -1659,31 +1869,58 @@
         card.innerHTML = `
           <div class="badge-ico">${b.earned ? '🏆' : b.cat.icon}</div>
           <div class="badge-title">${b.cat.labelEn}</div>
-          <div class="badge-prog">${b.found}/${b.total} found • ${b.mastered}⭐</div>
+          <div class="badge-prog">${b.found}/${b.total} found · ⭐ ${b.starsSum} · ${earnedBadgesCount ? `${b.mastered}👑` : `${b.mastered}👑`}</div>
           <div class="badge-bar"><span style="width:${pct}%"></span></div>`;
         badgesTray.appendChild(card);
       });
     }
+
     bookBody.innerHTML = '';
-    scene.categories.filter((c) => c.id !== 'all').forEach((cat) => {
-      const items = scene.items.filter((i) => i.cat === cat.id);
+    let totalShown = 0;
+    bookSc.categories.filter((c) => c.id !== 'all').forEach((cat) => {
+      const allCatItems = bookSc.items.filter((i) => i.cat === cat.id);
+      const foundCount = allCatItems.filter(isItemFound).length;
+      const items = allCatItems.filter((it) => {
+        const f = isItemFound(it);
+        const s = getItemStars(it);
+        if (bookFilter === 'found') return f;
+        if (bookFilter === 'star1') return s >= 1;
+        if (bookFilter === 'star3') return s >= 3;
+        return true;
+      });
+      if (!items.length) return;
+      totalShown += items.length;
+
       const sec = document.createElement('div');
       sec.className = 'book-cat';
-      const foundCount = items.filter((i) => discovered.has(i.id)).length;
-      sec.innerHTML = `<h3>${cat.icon} ${cat.labelEn} — <span class="he">${cat.labelHe}</span> (${foundCount}/${items.length})</h3>`;
+      sec.innerHTML = `<h3>${cat.icon} ${cat.labelEn} — <span class="he">${cat.labelHe}</span> (${foundCount}/${allCatItems.length})</h3>`;
       const grid = document.createElement('div');
       grid.className = 'book-grid';
+
       items.forEach((it) => {
-        const isFound = discovered.has(it.id);
-        const lvl = mastery[it.id] || 0;
-        const stars = lvl >= 3 ? '⭐⭐⭐' : (lvl === 2 ? '⭐⭐' : (lvl === 1 ? '⭐' : (isFound ? '☆' : '')));
+        const isFound = isItemFound(it);
+        const lvl = getItemStars(it);
+        const starsLabel = !isFound
+          ? ''
+          : (it.exploreOnly
+              ? '☆ Bonus'
+              : (lvl >= 3 ? '⭐⭐⭐' : (lvl === 2 ? '⭐⭐' : (lvl === 1 ? '⭐' : '☆ Discovered'))));
+        const tierClass = !isFound
+          ? 'locked'
+          : (lvl >= 3 ? 'mastered' : (lvl === 2 ? 'star2' : (lvl === 1 ? 'star1' : 'found')));
+
         const tile = document.createElement('button');
         tile.type = 'button';
-        tile.className = 'book-tile ' + (lvl >= 3 ? 'mastered' : (isFound ? 'found' : 'locked'));
-        tile.innerHTML = isFound
-          ? `<div class="book-he he">${it.he}</div><div class="book-en">${it.en}</div><div class="book-stars">${stars}</div>`
-          : `<div class="book-he">?</div><div class="book-en">Not found yet</div>`;
+        tile.className = `book-tile ${tierClass}`;
         tile.disabled = !isFound;
+        tile.innerHTML = isFound
+          ? `<div class="book-thumb">${buildThumbImgHtml(bookSc, it)}</div>` +
+            `<div class="book-he he">${it.he}</div>` +
+            `<div class="book-en">${it.en}</div>` +
+            `<div class="book-stars">${starsLabel}</div>`
+          : `<div class="book-thumb locked-thumb" aria-hidden="true"><span>?</span></div>` +
+            `<div class="book-he">?</div>` +
+            `<div class="book-en">Not found yet</div>`;
         tile.onclick = () => {
           if (!isFound) return;
           ensureAudio();
@@ -1694,6 +1931,15 @@
       sec.appendChild(grid);
       bookBody.appendChild(sec);
     });
+
+    if (totalShown === 0) {
+      bookBody.innerHTML = `<p style="text-align:center;color:#64748b;font-weight:700;padding:24px 0;">No words in this filter yet — keep exploring and playing!</p>`;
+    }
+  }
+
+  function openBookModal() {
+    bookSceneId = scene.id;
+    renderBookModalContents();
     bookModal.classList.add('on');
   }
 
@@ -2167,6 +2413,7 @@
 
     hubSceneGrid.innerHTML = '';
     updateStarPills();
+    renderHubMilestones();
     const worldStars = getTotalWorldStars();
     scenes.forEach((sc) => {
       const unlocked = isSceneUnlocked(sc);

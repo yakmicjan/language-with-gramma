@@ -42,6 +42,8 @@
         <button class="hub-player-chip" id="hubPlayerChip" type="button" title="Switch player"></button>
       </div>
 
+      <div class="hub-milestones-bar" id="hubMilestonesBar" aria-label="Global Milestone Stickers"></div>
+
       <div class="hub-grid" id="hubSceneGrid"></div>
 
       <div class="future-worlds">
@@ -233,12 +235,16 @@
     </div>
   </div>
 
-  <!-- Badges & Word Book Modal -->
+  <!-- Visual Dictionary, Stickers & Category Badges Modal -->
   <div class="modal" id="bookModal">
-    <div class="mcard">
+    <div class="mcard book-mcard">
       <button class="close-x" id="bookClose" type="button">✕</button>
-      <h2>📒 Word Book &amp; Badges — <span class="he">אוֹצַר מִלִּים</span></h2>
+      <h2>📒 Visual Dictionary &amp; Stickers — <span class="he">אוֹצַר מִלִּים</span></h2>
       <p style="margin:0;color:#64748b;font-size:14px;" id="bookProgressText"></p>
+      <div class="book-sec-label">🎖️ Global Milestone Stickers (⭐⭐⭐ Mastered Words)</div>
+      <div class="milestones-tray" id="milestonesTray"></div>
+      <div class="book-toolbar" id="bookToolbar"></div>
+      <div class="book-sec-label">🏆 Scene Category Badges</div>
       <div class="badges-tray" id="badgesTray"></div>
       <div id="bookBody"></div>
     </div>
