@@ -63,8 +63,24 @@
   const bookBody = $('bookBody');
   const menuModal = $('menuModal');
   const openMenuBtn = $('openMenuBtn');
+  const bottomMenuBtn = $('bottomMenuBtn');
   const menuClose = $('menuClose');
   const menuDoneBtn = $('menuDoneBtn');
+  const hubView = $('hubView');
+  const gameView = $('gameView');
+  const hubSceneGrid = $('hubSceneGrid');
+  const hubPlayerChip = $('hubPlayerChip');
+  const hubBookBtn = $('hubBookBtn');
+  const hubMenuBtn = $('hubMenuBtn');
+  const backToMapBtn = $('backToMapBtn');
+  const sceneTitleBar = $('sceneTitleBar');
+  const winMapBtn = $('winMapBtn');
+  const mModeSeekBtn = $('mModeSeekBtn');
+  const mModeExploreBtn = $('mModeExploreBtn');
+  const mModeSpeakBtn = $('mModeSpeakBtn');
+  const mOpenBookBtn = $('mOpenBookBtn');
+  const mNewRoundBtn = $('mNewRoundBtn');
+  const mBackMapBtn = $('mBackMapBtn');
 
   // ---------- State ----------
   let mode = 'seek'; // 'seek' | 'explore' | 'speak'
@@ -1446,7 +1462,17 @@
     setZoomAt(zoom * factor, e.clientX - r.left, e.clientY - r.top, false);
   }, { passive: false });
 
-  window.addEventListener('resize', () => measureAndFitCamera(false));
+  window.addEventListener('resize', () => {
+    if (!gameView || gameView.classList.contains('active')) {
+      measureAndFitCamera(false);
+    }
+  });
+
+  function syncMobileModePills() {
+    if (mModeSeekBtn) mModeSeekBtn.classList.toggle('active', mode === 'seek');
+    if (mModeExploreBtn) mModeExploreBtn.classList.toggle('active', mode === 'explore');
+    if (mModeSpeakBtn) mModeSpeakBtn.classList.toggle('active', mode === 'speak');
+  }
 
   // ---------- Buttons ----------
   modeSeekBtn.onclick = () => {
@@ -1456,6 +1482,7 @@
     modeSeekBtn.classList.add('active');
     modeExploreBtn.classList.remove('active');
     if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
+    syncMobileModePills();
     startNewRound();
   };
   modeExploreBtn.onclick = () => {
@@ -1465,6 +1492,7 @@
     modeExploreBtn.classList.add('active');
     modeSeekBtn.classList.remove('active');
     if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
+    syncMobileModePills();
     clearHint();
     clearFeedback();
     renderPrompt();
@@ -1475,6 +1503,7 @@
       modeSpeakBtn.classList.add('active');
       modeSeekBtn.classList.remove('active');
       modeExploreBtn.classList.remove('active');
+      syncMobileModePills();
       startSpeakRound();
     };
   }
@@ -1502,10 +1531,58 @@
     };
   }
   if (badgesBtn) badgesBtn.onclick = openBookModal;
-  if (openMenuBtn && menuModal) openMenuBtn.onclick = () => menuModal.classList.add('on');
+  const openMenu = () => {
+    syncMobileModePills();
+    if (menuModal) menuModal.classList.add('on');
+  };
+  if (openMenuBtn) openMenuBtn.onclick = openMenu;
+  if (bottomMenuBtn) bottomMenuBtn.onclick = openMenu;
+  if (hubMenuBtn) hubMenuBtn.onclick = openMenu;
+  if (hubBookBtn) hubBookBtn.onclick = openBookModal;
   if (menuClose && menuModal) menuClose.onclick = () => menuModal.classList.remove('on');
   if (menuDoneBtn && menuModal) menuDoneBtn.onclick = () => menuModal.classList.remove('on');
   if (menuModal) menuModal.onclick = (e) => { if (e.target === menuModal) menuModal.classList.remove('on'); };
+
+  if (mModeSeekBtn) {
+    mModeSeekBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'seek');
+      else modeSeekBtn.click();
+    };
+  }
+  if (mModeExploreBtn) {
+    mModeExploreBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'explore');
+      else modeExploreBtn.click();
+    };
+  }
+  if (mModeSpeakBtn) {
+    mModeSpeakBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'speak');
+      else if (modeSpeakBtn) modeSpeakBtn.click();
+    };
+  }
+  if (mOpenBookBtn) {
+    mOpenBookBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      openBookModal();
+    };
+  }
+  if (mNewRoundBtn) {
+    mNewRoundBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (mode === 'speak') startSpeakRound();
+      else startNewRound();
+    };
+  }
+  if (mBackMapBtn) {
+    mBackMapBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      exitToHub();
+    };
+  }
   toggleEnBtn.onclick = () => {
     showEn = !showEn;
     renderPrompt();
@@ -1531,6 +1608,7 @@
   winModal.onclick = (e) => { if (e.target === winModal) winModal.classList.remove('on'); };
   winAgainBtn.onclick = () => { winModal.classList.remove('on'); startNewRound(); };
   winExploreBtn.onclick = () => { winModal.classList.remove('on'); modeExploreBtn.click(); };
+  if (winMapBtn) winMapBtn.onclick = () => { winModal.classList.remove('on'); exitToHub(); };
 
   // ---------- Profile Bar ----------
   function switchToActiveProfile() {
@@ -1540,6 +1618,7 @@
     checkUnlocks(true);
     updateBookBadge();
     renderProfileBar();
+    renderHub();
     renderExploreDots();
     renderPrompt();
   }
@@ -1599,17 +1678,85 @@
     }
   }
 
-  // ---------- Scene Picker ----------
-  function selectScene(nextScene) {
-    if (!nextScene || nextScene.id === scene.id) return;
-    stopListening();
-    clearSpeakSpotlight();
-    scene = nextScene;
+  // ---------- Scene Picker & Phase 3 World 1 Map Hub ----------
+  function countDiscoveredForScene(sc) {
+    const prev = scene;
+    scene = sc;
+    const set = loadDiscovered();
+    scene = prev;
+    return sc.items.filter((it) => set.has(it.id)).length;
+  }
+
+  function renderHub() {
+    if (!hubSceneGrid) return;
+    if (hubPlayerChip) {
+      try {
+        const core = window.ReaderEngine && window.ReaderEngine.core;
+        if (core) {
+          const profiles = core.loadProfiles();
+          const active = core.getActiveProfileId(profiles);
+          const prof = profiles.find((p) => p.id === active) || profiles[0];
+          if (prof) {
+            hubPlayerChip.innerHTML = `<span class="fs-pdot" style="background:${prof.color}">${(prof.name || '?').charAt(0).toUpperCase()}</span><span>${prof.name}</span>`;
+            hubPlayerChip.onclick = openMenu;
+          }
+        }
+      } catch (e) {}
+    }
+
+    hubSceneGrid.innerHTML = '';
+    scenes.forEach((sc) => {
+      const found = countDiscoveredForScene(sc);
+      const card = document.createElement('div');
+      card.className = 'hub-card';
+      card.innerHTML = `
+        <div class="hub-card-thumb">
+          <img src="${sc.image}" alt="${sc.titleEn}" />
+        </div>
+        <div class="hub-card-body">
+          <div class="hub-card-head">
+            <h3>${sc.icon} ${sc.titleEn}</h3>
+            <span class="hub-card-he he">${sc.titleHe}</span>
+          </div>
+          <div class="hub-card-meta">📒 ${found} / ${sc.items.length} words discovered</div>
+          <button class="hub-play-btn" type="button">▶ Play Scene</button>
+        </div>`;
+      // Trigger directly inside click event so mobile browsers allow first spoken prompt
+      card.onclick = () => enterSceneFromHub(sc, 'seek');
+      hubSceneGrid.appendChild(card);
+    });
+
+    [
+      { icon: '🌳', title: 'The Park', he: 'הַפַּארְק', meta: 'Scene 3 · Coming Next' },
+      { icon: '🏫', title: 'School', he: 'בֵּית הַסֵּפֶר', meta: 'Scene 4 · Coming Soon' }
+    ].forEach((cs) => {
+      const card = document.createElement('div');
+      card.className = 'hub-card soon';
+      card.innerHTML = `
+        <div class="hub-card-thumb"><div class="hub-soon-art">${cs.icon}</div></div>
+        <div class="hub-card-body">
+          <div class="hub-card-head">
+            <h3>${cs.title}</h3>
+            <span class="hub-card-he he">${cs.he}</span>
+          </div>
+          <div class="hub-card-meta">${cs.meta}</div>
+          <button class="hub-play-btn" type="button" disabled>Coming Soon</button>
+        </div>`;
+      hubSceneGrid.appendChild(card);
+    });
+  }
+
+  function enterSceneFromHub(nextScene, startMode) {
+    ensureAudio();
+    if (hubView) hubView.classList.remove('active');
+    if (gameView) gameView.classList.add('active');
+
+    scene = nextScene || scenes[0];
     activeCats.clear();
     activeWave = 0;
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
-    runWhenImageReady(true);
+    if (sceneTitleBar) sceneTitleBar.textContent = `${scene.icon} ${scene.titleEn}`;
     sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
     discovered = loadDiscovered();
     mastery = loadMastery();
@@ -1617,6 +1764,62 @@
     renderScenePicker();
     updateBookBadge();
     renderCategories();
+    runWhenImageReady(true);
+
+    const targetMode = startMode || 'seek';
+    mode = targetMode;
+    modeSeekBtn.classList.toggle('active', mode === 'seek');
+    modeExploreBtn.classList.toggle('active', mode === 'explore');
+    if (modeSpeakBtn) modeSpeakBtn.classList.toggle('active', mode === 'speak');
+    syncMobileModePills();
+
+    // Start round synchronously inside user's tap gesture!
+    if (mode === 'seek') startNewRound();
+    else if (mode === 'speak') startSpeakRound();
+    else {
+      clearFeedback();
+      clearHint();
+      renderPrompt();
+    }
+  }
+
+  function exitToHub() {
+    stopListening();
+    clearFeedback();
+    clearHint();
+    clearSpeakSpotlight();
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    if (gameView) gameView.classList.remove('active');
+    if (hubView) hubView.classList.add('active');
+    renderHub();
+  }
+
+  if (backToMapBtn) backToMapBtn.onclick = exitToHub;
+
+  function selectScene(nextScene) {
+    if (!nextScene) return;
+    if (hubView && hubView.classList.contains('active')) {
+      if (menuModal) menuModal.classList.remove('on');
+      enterSceneFromHub(nextScene, mode);
+      return;
+    }
+    if (nextScene.id === scene.id) return;
+    stopListening();
+    clearSpeakSpotlight();
+    scene = nextScene;
+    activeCats.clear();
+    activeWave = 0;
+    sceneImg.src = scene.image;
+    sceneImg.alt = scene.titleEn;
+    if (sceneTitleBar) sceneTitleBar.textContent = `${scene.icon} ${scene.titleEn}`;
+    sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
+    discovered = loadDiscovered();
+    mastery = loadMastery();
+    checkUnlocks(true);
+    renderScenePicker();
+    updateBookBadge();
+    renderCategories();
+    runWhenImageReady(true);
     if (mode === 'seek') startNewRound();
     else if (mode === 'speak') startSpeakRound();
     else {
@@ -1650,19 +1853,20 @@
     mastery = loadMastery();
     checkUnlocks(true);
     renderProfileBar();
+    renderHub();
     updateBookBadge();
     renderExploreDots();
     renderPrompt();
   });
 
-  // ---------- Init ----------
+  // ---------- Init (Opens on World 1 Map Hub — no auto-audio until Play tap!) ----------
   sceneImg.src = scene.image;
-  runWhenImageReady(true);
+  if (sceneTitleBar) sceneTitleBar.textContent = `${scene.icon} ${scene.titleEn}`;
   sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
   renderProfileBar();
   renderScenePicker();
   checkUnlocks(true);
   updateBookBadge();
   renderCategories();
-  startNewRound();
+  renderHub();
 })();

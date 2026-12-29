@@ -10,31 +10,78 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Slim Single-Row Top HUD -->
-    <header class="topbar">
+  <!-- ==================== VIEW 1: WORLD 1 MAP HUB (Phase 3) ==================== -->
+  <section class="hub-view active" id="hubView" aria-label="World 1 Map">
+    <header class="hub-topbar">
       <div class="brand">
         <a class="home-pill" href="../index.html" title="Back to Shaar HaLashon" aria-label="Home">🏠</a>
         <div>
           <h1>Find &amp; Seek <span class="he brand-he">מְצָא וְגַלֵּה</span></h1>
-          <div class="sub" id="sceneSubtitle">Grocery Store • 69 words</div>
+          <div class="sub">World 1 · Everyday Life</div>
         </div>
       </div>
 
-      <div class="top-actions">
-        <button class="badge-summary-btn" id="badgesBtn" type="button" title="Category Badges">
-          🏆 <span id="badgeCount">0</span>
+      <div class="hub-top-actions">
+        <button class="icon-pill" id="hubBookBtn" type="button" title="Word Book &amp; Badges">
+          📒 <span class="hide-mobile">Words</span>
         </button>
-        <button class="icon-pill" id="bookBtn" type="button" title="Word Book &amp; Badges">
-          📒 <span id="bookCount">0/69</span>
-        </button>
-        <button class="icon-pill settings-btn" id="openMenuBtn" type="button" title="Scene, Players, Waves &amp; Filters">
-          ⚙️ <span class="hide-xs">Options</span>
+        <button class="icon-pill settings-btn" id="hubMenuBtn" type="button" title="Players &amp; Options">
+          ☰ <span class="hide-mobile">Menu</span>
         </button>
       </div>
     </header>
 
-    <!-- Center Stage: Fills remaining viewport height with zero outer page scroll -->
+    <div class="hub-scroll">
+      <div class="world-hero">
+        <div>
+          <div class="world-kicker">WORLD 1</div>
+          <h2 class="world-title">Everyday Life <span class="he">חַיֵּי יוֹם־יוֹם</span></h2>
+          <p class="world-desc">Pick a scene to explore, listen, and speak Hebrew nouns!</p>
+        </div>
+        <button class="hub-player-chip" id="hubPlayerChip" type="button" title="Switch player"></button>
+      </div>
+
+      <div class="hub-grid" id="hubSceneGrid"></div>
+
+      <div class="future-worlds">
+        <div class="fw-title">Coming Later</div>
+        <div class="fw-row">
+          <span>🏙️ Around Town</span>
+          <span>🌲 Nature</span>
+          <span>✈️ Travel</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: FULL-SCREEN GAME SCENE ==================== -->
+  <div class="app-shell" id="gameView">
+    <!-- Top HUD: Desktop shows full pills; Mobile compacts right side into 1 ☰ Menu button -->
+    <header class="topbar">
+      <div class="brand">
+        <button class="map-pill" id="backToMapBtn" type="button" title="Back to World Map">
+          ⬅ <span class="hide-mobile">Map</span>
+        </button>
+        <div>
+          <h1 id="sceneTitleBar">Grocery Store</h1>
+          <div class="sub hide-mobile" id="sceneSubtitle">Grocery Store • 69 words</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="badge-summary-btn desktop-only" id="badgesBtn" type="button" title="Category Badges">
+          🏆 <span id="badgeCount">0</span>
+        </button>
+        <button class="icon-pill desktop-only" id="bookBtn" type="button" title="Word Book &amp; Badges">
+          📒 <span id="bookCount">0/69</span>
+        </button>
+        <button class="icon-pill settings-btn" id="openMenuBtn" type="button" title="Menu &amp; Options">
+          ☰ <span class="desktop-only">Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Stage: Edge-to-Edge Picture Fit -->
     <main class="stage-outer">
       <div class="stage-scroll" id="stageScroll">
         <div class="stage-fit">
@@ -54,13 +101,14 @@
       </div>
     </main>
 
-    <!-- Bottom Thumb Dock: Single Tight Row -->
+    <!-- Bottom Bar: Desktop shows full single-line controls; Mobile compacts extras into 1 button -->
     <footer class="bottom-dock">
       <div class="prompt-bar" id="promptBar">
-        <div class="mode-switch" role="tablist" aria-label="Game Mode">
-          <button class="mode-btn active" id="modeSeekBtn" type="button" title="Seek &amp; Find">🎯 <span class="hide-sm">Find</span></button>
-          <button class="mode-btn" id="modeExploreBtn" type="button" title="Explore">🧭 <span class="hide-sm">Explore</span></button>
-          <button class="mode-btn" id="modeSpeakBtn" type="button" title="Speak">🎤 <span class="hide-sm">Speak</span></button>
+        <!-- Desktop mode tabs (on small screens, switching modes lives inside ☰ / quick mode pill) -->
+        <div class="mode-switch desktop-only" role="tablist" aria-label="Game Mode">
+          <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
+          <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
+          <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
         </div>
 
         <div class="prompt-main">
@@ -69,28 +117,51 @@
           <span class="prompt-en-tag" id="promptSub"></span>
         </div>
 
+        <!-- Find Mode right controls -->
         <div class="prompt-right" id="promptRight">
-          <span class="stat-chip round" id="roundChip">1/10</span>
-          <span class="stat-chip score hide-xs" id="scoreChip">⭐ 0</span>
-          <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 <span class="hide-md">Hint</span></button>
-          <button class="mini-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
+          <span class="stat-chip round desktop-only" id="roundChip">1/10</span>
+          <span class="stat-chip score desktop-only" id="scoreChip">⭐ 0</span>
+          <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 <span class="desktop-only">Hint</span></button>
+          <button class="mini-btn desktop-only" id="newRoundBtn" type="button" title="New round">🔄</button>
         </div>
 
+        <!-- Speak Mode right controls -->
         <div class="prompt-right speak-controls" id="speakControls" style="display:none;">
           <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
           <button class="mic-btn" id="micBtn" type="button">🎤 Speak</button>
-          <button class="mini-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
+          <button class="mini-btn desktop-only" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
           <button class="mini-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
         </div>
+
+        <!-- Mobile-only single compact bottom menu button -->
+        <button class="mobile-dock-menu mobile-only" id="bottomMenuBtn" type="button" title="Modes &amp; Actions" aria-label="Game Menu">
+          ☰
+        </button>
       </div>
     </footer>
   </div>
 
-  <!-- Unified Options Drawer/Modal (Scene, Players, Difficulty, Waves, Categories) -->
+  <!-- Unified Menu Drawer/Modal (Includes Mobile Quick Actions + Options) -->
   <div class="modal" id="menuModal">
     <div class="mcard menu-card">
       <button class="close-x" id="menuClose" type="button">✕</button>
-      <h2>⚙️ Game Options</h2>
+      <h2>☰ Game Menu</h2>
+
+      <!-- Quick Actions (especially handy on mobile where top/bottom menus compact into ☰!) -->
+      <div class="opt-group" id="mobileQuickActions">
+        <h3>🎮 Mode &amp; Quick Actions</h3>
+        <div class="opt-row">
+          <button class="pill-btn active" id="mModeSeekBtn" type="button">🎯 Find</button>
+          <button class="pill-btn" id="mModeExploreBtn" type="button">🧭 Explore</button>
+          <button class="pill-btn" id="mModeSpeakBtn" type="button">🎤 Speak</button>
+        </div>
+        <div class="opt-row" style="margin-top:8px;">
+          <button class="pill-btn" id="mOpenBookBtn" type="button">📒 Word Book &amp; 🏆 Badges</button>
+          <button class="pill-btn" id="mNewRoundBtn" type="button">🔄 New Round</button>
+          <button class="pill-btn" id="mBackMapBtn" type="button">🗺️ World Map</button>
+          <a class="pill-btn" href="../index.html" style="text-decoration:none;">🏠 Shaar HaLashon Home</a>
+        </div>
+      </div>
 
       <div class="opt-group">
         <h3>👤 Player Profile &amp; Sync</h3>
@@ -141,6 +212,7 @@
       <div class="win-actions">
         <button class="primary-btn" id="winAgainBtn" type="button">🎯 Play Another Round</button>
         <button class="secondary-btn" id="winExploreBtn" type="button">🧭 Switch to Explore</button>
+        <button class="secondary-btn" id="winMapBtn" type="button">🗺️ World Map</button>
       </div>
     </div>
   </div>

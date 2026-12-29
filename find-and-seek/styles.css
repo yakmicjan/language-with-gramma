@@ -23,11 +23,211 @@ html, body {
 }
 
 .app-shell {
-  display: flex;
+  display: none;
   flex-direction: column;
   width: 100%;
   height: 100dvh;
   overflow: hidden;
+}
+.app-shell.active {
+  display: flex;
+}
+
+/* ==================== PHASE 3: WORLD 1 MAP HUB ==================== */
+.hub-view {
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(160deg, #fef9c3 0%, #ffedd5 45%, #e0f2fe 100%);
+}
+.hub-view.active {
+  display: flex;
+}
+
+.hub-topbar {
+  flex-shrink: 0;
+  width: 100%;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(15,23,42,.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hub-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hub-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 14px max(24px, env(safe-area-inset-bottom));
+  max-width: 1060px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.world-hero {
+  background: linear-gradient(135deg, #0ea5e9, #6366f1);
+  color: #fff;
+  border-radius: 22px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 26px rgba(14,165,233,.24);
+  margin-bottom: 16px;
+}
+.world-kicker { font-size: 11px; font-weight: 900; letter-spacing: .1em; opacity: .88; }
+.world-title { margin: 2px 0 4px; font-size: clamp(22px, 4.2vw, 28px); }
+.world-desc { margin: 0; font-size: 14px; opacity: .94; }
+
+.hub-player-chip {
+  border: 1.5px solid rgba(255,255,255,.5);
+  background: rgba(255,255,255,.2);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 13px 5px 6px;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+  gap: 16px;
+}
+
+.hub-card {
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  box-shadow: 0 10px 24px rgba(15,23,42,.12);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.hub-card:hover:not(.soon) {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(15,23,42,.18);
+}
+.hub-card.soon { cursor: default; opacity: .86; }
+
+.hub-card-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #e2e8f0;
+  overflow: hidden;
+  position: relative;
+}
+.hub-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.hub-soon-art {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 52px;
+  background: linear-gradient(135deg, #e0f2fe, #dcfce7);
+}
+.hub-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hub-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hub-card-head h3 { margin: 0; font-size: 19px; color: #0f172a; }
+.hub-card-he { font-size: 19px; font-weight: 800; color: #d97706; }
+.hub-card-meta { font-size: 13px; font-weight: 700; color: #475569; }
+.hub-play-btn {
+  margin-top: 2px;
+  border: none;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hub-card.soon .hub-play-btn {
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.future-worlds {
+  margin-top: 22px;
+  text-align: center;
+  color: #64748b;
+}
+.fw-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.fw-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.fw-row span {
+  background: rgba(255,255,255,.72);
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.map-pill {
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  border-radius: 999px;
+  padding: 0 11px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.map-pill:hover { background: #f8fafc; }
+
+.mobile-only { display: none; }
+.mobile-dock-menu {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 /* ---------- Slim Top HUD ---------- */
@@ -715,23 +915,59 @@ html, body {
 }
 .unlock-toast.on { transform: translate(-50%, 0); opacity: 1; }
 
-/* ---------- Responsive Single-Line Polish ---------- */
-@media (max-width: 780px) {
-  .hide-md { display: none; }
-  .hint-btn { padding: 0 9px; }
-}
-@media (max-width: 640px) {
-  .hide-sm { display: none; }
-  .mode-btn { padding: 4px 8px; }
-}
-@media (max-width: 520px) {
-  .hide-xs { display: none; }
-  .brand-he { display: none; }
-  .topbar { padding: max(3px, env(safe-area-inset-top)) 8px 3px; }
-  .bottom-dock { padding: 4px 6px max(4px, env(safe-area-inset-bottom)); }
-  .prompt-bar { gap: 5px; }
-  .prompt-main { gap: 5px; }
-  .speak-btn { width: 32px; height: 32px; font-size: 15px; }
-  .prompt-he { font-size: 17px; }
-  .prompt-en-tag { font-size: 11px; padding: 2px 6px; }
+/* ---------- Responsive Compaction: Collapse Top & Bottom Menus on Small Screens ---------- */
+@media (max-width: 720px) {
+  .desktop-only { display: none !important; }
+  .hide-mobile { display: none !important; }
+  .mobile-only { display: grid !important; }
+
+  .topbar {
+    padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+  }
+  .brand h1 { font-size: 16px; }
+  .map-pill { height: 36px; padding: 0 10px; font-size: 15px; }
+  .settings-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  .bottom-dock {
+    padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+  }
+  .prompt-bar {
+    gap: 6px;
+    min-height: 42px;
+  }
+  .prompt-main {
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .speak-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+  .prompt-he {
+    font-size: 19px;
+  }
+  .prompt-en-tag {
+    font-size: 12px;
+    padding: 2px 7px;
+  }
+  .hint-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+  #speakHeardChip {
+    max-width: 115px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
