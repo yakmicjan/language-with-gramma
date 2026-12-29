@@ -677,8 +677,11 @@
       $('bmWcMeaning').textContent = 'Unresolved Hebrew term — you can still save it with a personal note.';
     }
 
-    // Detail box: phrase context, passage note, clitic breakdown, verified root, or expansion
+    // Detail box: language tag, phrase context, passage note, clitic breakdown, verified root, or expansion
     const infoLines = [];
+    if (resolved && resolved.language === 'aramaic') {
+      infoLines.push(`<div><strong>Language:</strong> <span class="bm-lang-tag">Aramaic (אֲרָמִית)</span></div>`);
+    }
     if (phraseInfo) {
       infoLines.push(`<div><strong>Phrase:</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:17px">${fmtHe(phraseInfo.vocal)}</span> — ${phraseInfo.en}</div>`);
     }
@@ -709,6 +712,10 @@
     const candsWrap = $('bmWcCandidates');
     if (analysis.candidates.length > 1) {
       candsWrap.innerHTML = '';
+      const hasAramaic = analysis.candidates.some((c) => {
+        const t = lexEngine.resolveTarget(c.targetId, c.senseId);
+        return (t && t.language === 'aramaic') || c.language === 'aramaic';
+      });
       analysis.candidates.forEach((c, idx) => {
         const t = lexEngine.resolveTarget(c.targetId, c.senseId);
         if (!t) return;
@@ -716,8 +723,10 @@
         btn.type = 'button';
         btn.className = 'bm-wc-cand' + (idx === selectedIdx ? ' active' : '');
         const clPrefix = (c.clitics && c.clitics.length) ? c.clitics.map((x) => x.form).join('+') + ' + ' : '';
+        const lang = t.language || c.language || 'hebrew';
+        const langTag = hasAramaic ? (lang === 'aramaic' ? ' [Aramaic]' : ' [Hebrew]') : '';
         const secTag = c.isSecondarySplit ? ' [alt. split]' : '';
-        btn.innerHTML = `<strong>${idx + 1}.</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:16px">${clPrefix}${fmtHe(t.headword)}</span> — ${t.tooltipGloss}${secTag}`;
+        btn.innerHTML = `<strong>${idx + 1}.</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:16px">${clPrefix}${fmtHe(t.headword)}</span> — ${t.tooltipGloss}${langTag}${secTag}`;
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           core.playClick();

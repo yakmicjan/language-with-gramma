@@ -207,6 +207,32 @@
     assert(/forbidden/i.test(tAsur.tooltipGloss), 'Adult dict was contaminated by Kids gloss! Got ' + JSON.stringify(tAsur));
   });
 
+  // 17. Hebrew vs. Aramaic disambiguation:
+  //     - בַּר & מָר return BOTH Hebrew and Aramaic options labeled by language so the reader can decide.
+  //     - Aramaic words (מַאי, דִּשְׁמַיָּא, לֵית) resolve as aramaic.
+  //     - Aramaic דְּ־ clitic NEVER falsely peels onto a Hebrew lexeme (e.g. דְּבַת must not become דְּ + בַּת!).
+  test(17, 'Hebrew vs. Aramaic disambiguation & strict Aramaic דְּ־ clitic guard', () => {
+    const rBar = engine.analyzeWord('בַּר');
+    const barIds = rBar.candidates.map((c) => c.targetId);
+    assert(rBar.confidence === 'multiple' && barIds.includes('lex.he.bar.pure') && barIds.includes('lex.arc.bar.son'),
+      'בַּר must return BOTH Hebrew and Aramaic candidates! Got ' + JSON.stringify(rBar));
+    assert(engine.resolveTarget('lex.he.bar.pure').language === 'hebrew', 'Expected hebrew language on lex.he.bar.pure');
+    assert(engine.resolveTarget('lex.arc.bar.son').language === 'aramaic', 'Expected aramaic language on lex.arc.bar.son');
+
+    const rMar = engine.analyzeWord('מָר');
+    const marIds = rMar.candidates.map((c) => c.targetId);
+    assert(rMar.confidence === 'multiple' && marIds.includes('lex.he.mar.bitter') && marIds.includes('lex.arc.mar.master'),
+      'מָר must return BOTH Hebrew and Aramaic candidates! Got ' + JSON.stringify(rMar));
+
+    const rDish = engine.analyzeWord('דִּשְׁמַיָּא');
+    assert(rDish.analysis === 'clitic-split' && rDish.candidates[0].targetId === 'lex.arc.shemaya' && rDish.candidates[0].language === 'aramaic',
+      'דִּשְׁמַיָּא must resolve to Aramaic שְׁמַיָּא with דִּ clitic! Got ' + JSON.stringify(rDish));
+
+    const rFakeHebrewD = engine.analyzeWord('דְּבַת');
+    assert(rFakeHebrewD.confidence === 'unresolved',
+      'Aramaic דְּ־ MUST NEVER peel onto Hebrew lexeme בַּת! Got ' + JSON.stringify(rFakeHebrewD));
+  });
+
   // Render results
   const passed = results.filter((r) => r.pass).length;
   const total = results.length;

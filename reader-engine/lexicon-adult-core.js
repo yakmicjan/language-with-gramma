@@ -344,7 +344,9 @@
         { vocalized: 'לוֹמְדִין', grammar: 'present m. pl. (Rabbinic)' },
         { vocalized: 'לְמֵדִים', grammar: 'adj./part. m. pl. (studying)' },
         { vocalized: 'יִלְמַד', grammar: 'future 3m. sg.' },
+        { vocalized: 'יִלְמֹד', grammar: 'future 3m. sg.' },
         { vocalized: 'יִלְמְדוּ', grammar: 'future 3pl.' },
+        { vocalized: 'לָמַדְתֶּם', grammar: 'past 2m. pl. (pausal/Rabbinic)' },
         { vocalized: 'לְהִתְלַמֵּד', grammar: 'Hitpa’el inf. (to be taught / study)' }
       ],
       rich: {
@@ -1453,6 +1455,234 @@
         daily: ['אֶמְצָעֵי תִּקְשֹׁרֶת — communications media']
       },
       provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+
+    // --- Hebrew vs. Aramaic Disambiguation Core (Spec Invariant #12 & Golden Test #17) ---
+    'lex.he.bar.pure': {
+      id: 'lex.he.bar.pure',
+      language: 'hebrew',
+      headword: { vocalized: 'בַּר' },
+      partOfSpeech: 'adj',
+      rootId: null,
+      senses: [
+        { id: 'sense.bar.pure', gloss: 'pure / clear / sincere (e.g., בַּר לֵבָב)', domain: ['biblical', 'mussar'] },
+        { id: 'sense.bar.grain', gloss: 'grain / wild / open field', domain: ['biblical', 'general'] }
+      ],
+      forms: [
+        { vocalized: 'בַּר', grammar: 'm. sg. (Hebrew: pure / grain / wild)' },
+        { vocalized: 'בָּרוֹ', grammar: 'his exterior / outside (in תּוֹכוֹ כְּבָרוֹ)' }
+      ],
+      rich: {
+        core: 'In Hebrew: pure/clear (בַּר לֵבָב = pure of heart), grain (Genesis 41:35), or open field/wild. Distinct from Aramaic בַּר (“son of”).',
+        biblical: 'Psalms 24:4 (“נְקִי כַפַּיִם וּבַר לֵבָב”); Genesis 41:35 (“וְיִצְבְּרוּ בָר”).',
+        daily: ['בַּר לֵבָב — pure-hearted', 'פֶּרַח בַּר — wildflower']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.bar.son': {
+      id: 'lex.arc.bar.son',
+      language: 'aramaic',
+      headword: { vocalized: 'בַּר' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [
+        { id: 'sense.arc.bar.son', gloss: 'son of / person of (Aramaic, e.g., בַּר מִצְוָה)', domain: ['aramaic', 'rabbinic'] },
+        { id: 'sense.arc.bar.outside', gloss: 'outside / external (Aramaic: לְבַר)', domain: ['aramaic', 'rabbinic'] }
+      ],
+      forms: [
+        { vocalized: 'בַּר', grammar: 'm. sg. (Aram.: son of / outside)' },
+        { vocalized: 'בְּרֵיהּ', grammar: 'his son (Aram.)' }
+      ],
+      rich: {
+        core: 'Aramaic counterpart of Hebrew בֵּן (“son / child / one subject to”) — e.g., בַּר מִצְוָה, בַּר דַּעַת, רַבִּי שִׁמְעוֹן בַּר יוֹחָאי.',
+        biblical: 'Standard in Talmud, Targum, Zohar, and Rabbinic names; distinct from Hebrew בַּר (“pure / grain”).',
+        daily: ['בַּר מִצְוָה — Bar Mitzvah', 'בַּר סַמְכָא — recognized authority']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.he.mar.bitter': {
+      id: 'lex.he.mar.bitter',
+      language: 'hebrew',
+      headword: { vocalized: 'מַר' },
+      partOfSpeech: 'adj',
+      rootId: null,
+      senses: [{ id: 'sense.mar.bitter', gloss: 'bitter / sorrowful / sharp', domain: ['general', 'biblical'] }],
+      forms: [
+        { vocalized: 'מַר', grammar: 'm. sg. (Hebrew: bitter)' },
+        { vocalized: 'מָר', grammar: 'm. sg. (pausal: bitter)' },
+        { vocalized: 'מָרָה', grammar: 'f. sg.' },
+        { vocalized: 'מָרוֹר', grammar: 'bitter herbs (maror)' }
+      ],
+      rich: {
+        core: 'In Hebrew: bitter or grievous (distinct from Aramaic מָר “master / sir / Rabbi”).',
+        biblical: 'Exodus 15:23 (“מָרִים הֵם”); Ruth 1:20.',
+        daily: ['קָפֶה מַר — bitter coffee', 'מָרוֹר — bitter herbs']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.mar.master': {
+      id: 'lex.arc.mar.master',
+      language: 'aramaic',
+      headword: { vocalized: 'מָר' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [{ id: 'sense.arc.mar.master', gloss: 'master / sir / Rabbi / Mar (Aramaic title)', domain: ['aramaic', 'rabbinic', 'general'] }],
+      forms: [
+        { vocalized: 'מָר', grammar: 'm. sg. (Aram.: master / sir)' },
+        { vocalized: 'מַר', grammar: 'm. sg. (title: Mr. / Master)' },
+        { vocalized: 'מָרַן', grammar: 'our Master (Maran)' },
+        { vocalized: 'מָרֵיהּ', grammar: 'its master / owner (Aram.)' }
+      ],
+      rich: {
+        core: 'Aramaic title meaning “master / lord / Rabbi” (also Modern Hebrew “Mr.”; מָרַן = “our Master”, famously Rabbi Yosef Karo). Distinct from Hebrew מַר (“bitter”).',
+        biblical: 'Ubiquitous in Talmudic Aramaic (“אָמַר מָר” = the Master stated).',
+        daily: ['מָרַן הַשֻּׁלְחָן עָרוּךְ — Maran, author of the Shulchan Aruch']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.mai': {
+      id: 'lex.arc.mai',
+      language: 'aramaic',
+      headword: { vocalized: 'מַאי' },
+      partOfSpeech: 'pronoun',
+      rootId: null,
+      senses: [{ id: 'sense.arc.mai.what', gloss: 'what? (Aramaic interrogative)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [{ vocalized: 'מַאי', grammar: 'interrogative (Aram.)' }],
+      rich: {
+        core: 'Talmudic Aramaic for “what?” (contraction of מָה הִיא; e.g., מַאי טַעְמָא = “what is the reason?”).',
+        biblical: 'Ubiquitous in Gemara, Rashi, and Rabbinic commentary.',
+        daily: ['מַאי נַפְקָא מִנַּהּ — what practical difference does it make?']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.shemaya': {
+      id: 'lex.arc.shemaya',
+      language: 'aramaic',
+      headword: { vocalized: 'שְׁמַיָּא' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [{ id: 'sense.arc.shemaya.heaven', gloss: 'Heaven / the sky (Aramaic emphatic)', domain: ['aramaic', 'rabbinic', 'liturgy'] }],
+      forms: [{ vocalized: 'שְׁמַיָּא', grammar: 'm. pl. emphatic (Aram.)' }],
+      rich: {
+        core: 'Aramaic emphatic form of “Heaven” (Hebrew שָׁמַיִם). Notice final ־ָא is the Aramaic definite ending (“the”), NOT a Hebrew feminine suffix.',
+        biblical: 'Daniel 2:18; Kaddish; “סִיעַתָּא דִּשְׁמַיָּא” (“help from Heaven”).',
+        daily: ['בְּסִיעַתָּא דִּשְׁמַיָּא (בס״ד) — with the help of Heaven']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.alma': {
+      id: 'lex.arc.alma',
+      language: 'aramaic',
+      headword: { vocalized: 'עָלְמָא' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [
+        { id: 'sense.arc.alma.world', gloss: 'the world / everyone (Aramaic: כּוּלֵּי עָלְמָא)', domain: ['aramaic', 'rabbinic', 'liturgy'] },
+        { id: 'sense.arc.alma.mere', gloss: 'mere / in general (Aramaic: בְּעָלְמָא)', domain: ['aramaic', 'rabbinic'] }
+      ],
+      forms: [{ vocalized: 'עָלְמָא', grammar: 'm. sg. emphatic (Aram.)' }],
+      rich: {
+        core: 'Aramaic for “the world” (Hebrew הָעוֹלָם). Appears in Kaddish (“בְּעָלְמָא”) and Talmudic idioms like כּוּלֵּי עָלְמָא (“everyone agrees”) and בְּעָלְמָא (“merely / in general”).',
+        biblical: 'Kaddish & Talmudic Aramaic.',
+        daily: ['כּוּלֵּי עָלְמָא — everyone (all opinions)']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.dina': {
+      id: 'lex.arc.dina',
+      language: 'aramaic',
+      headword: { vocalized: 'דִּינָא' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [{ id: 'sense.arc.dina.law', gloss: 'the law / legal ruling / judgment (Aramaic)', domain: ['aramaic', 'halachah'] }],
+      forms: [{ vocalized: 'דִּינָא', grammar: 'm. sg. emphatic (Aram.)' }],
+      rich: {
+        core: 'Aramaic emphatic form of דִּין (“the law / judgment”).',
+        biblical: 'Talmudic maxim: “דִּינָא דְּמַלְכוּתָא דִּינָא” (“the law of the land is the law”).',
+        daily: ['דִּינָא דְּמַלְכוּתָא דִּינָא — civil law is binding']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.leit': {
+      id: 'lex.arc.leit',
+      language: 'aramaic',
+      headword: { vocalized: 'לֵית' },
+      partOfSpeech: 'particle',
+      rootId: null,
+      senses: [{ id: 'sense.arc.leit.isnot', gloss: 'there is not / is not (Aramaic = Hebrew אֵין)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [
+        { vocalized: 'לֵית', grammar: 'neg. existential (Aram.)' },
+        { vocalized: 'לֵיכָּא', grammar: 'there is not here (Aram.: לֵית + הָכָא)' }
+      ],
+      rich: {
+        core: 'Aramaic negative existential “there is not” (contraction of לָא אִית, equivalent to Hebrew אֵין).',
+        biblical: 'Talmud & Zohar: “לֵית אֲתַר פָּנוּי מִנֵּיהּ” (“no place is devoid of Him”).',
+        daily: ['לֵית מַאן דְּפָלִיג — no one disagrees']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.it': {
+      id: 'lex.arc.it',
+      language: 'aramaic',
+      headword: { vocalized: 'אִית' },
+      partOfSpeech: 'particle',
+      rootId: null,
+      senses: [{ id: 'sense.arc.it.thereis', gloss: 'there is / exists (Aramaic = Hebrew יֵשׁ)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [
+        { vocalized: 'אִית', grammar: 'existential (Aram.)' },
+        { vocalized: 'אִיכָּא', grammar: 'there is here (Aram.: אִית + הָכָא)' }
+      ],
+      rich: {
+        core: 'Aramaic existential “there is / exists” (equivalent to Hebrew יֵשׁ; אִיכָּא = “there is”).',
+        biblical: 'Ubiquitous in Talmudic Aramaic.',
+        daily: ['אִיכָּא לְמֵימַר — one could say']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.hacha': {
+      id: 'lex.arc.hacha',
+      language: 'aramaic',
+      headword: { vocalized: 'הָכָא' },
+      partOfSpeech: 'adv',
+      rootId: null,
+      senses: [{ id: 'sense.arc.hacha.here', gloss: 'here / in this case (Aramaic = Hebrew כָּאן)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [{ vocalized: 'הָכָא', grammar: 'adverb (Aram.)' }],
+      rich: {
+        core: 'Talmudic Aramaic for “here / in our case” (paired with הָתָם “there”).',
+        biblical: 'Ubiquitous in Gemara & Rashi (“הָכָא בְּמַאי עָסְקִינַן” = “what case are we dealing with here?”).',
+        daily: ['הָכָא וְהָתָם — here and there']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.hatam': {
+      id: 'lex.arc.hatam',
+      language: 'aramaic',
+      headword: { vocalized: 'הָתָם' },
+      partOfSpeech: 'adv',
+      rootId: null,
+      senses: [{ id: 'sense.arc.hatam.there', gloss: 'there / in that other case (Aramaic = Hebrew שָׁם)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [{ vocalized: 'הָתָם', grammar: 'adverb (Aram.)' }],
+      rich: {
+        core: 'Talmudic Aramaic for “there / in that case” (contrasted with הָכָא “here”).',
+        biblical: 'Ubiquitous in Gemara & Rashi.',
+        daily: ['הָתָם — there']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
+    },
+    'lex.arc.bei': {
+      id: 'lex.arc.bei',
+      language: 'aramaic',
+      headword: { vocalized: 'בֵּי' },
+      partOfSpeech: 'noun',
+      rootId: null,
+      senses: [{ id: 'sense.arc.bei.house', gloss: 'house of / academy of (Aramaic = Hebrew בֵּית)', domain: ['aramaic', 'rabbinic'] }],
+      forms: [{ vocalized: 'בֵּי', grammar: 'construct (Aram.: house of — tzere, distinct from Hebrew בִּי “in me”!)' }],
+      rich: {
+        core: 'Aramaic construct for “house of / academy of” (e.g., בֵּי מִדְרָשָׁא = study hall, דְּבֵי רַב = of the academy). Distinct from Hebrew בִּי (“in me”).',
+        biblical: 'Ubiquitous in Gemara and Rabbinic commentary.',
+        daily: ['בֵּי מִדְרָשָׁא — study hall (Beit Midrash)']
+      },
+      provenance: { source: 'curated-adult-core', status: 'reviewed' }
     }
   };
 
@@ -1953,6 +2183,23 @@
     abbreviations: ADULT_ABBREVIATIONS,
     phrases: ADULT_PHRASES,
     contextRules: ADULT_CONTEXT_RULES,
-    migrations: LEGACY_MIGRATIONS
+    migrations: LEGACY_MIGRATIONS,
+    mergeBatch: function (batch) {
+      if (!batch) return;
+      if (batch.roots) Object.assign(ADULT_ROOTS, batch.roots);
+      if (batch.lexemes) Object.assign(ADULT_LEXEMES, batch.lexemes);
+      if (batch.extraForms) {
+        Object.keys(batch.extraForms).forEach((lexId) => {
+          const target = ADULT_LEXEMES[lexId];
+          if (!target) return;
+          target.forms = target.forms || [];
+          batch.extraForms[lexId].forEach((f) => target.forms.push(f));
+        });
+      }
+      if (batch.abbreviations) Object.assign(ADULT_ABBREVIATIONS, batch.abbreviations);
+      if (batch.phrases) Object.assign(ADULT_PHRASES, batch.phrases);
+      if (Array.isArray(batch.contextRules)) batch.contextRules.forEach((r) => ADULT_CONTEXT_RULES.push(r));
+      if (batch.migrations) Object.assign(LEGACY_MIGRATIONS, batch.migrations);
+    }
   };
 })();

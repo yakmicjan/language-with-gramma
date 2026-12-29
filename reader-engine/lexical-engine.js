@@ -53,9 +53,12 @@
     }
 
     // Normalize ASCII ' / " inside or at end of Hebrew abbreviation tokens to Hebrew ׳ / ״
+    // ONLY treat internal quote as gershayim when immediately before the LAST Hebrew letter (e.g. רש״י, רמב״ם)!
+    // If a quote sits right after a 1-letter clitic before a 2+ letter word (e.g. וּ״שְׁמַע), it is an opening quote -> strip it!
     if (/[\u05D0-\u05EA]/.test(s)) {
-      // Internal double-quote between Hebrew letters -> gershayim ״
-      s = s.replace(/([\u05D0-\u05EA][\u0591-\u05C7]*)["”]([\u05D0-\u05EA])/g, '$1\u05F4$2');
+      s = s.replace(/^([\u05D0-\u05EA][\u0591-\u05C7]*)["”\u05F4]([\u05D0-\u05EA][\u0591-\u05C7]*[\u05D0-\u05EA])/, '$1$2');
+      // Internal double-quote immediately before final Hebrew letter -> gershayim ״
+      s = s.replace(/([\u05D0-\u05EA][\u0591-\u05C7]*)["”]([\u05D0-\u05EA][\u0591-\u05C7]*)$/, '$1\u05F4$2');
       // Trailing single-quote after Hebrew letter -> geresh ׳
       s = s.replace(/([\u05D0-\u05EA][\u0591-\u05C7]*)['’]$/g, '$1\u05F3');
     }
@@ -443,6 +446,7 @@
     });
 
     // 6. Register Imported Fallback Entries (frozen imp.NNNNNN IDs)
+    // Entries marked superseded: true remain resolvable by ID for legacy cards, but do not intercept new lookups.
     Object.keys(cfg.imported || {}).forEach((id) => {
       const item = cfg.imported[id];
       if (!item || !item.word || !item.gloss) return;
@@ -454,11 +458,14 @@
         unvocalized: ck,
         gloss: item.gloss,
         hasVowels: hasPointing(vk),
+        superseded: Boolean(item.superseded),
         status: 'imported'
       };
       importedById[id] = rec;
-      if (rec.hasVowels) pushIdx(impByVocal, vk, rec);
-      pushIdx(impByCons, ck, rec);
+      if (!rec.superseded) {
+        if (rec.hasVowels) pushIdx(impByVocal, vk, rec);
+        pushIdx(impByCons, ck, rec);
+      }
     });
 
     // =========================================================================
@@ -474,6 +481,7 @@
         return {
           kind: 'lexeme',
           id: lex.id,
+          language: lex.language || 'hebrew',
           headword: lex.headword.vocalized,
           partOfSpeech: lex.partOfSpeech,
           binyan: lex.binyan || null,
@@ -493,6 +501,7 @@
         return {
           kind: 'abbreviation',
           id: ab.id,
+          language: ab.language || 'hebrew',
           headword: ab.headword,
           expansion: ab.expansion || '',
           root: null,
@@ -507,6 +516,7 @@
         return {
           kind: 'imported',
           id: imp.id,
+          language: imp.language || 'hebrew',
           headword: imp.word,
           root: null,
           senses: [{ id: imp.id + '.s1', gloss: imp.gloss }],
@@ -639,15 +649,19 @@
 
       for (let i = 0; i < chains.length; i++) {
         const ch = chains[i];
+        const usesAramaicClitic = ch.clitics.some((c) => c.letter === 'ד');
         // Exact vocalized stem
         const vHits = lexByVocal[ch.stemVocal];
         if (vHits && vHits.length) {
           vHits.forEach((h) => {
+            // Strict Aramaic guard: Aramaic דְּ־ clitic may ONLY split onto Aramaic lexemes!
+            if (usesAramaicClitic && h.lexeme.language !== 'aramaic') return;
             const key = h.lexeme.id + '|' + ch.prefixSummary;
             if (!seen.has(key)) {
               seen.add(key);
               exactHits.push({
                 targetId: h.lexeme.id,
+                language: h.lexeme.language || 'hebrew',
                 senseId: h.lexeme.senses.length === 1 ? h.lexeme.senses[0].id : null,
                 clitics: ch.clitics,
                 grammar: h.grammar || h.lexeme.partOfSpeech || ''
@@ -660,12 +674,15 @@
         const cHits = lexByCons[ch.stemPlain];
         if (cHits && cHits.length) {
           cHits.forEach((h) => {
+            // Strict Aramaic guard: Aramaic דְּ־ clitic may ONLY split onto Aramaic lexemes!
+            if (usesAramaicClitic && h.lexeme.language !== 'aramaic') return;
             if (h.vocalized && !isVowelCompatible(ch.stemVocal, h.vocalized)) return;
             const key = h.lexeme.id + '|' + ch.prefixSummary;
             if (!seen.has(key)) {
               seen.add(key);
               compatHits.push({
                 targetId: h.lexeme.id,
+                language: h.lexeme.language || 'hebrew',
                 senseId: h.lexeme.senses.length === 1 ? h.lexeme.senses[0].id : null,
                 clitics: ch.clitics,
                 grammar: h.grammar || h.lexeme.partOfSpeech || ''
@@ -710,6 +727,7 @@
         });
         if (matchedRules.length) {
           return {
+            tier: 1,
             observedForm,
             surfaceMatch: hasPointing(vk) ? 'exact-vocalized' : 'consonantal',
             analysis: 'context-rule',
@@ -717,6 +735,7 @@
             senseResolution: 'passage-annotated',
             candidates: matchedRules.map((r) => ({
               targetId: r.lexemeId,
+              language: (lexemesById[r.lexemeId] && lexemesById[r.lexemeId].language) || 'hebrew',
               senseId: r.preferredSenseId || null,
               contextRuleId: r.id,
               contextNote: r.note || '',
@@ -731,6 +750,7 @@
       if (hasAbbrevMark(observedForm)) {
         const abRes = matchAbbreviation(observedForm);
         return {
+          tier: abRes.candidates.length ? 2 : 7,
           observedForm,
           surfaceMatch: abRes.surfaceMatch,
           analysis: abRes.analysis,
@@ -750,6 +770,7 @@
           seenIds.add(h.lexeme.id);
           cands.push({
             targetId: h.lexeme.id,
+            language: h.lexeme.language || 'hebrew',
             senseId: h.lexeme.senses.length === 1 ? h.lexeme.senses[0].id : null,
             clitics: [],
             grammar: h.grammar || h.lexeme.partOfSpeech || ''
@@ -768,6 +789,7 @@
         const primaryCount = cands.filter((c) => !c.isSecondarySplit).length;
         const firstLex = lexemesById[cands[0].targetId];
         return {
+          tier: 2,
           observedForm,
           surfaceMatch: 'exact-vocalized',
           analysis: 'verified-form',
@@ -791,6 +813,7 @@
           seenIds.add(h.lexeme.id);
           cands.push({
             targetId: h.lexeme.id,
+            language: h.lexeme.language || 'hebrew',
             senseId: h.lexeme.senses.length === 1 ? h.lexeme.senses[0].id : null,
             clitics: [],
             grammar: h.grammar || h.lexeme.partOfSpeech || ''
@@ -807,6 +830,7 @@
           });
           const primaryCount = cands.filter((c) => !c.isSecondarySplit).length;
           return {
+            tier: 3,
             observedForm,
             surfaceMatch: 'consonantal',
             analysis: 'verified-form',
@@ -821,6 +845,7 @@
       const t4Vocal = impByVocal[vk];
       if (t4Vocal && t4Vocal.length) {
         return {
+          tier: 4,
           observedForm,
           surfaceMatch: 'exact-vocalized',
           analysis: 'imported',
@@ -828,6 +853,7 @@
           senseResolution: 'imported-gloss',
           candidates: t4Vocal.map((imp) => ({
             targetId: imp.id,
+            language: imp.language || 'hebrew',
             senseId: null,
             clitics: [],
             grammar: ''
@@ -842,6 +868,7 @@
         const compat = t4Cons.filter((imp) => !imp.hasVowels || isVowelCompatible(vk, imp.word));
         if (compat.length) {
           return {
+            tier: 4,
             observedForm,
             surfaceMatch: 'consonantal',
             analysis: 'imported',
@@ -849,6 +876,7 @@
             senseResolution: 'imported-gloss',
             candidates: compat.map((imp) => ({
               targetId: imp.id,
+              language: imp.language || 'hebrew',
               senseId: null,
               clitics: [],
               grammar: ''
@@ -861,6 +889,7 @@
       const t5 = findReviewedCliticSplits(vk);
       if (t5.hits.length) {
         return {
+          tier: 5,
           observedForm,
           surfaceMatch: t5.exact ? 'exact-vocalized' : 'consonantal',
           analysis: 'clitic-split',
@@ -885,6 +914,7 @@
           seenImp.add(k);
           t6Hits.push({
             targetId: imp.id,
+            language: imp.language || 'hebrew',
             senseId: null,
             clitics: ch.clitics,
             grammar: ''
@@ -894,6 +924,7 @@
       }
       if (t6Hits.length) {
         return {
+          tier: 6,
           observedForm,
           surfaceMatch: 'consonantal',
           analysis: 'clitic-split',
@@ -905,6 +936,7 @@
 
       // --- TIER 7: Unresolved ---
       return {
+        tier: 7,
         observedForm,
         surfaceMatch: 'no-match',
         analysis: 'none',

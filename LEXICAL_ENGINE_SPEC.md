@@ -31,6 +31,7 @@
 9. **Flashcards store references to lexicon entries.** Copied word/meaning strings are strictly an offline/legacy fallback.
 10. **Definitions stay concise and readable** (2–3 clear senses separated by `;` in tooltips; concise summarized sections on flashcards — no raw Jastrow/Klein dumps).
 11. **A published ID is never reused.** Renames, merges, and splits are recorded permanently in `LEGACY_MIGRATIONS` / aliases.
+12. **Hebrew and Aramaic stay distinct and clearly labeled.** Aramaic lexemes (`language: 'aramaic'`, ID prefix `lex.arc.*`) are never merged with Hebrew lexemes (`lex.he.*`) even when spelled identically (e.g. `בַּר` = Hebrew *grain / pure / outside* vs. Aramaic *son of*; `מָר` = Hebrew *bitter* vs. Aramaic *master / sir*). When a word matches both Hebrew and Aramaic candidates (or multiple meanings across both languages), the engine returns **all compatible candidates clearly tagged `[Hebrew]` / `[Aramaic]`** so the reader can decide which fits the passage.
 
 ---
 
@@ -231,7 +232,7 @@ Clitics are parsed strictly in Hebrew grammatical slot order (at most one per sl
 2. Optional subordinator: `ש`, `כש`, `מש`, `לכש` *(plausible vowels on `ש`: segol, patach, kamatz, shva)*
 3. Optional preposition: `ב`, `כ`, `ל`, `מ` *(plausible vowels: `ב/כ/ל` shva, patach, kamatz, chirik, segol — with patach/kamatz recognizing assimilated article `הַ`; `מ` chirik, tzere)*
 4. Optional definite article: `ה` *(plausible vowels: patach, kamatz, segol)*
-*(Aramaic entries allow `ד` and `א` under Aramaic rules.)*
+5. **Aramaic Clitic & Morphology Guard:** Aramaic `דְּ־` (*of / that*) is **strictly language-gated** — it may only split onto lexemes marked `language: 'aramaic'` (e.g. `דִּגְמָרָא`, `דִּשְׁמַיָּא`, `דְּבֵי`), never onto Hebrew lexemes and never in Tier 6 imported fallback. Aramaic emphatic `-א` forms (`גְּמָרָא`, `עָלְמָא`, `דִּינָא`, `שְׁמַיָּא`) are listed explicitly in `forms[]` and never stripped or confused with Hebrew feminine `-ה`. Naturalized Aramaic nouns used in Hebrew prose (e.g. `לַגְּמָרָא`) may still accept Hebrew clitics (`ו/ב/כ/ל/מ/ה/ש`).
 
 **Validity guards:**
 - Remaining stem must have **at least 2 letters** AND exist in the target lexicon tier (replaces the old `length >= 4` cap that blocked `בְּיָד`, `וְעַל`, `הַלֵּב`).
@@ -265,7 +266,7 @@ Clitics are parsed strictly in Hebrew grammatical slot order (at most one per sl
 - **Hover (desktop) / Tap (touch):** Shows vocalized headword, 2–3 concise senses separated by `;`, and verified root chip (only if `rootId !== null`).
 - **Passage Sense:** Listed first with a highlight pill when Tier 1 matches.
 - **Inside a Phrase:** Shows **Phrase meaning** above **Word meaning**, with two explicit buttons in the click popover: **`＋ הוֹסֵף מִלָּה` (Add Word)** and **`＋ הוֹסֵף בִּטּוּי` (Add Phrase)**.
-- **Multiple Candidates:** Shown numbered (`1.`, `2.`); clicking lets the reader choose which candidate to save to flashcards.
+- **Multiple Candidates (including Hebrew vs. Aramaic):** Shown numbered (`1.`, `2.`), with an explicit `[Hebrew]` / `[Aramaic]` language badge whenever candidates include Aramaic or span both languages; clicking lets the reader choose which candidate to save to flashcards.
 - **Estimated Results:** Display a subtle `≈ estimated` pill + clitic breakdown (`וּ + מִ + ...`).
 - **Unresolved Words:** Clearly state *"Unresolved term"* (no invented root) and still allow saving a `card:raw.*` card with a personal note.
 
@@ -335,12 +336,15 @@ Clitics are parsed strictly in Hebrew grammatical slot order (at most one per sl
 
 ## 9. Quality Checks & Golden Regression Suite
 
-### 9.1 Automated Audit Script (`scripts/check-lexicon.ps1`)
-- Zero duplicate IDs; zero dangling `rootId`, `lexemeId`, `senseId`, `phraseId`, `abbrId`, or `alias` references.
-- Consonantal collision report for manual review.
-- Hygiene checks: broken Unicode / stray `U+034F`, stray trailing `"… of"` glosses on non-construct entries, zero Kids entries inside Adult lexicon files.
-- Separate coverage reporting: hover coverage %, reviewed lexeme %, and phrase coverage % per chapter.
-- *(Automated checks verify structure and hygiene; Hebrew linguistic accuracy always requires human review to earn `status: 'reviewed'`.)*
+### 9.1 Automated Audit Script & Interactive Word Testers
+- **Structural Audit (`scripts/check-lexicon.ps1`):**
+  - Zero duplicate IDs; zero dangling `rootId`, `lexemeId`, `senseId`, `phraseId`, `abbrId`, or `alias` references.
+  - Consonantal collision report for manual review.
+  - Hygiene checks: broken Unicode / stray `U+034F`, stray trailing `"… of"` glosses on non-construct entries, zero Kids entries inside Adult lexicon files.
+  - Separate coverage reporting: hover coverage %, reviewed lexeme %, and phrase coverage % per chapter.
+  - *(Automated checks verify structure and hygiene; Hebrew & Aramaic linguistic accuracy always requires human review to earn `status: 'reviewed'`.)*
+- **GUI Word Inspector (`reader-engine/tests/inspector.html`):** Interactive browser workbench to test any single Hebrew/Aramaic word or full passage (with optional Book/Chapter/Halachah context) and inspect Tier, Confidence, Language tags, Clitic splits, Candidates, Root family, Phrases, and Flashcard preview.
+- **CLI Word Tester (`scripts/test-word.ps1`):** PowerShell command-line runner that invokes the real lexical engine on any word or sentence from the terminal (`.\scripts\test-word.ps1 "בַּר"`).
 
 ### 9.2 Golden Regression Tests (Built in Phase 1 — Run on Every Change)
 1. `שָׂכָר` and `שֵׁכָר` create separate lexemes & flashcards; unpointed `שכר` shows both candidates.
@@ -359,6 +363,7 @@ Clitics are parsed strictly in Hebrew grammatical slot order (at most one per sl
 14. An unknown word returns `unresolved` with no invented root (and can still be saved as `card:raw.*` with a note).
 15. A deleted card stays deleted after a second device syncs — even if the second device reviewed it offline after the deletion (only a newer `addedAt` re-adds it).
 16. Kids app (`grade3-reading/`) behaves identically to before with zero regressions.
+17. **Hebrew vs. Aramaic Disambiguation:** `בַּר` and `מָר` return **both** Hebrew and Aramaic candidates clearly tagged by language (`hebrew` vs. `aramaic`) so the reader can decide; Aramaic words (`מַאי`, `גְּמָרָא`, `דִּשְׁמַיָּא`, `לֵית`) resolve as `aramaic` without Hebrew false-peeling; and Aramaic `דְּ־` never falsely peels onto a Hebrew lexeme.
 
 ---
 

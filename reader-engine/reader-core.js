@@ -359,7 +359,8 @@
             const t = lexEngine.resolveTarget(c.targetId, c.senseId);
             const preEn = (c.clitics && c.clitics.length) ? c.clitics.map((x) => x.en).join('') : '';
             const gloss = t ? (preEn + t.tooltipGloss) : 'Hebrew term';
-            html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? `<span dir="rtl">${raw}</span>: ` : ''}${gloss}${badge}</div>`;
+            const langBadge = (t && t.language === 'aramaic') ? ' <span class="re-tip-badge">Aram.</span>' : '';
+            html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? `<span dir="rtl">${raw}</span>: ` : ''}${gloss}${langBadge}${badge}</div>`;
             if (showRoot && t && t.root) {
               html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${t.root.display}</strong></div>`;
             } else if (c.clitics && c.clitics.length) {
@@ -367,10 +368,15 @@
               html += `<div class="re-tip-root">${bd} + ${t ? t.headword : ''}</div>`;
             }
           } else {
+            const hasAram = list.some((c) => {
+              const t = lexEngine.resolveTarget(c.targetId, c.senseId);
+              return (t && t.language === 'aramaic') || c.language === 'aramaic';
+            });
             list.slice(0, 3).forEach((c, idx) => {
               const t = lexEngine.resolveTarget(c.targetId, c.senseId);
               if (!t) return;
-              html += `<div class="re-tip-sub"><strong>${idx + 1}.</strong> <span dir="rtl">${t.headword}</span> — ${t.tooltipGloss}</div>`;
+              const langTag = hasAram ? ` <span class="re-tip-badge">${t.language === 'aramaic' ? 'Aram.' : 'Heb.'}</span>` : '';
+              html += `<div class="re-tip-sub"><strong>${idx + 1}.</strong> <span dir="rtl">${t.headword}</span>${langTag} — ${t.tooltipGloss}</div>`;
             });
             if (badge) html += `<div class="re-tip-root">${badge}</div>`;
           }
@@ -846,6 +852,43 @@
         });
         merged.findSeekMastery[sid] = out;
       });
+    }
+
+    // Find & Seek v2 per-word mastery & turn progression (consistent additive merge across devices)
+    const locV2 = (loc.findSeekV2 && typeof loc.findSeekV2 === 'object') ? loc.findSeekV2 : null;
+    const incV2 = (inc.findSeekV2 && typeof inc.findSeekV2 === 'object') ? inc.findSeekV2 : null;
+    if (locV2 || incV2) {
+      const aScenes = (locV2 && locV2.scenes && typeof locV2.scenes === 'object') ? locV2.scenes : {};
+      const bScenes = (incV2 && incV2.scenes && typeof incV2.scenes === 'object') ? incV2.scenes : {};
+      const mergedScenes = {};
+      unionStrings(Object.keys(aScenes), Object.keys(bScenes)).forEach((sid) => {
+        const sa = aScenes[sid] || {};
+        const sb = bScenes[sid] || {};
+        const wa = (sa.words && typeof sa.words === 'object') ? sa.words : {};
+        const wb = (sb.words && typeof sb.words === 'object') ? sb.words : {};
+        const wordsOut = {};
+        unionStrings(Object.keys(wa), Object.keys(wb)).forEach((wid) => {
+          const x = wa[wid] || {};
+          const y = wb[wid] || {};
+          const sA = Number(x.stars) || 0;
+          const sB = Number(y.stars) || 0;
+          const bestStars = Math.min(3, Math.max(sA, sB));
+          wordsOut[wid] = {
+            discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestStars > 0 ? 1 : 0),
+            stars: bestStars,
+            lastTurn: Math.max(Number(x.lastTurn) || 0, Number(y.lastTurn) || 0),
+            needsReview: sA !== sB ? false : Boolean(x.needsReview || y.needsReview)
+          };
+        });
+        mergedScenes[sid] = {
+          turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+          words: wordsOut
+        };
+      });
+      merged.findSeekV2 = {
+        scenes: mergedScenes,
+        parentUnlockAll: Boolean((locV2 && locV2.parentUnlockAll) || (incV2 && incV2.parentUnlockAll))
+      };
     }
 
     return merged;
