@@ -887,9 +887,17 @@
           words: wordsOut
         };
       });
+      const locCues = (locV2 && locV2.cues && typeof locV2.cues === 'object') ? locV2.cues : {};
+      const incCues = (incV2 && incV2.cues && typeof incV2.cues === 'object') ? incV2.cues : {};
       merged.findSeekV2 = {
         scenes: mergedScenes,
-        parentUnlockAll: Boolean((locV2 && locV2.parentUnlockAll) || (incV2 && incV2.parentUnlockAll))
+        parentUnlockAll: Boolean((locV2 && locV2.parentUnlockAll) || (incV2 && incV2.parentUnlockAll)),
+        guideSeen: Boolean((locV2 && locV2.guideSeen) || (incV2 && incV2.guideSeen)),
+        cues: {
+          hintCount: Math.max(Number(locCues.hintCount) || 0, Number(incCues.hintCount) || 0),
+          book5: Boolean(locCues.book5 || incCues.book5),
+          section2: Boolean(locCues.section2 || incCues.section2)
+        }
       };
     }
 

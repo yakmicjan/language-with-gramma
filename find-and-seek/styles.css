@@ -1366,3 +1366,154 @@ button {
   max-width: 92vw;
 }
 .unlock-toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+/* ==================== ONBOARDING: 3-SLIDE WELCOME GUIDE & LIVE COACH CUES ==================== */
+.mcard.guide-mcard {
+  max-width: 580px;
+  padding: 22px 22px 18px;
+}
+.guide-step-badge {
+  display: inline-block;
+  background: var(--honey-bg);
+  border: 1px solid var(--honey);
+  color: #7c4d00;
+  font-size: 12px;
+  font-weight: 900;
+  padding: 3px 11px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.guide-slide { display: none; }
+.guide-slide.active { display: block; animation: popIn .2s ease-out; }
+.guide-slide h2 { margin: 0 0 4px; font-size: 22px; color: var(--ink); }
+.guide-lead { margin: 0 0 12px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.guide-cards { display: flex; flex-direction: column; gap: 10px; }
+.guide-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 11px 13px;
+}
+.guide-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+.guide-item strong { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 2px; }
+.guide-item p { margin: 0; font-size: 13px; line-height: 1.38; color: var(--muted); font-weight: 700; }
+.guide-item code {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.guide-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.guide-dots { display: flex; align-items: center; gap: 7px; }
+.guide-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  background: #cbd5e1;
+  padding: 0;
+  cursor: pointer;
+  transition: width .18s, background .18s;
+}
+.guide-dot.active { width: 24px; background: var(--green); }
+.guide-nav { display: flex; align-items: center; gap: 8px; }
+.guide-nav .primary-btn { padding: 10px 20px; font-size: 15px; }
+.guide-nav .secondary-btn { padding: 9px 15px; font-size: 14px; }
+
+.coach-pulse {
+  position: relative;
+  z-index: 71 !important;
+  box-shadow: 0 0 0 4px #fff, 0 0 0 8px var(--honey), 0 8px 24px rgba(242,177,52,.55) !important;
+  animation: coachGlow 1.15s ease-in-out infinite !important;
+}
+@keyframes coachGlow {
+  0%, 100% { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--honey), 0 6px 18px rgba(242,177,52,.45); }
+  50% { box-shadow: 0 0 0 4px #fff, 0 0 0 11px rgba(242,177,52,.85), 0 10px 26px rgba(242,177,52,.7); }
+}
+
+.coach-tip {
+  position: fixed;
+  z-index: 76;
+  max-width: min(310px, calc(100vw - 24px));
+  background: var(--ink);
+  color: #fff;
+  border: 2px solid var(--honey);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 16px 36px rgba(23,48,42,.38);
+  animation: bubblePop .22s cubic-bezier(.22,1.25,.36,1);
+}
+.coach-tip::after {
+  content: '';
+  position: absolute;
+  left: var(--coach-arrow-x, 50%);
+  width: 12px;
+  height: 12px;
+  background: var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+.coach-tip.below::after {
+  top: -8px;
+  border-left: 2px solid var(--honey);
+  border-top: 2px solid var(--honey);
+}
+.coach-tip.above::after {
+  bottom: -8px;
+  border-right: 2px solid var(--honey);
+  border-bottom: 2px solid var(--honey);
+}
+.coach-tip-body {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.38;
+}
+.coach-tip-body strong { color: #fde68a; }
+.coach-tip-actions {
+  margin-top: 9px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+.coach-cta-btn {
+  border: none;
+  background: var(--honey);
+  color: #422006;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.coach-ok-btn {
+  border: 1px solid rgba(255,255,255,.32);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.coach-ok-btn:hover { background: rgba(255,255,255,.22); }

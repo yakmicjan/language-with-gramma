@@ -123,7 +123,20 @@
   const hubSceneGrid = $('hubSceneGrid');
   const hubPlayerChip = $('hubPlayerChip');
   const hubBookBtn = $('hubBookBtn');
+  const hubHelpBtn = $('hubHelpBtn');
   const hubMenuBtn = $('hubMenuBtn');
+  const gameHelpBtn = $('gameHelpBtn');
+  const mHelpBtn = $('mHelpBtn');
+  const guideModal = $('guideModal');
+  const guideClose = $('guideClose');
+  const guideStepBadge = $('guideStepBadge');
+  const guideDots = $('guideDots');
+  const guidePrevBtn = $('guidePrevBtn');
+  const guideNextBtn = $('guideNextBtn');
+  const coachTip = $('coachTip');
+  const coachTipBody = $('coachTipBody');
+  const coachCtaBtn = $('coachCtaBtn');
+  const coachOkBtn = $('coachOkBtn');
   const hubTotalStars = $('hubTotalStars');
   const sceneStarPill = $('sceneStarPill');
   const backToMapBtn = $('backToMapBtn');
@@ -195,9 +208,17 @@
   }
 
   function mergeV2Objects(a, b) {
+    const aCues = (a && a.cues && typeof a.cues === 'object') ? a.cues : {};
+    const bCues = (b && b.cues && typeof b.cues === 'object') ? b.cues : {};
     const out = {
       scenes: {},
-      parentUnlockAll: Boolean((a && a.parentUnlockAll) || (b && b.parentUnlockAll))
+      parentUnlockAll: Boolean((a && a.parentUnlockAll) || (b && b.parentUnlockAll)),
+      guideSeen: Boolean((a && a.guideSeen) || (b && b.guideSeen)),
+      cues: {
+        hintCount: Math.max(Number(aCues.hintCount) || 0, Number(bCues.hintCount) || 0),
+        book5: Boolean(aCues.book5 || bCues.book5),
+        section2: Boolean(aCues.section2 || bCues.section2)
+      }
     };
     const aSc = (a && a.scenes) || {};
     const bSc = (b && b.scenes) || {};
@@ -345,6 +366,169 @@
 
   let discovered = loadDiscovered();
   let mastery = loadMastery();
+
+  // ---------- First-Time Onboarding: 3-Slide Visual Guide & Live Contextual Coach Cues ----------
+  let guideSlideIdx = 0;
+  let coachTargetEl = null;
+  let coachTimer = null;
+
+  function ensureCuesState() {
+    if (!v2State.cues || typeof v2State.cues !== 'object') {
+      v2State.cues = { hintCount: 0, book5: false, section2: false };
+    }
+    return v2State.cues;
+  }
+
+  function hideCoachTip() {
+    if (coachTimer) {
+      clearTimeout(coachTimer);
+      coachTimer = null;
+    }
+    if (coachTargetEl) {
+      coachTargetEl.classList.remove('coach-pulse');
+      coachTargetEl = null;
+    }
+    if (coachTip) coachTip.style.display = 'none';
+  }
+
+  function isElemVisible(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+  }
+
+  function showCoachTip(targetEl, htmlText, ctaLabel, onCta) {
+    if (!coachTip || !coachTipBody || !isElemVisible(targetEl)) return false;
+    if (
+      (guideModal && guideModal.classList.contains('on')) ||
+      (bookModal && bookModal.classList.contains('on')) ||
+      (menuModal && menuModal.classList.contains('on')) ||
+      (winModal && winModal.classList.contains('on'))
+    ) {
+      return false;
+    }
+    hideCoachTip();
+    coachTargetEl = targetEl;
+    targetEl.classList.add('coach-pulse');
+    coachTipBody.innerHTML = htmlText;
+
+    if (coachCtaBtn) {
+      if (ctaLabel && typeof onCta === 'function') {
+        coachCtaBtn.textContent = ctaLabel;
+        coachCtaBtn.style.display = 'inline-block';
+        coachCtaBtn.onclick = () => {
+          hideCoachTip();
+          onCta();
+        };
+      } else {
+        coachCtaBtn.style.display = 'none';
+        coachCtaBtn.onclick = null;
+      }
+    }
+
+    coachTip.classList.remove('above', 'below');
+    coachTip.style.left = '12px';
+    coachTip.style.top = '12px';
+    coachTip.style.display = 'block';
+
+    const tr = targetEl.getBoundingClientRect();
+    const cr = coachTip.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const targetCx = tr.left + tr.width / 2;
+
+    const placeAbove = tr.top > vh * 0.52;
+    coachTip.classList.add(placeAbove ? 'above' : 'below');
+
+    let left = targetCx - cr.width / 2;
+    left = Math.max(12, Math.min(vw - cr.width - 12, left));
+    let top = placeAbove ? (tr.top - cr.height - 14) : (tr.bottom + 14);
+    top = Math.max(10, Math.min(vh - cr.height - 10, top));
+
+    const arrowPct = Math.max(14, Math.min(86, ((targetCx - left) / Math.max(1, cr.width)) * 100));
+    coachTip.style.left = `${Math.round(left)}px`;
+    coachTip.style.top = `${Math.round(top)}px`;
+    coachTip.style.setProperty('--coach-arrow-x', `${arrowPct.toFixed(1)}%`);
+
+    coachTimer = setTimeout(hideCoachTip, 10000);
+    return true;
+  }
+
+  function maybeShowBook5Cue() {
+    const cues = ensureCuesState();
+    if (cues.book5 || getTotalDiscoveredWords() < 5) return;
+    const target = isElemVisible(bookBtn)
+      ? bookBtn
+      : (mode === 'explore' && isElemVisible(exploreBookBtn) ? exploreBookBtn : openMenuBtn);
+    if (showCoachTip(
+      target,
+      '📒 You collected <strong>5 words</strong>! Check the words you learned in your <strong>Visual Dictionary</strong>.',
+      '📒 Open Words',
+      () => openBookModal()
+    )) {
+      cues.book5 = true;
+      saveV2State();
+    }
+  }
+
+  function maybeShowStuckHintCue() {
+    const cues = ensureCuesState();
+    if ((Number(cues.hintCount) || 0) >= 2) return;
+    const target = mode === 'detective' ? detectiveHintBtn : hintBtn;
+    if (showCoachTip(
+      target,
+      '💡 Stuck on this word? Tap <strong>Hint</strong> for step-by-step help — hints never take away stars!'
+    )) {
+      cues.hintCount = (Number(cues.hintCount) || 0) + 1;
+      saveV2State();
+    }
+  }
+
+  function maybeShowSection2Cue(newest) {
+    const cues = ensureCuesState();
+    if (cues.section2 || !newest) return;
+    const target = isElemVisible(sectionChipsBar)
+      ? sectionChipsBar
+      : (isElemVisible(sectionHudBtn) ? sectionHudBtn : openMenuBtn);
+    if (showCoachTip(
+      target,
+      `🎉 You unlocked <strong>${newest.icon} ${newest.labelEn}</strong>! Tap a section above to focus on it, or tap <strong>🌟 All Open</strong> to play with all of them.`
+    )) {
+      cues.section2 = true;
+      saveV2State();
+    }
+  }
+
+  function renderGuideSlide() {
+    if (!guideModal) return;
+    const slides = guideModal.querySelectorAll('.guide-slide');
+    const total = slides.length || 3;
+    guideSlideIdx = Math.max(0, Math.min(total - 1, guideSlideIdx));
+    slides.forEach((el, i) => el.classList.toggle('active', i === guideSlideIdx));
+    if (guideStepBadge) guideStepBadge.textContent = `${guideSlideIdx + 1} of ${total}`;
+    if (guideDots) {
+      guideDots.querySelectorAll('.guide-dot').forEach((d, i) => d.classList.toggle('active', i === guideSlideIdx));
+    }
+    if (guidePrevBtn) guidePrevBtn.style.display = guideSlideIdx > 0 ? 'inline-block' : 'none';
+    if (guideNextBtn) guideNextBtn.textContent = guideSlideIdx >= total - 1 ? "Let's Play! ▶" : 'Next →';
+  }
+
+  function openGuideModal(startIdx) {
+    if (!guideModal) return;
+    hideCoachTip();
+    guideSlideIdx = typeof startIdx === 'number' ? startIdx : 0;
+    renderGuideSlide();
+    guideModal.classList.add('on');
+  }
+
+  function closeGuideModal() {
+    if (!guideModal) return;
+    guideModal.classList.remove('on');
+    if (!v2State.guideSeen) {
+      v2State.guideSeen = true;
+      saveV2State();
+    }
+  }
 
   // ---------- Phase 5: Toast, Section-by-Section Unlocking, Scene Gate & Category Badges ----------
   function showToast(msg) {
@@ -591,6 +775,9 @@
           showToast(`🎉 Section Unlocked: ${newest.icon} ${newest.labelEn}!`);
           playCorrectSfx();
           announced = true;
+          if (unlockedSecs.length >= 2) {
+            setTimeout(() => maybeShowSection2Cue(newest), 900);
+          }
         }
       }
       if (!announced) {
@@ -898,6 +1085,9 @@
   function markDiscovered(item, targetStars) {
     // Explore / wrong-tap discovery passes undefined/0 -> 0 stars (☆ Discovered)
     recordWordProgress(item, typeof targetStars === 'number' ? targetStars : 0, false, false);
+    if (mode === 'explore') {
+      setTimeout(maybeShowBook5Cue, 450);
+    }
   }
 
   function discoveredCount() {
@@ -1497,6 +1687,7 @@
 
   function showDetectiveSpotlightHint() {
     if (mode !== 'detective' || lockedTransition) return;
+    hideCoachTip();
     const c = currentClue();
     const targetItem = getDetectiveHintItem(c);
     if (!targetItem) return;
@@ -1780,6 +1971,7 @@
 
   function showHint() {
     if (mode !== 'seek' || lockedTransition) return;
+    hideCoachTip();
     const t = currentTarget();
     if (!t) return;
     ensureAudio();
@@ -1953,6 +2145,9 @@
         showItemBubble(hit, 'wrong', activeLang.wrongLabel, 1900);
         setPanelMsg(`That is ${hit.item.he} (${hit.item.en}) — tap 🌐 English if you want a clue hint!`, 'bad');
         renderSectionChipsBar();
+        if (wrongClicksOnCurrent === 2 && hintStepOnCurrent === 0) {
+          maybeShowStuckHintCue();
+        }
         speakHebrew(spokenWord(hit.item), 220, undefined, hit.item.id);
       }
       return;
@@ -1997,6 +2192,7 @@
       stripNikud(hit.item.he).trim() === stripNikud(target.he).trim();
 
     if (isCorrect) {
+      hideCoachTip();
       lockedTransition = true;
       clearHint();
       const rec = ensureWordV2(scene.id, target.id);
@@ -2038,6 +2234,7 @@
           } else {
             prepareCurrentTurn();
             renderPrompt();
+            maybeShowBook5Cue();
             speakCurrentTarget(120);
           }
         }, 550);
@@ -2062,6 +2259,9 @@
 
       setPanelMsg(`That is ${hit.item.he} (${hit.item.en}) — try again!`, 'bad');
       renderSectionChipsBar();
+      if (wrongClicksOnCurrent === 2) {
+        maybeShowStuckHintCue();
+      }
       speakHebrew(spokenWord(hit.item), 220, undefined, hit.item.id);
     }
   });
@@ -2333,6 +2533,7 @@
   }
 
   function openBookModal() {
+    hideCoachTip();
     bookSceneId = scene.id;
     renderBookModalContents();
     bookModal.classList.add('on');
@@ -2534,12 +2735,14 @@
   }, { passive: false });
 
   window.addEventListener('resize', () => {
+    hideCoachTip();
     if (!gameView || gameView.classList.contains('active')) {
       measureAndFitCamera(false);
     }
   });
 
   function syncModeButtons() {
+    hideCoachTip();
     if (modeSeekBtn) modeSeekBtn.classList.toggle('active', mode === 'seek');
     if (modeExploreBtn) modeExploreBtn.classList.toggle('active', mode === 'explore');
     if (modeSpeakBtn) modeSpeakBtn.classList.toggle('active', mode === 'speak');
@@ -2651,12 +2854,49 @@
   }
   if (badgesBtn) badgesBtn.onclick = openBookModal;
   const openMenu = () => {
+    hideCoachTip();
     syncMobileModePills();
     if (menuModal) menuModal.classList.add('on');
   };
   if (openMenuBtn) openMenuBtn.onclick = openMenu;
   if (bottomMenuBtn) bottomMenuBtn.onclick = openMenu;
   if (hubMenuBtn) hubMenuBtn.onclick = openMenu;
+  if (hubHelpBtn) hubHelpBtn.onclick = () => openGuideModal(0);
+  if (gameHelpBtn) gameHelpBtn.onclick = () => openGuideModal(0);
+  if (mHelpBtn) {
+    mHelpBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      openGuideModal(0);
+    };
+  }
+  if (guideClose) guideClose.onclick = closeGuideModal;
+  if (guideModal) guideModal.onclick = (e) => { if (e.target === guideModal) closeGuideModal(); };
+  if (guidePrevBtn) {
+    guidePrevBtn.onclick = () => {
+      guideSlideIdx = Math.max(0, guideSlideIdx - 1);
+      renderGuideSlide();
+    };
+  }
+  if (guideNextBtn) {
+    guideNextBtn.onclick = () => {
+      const slides = guideModal ? guideModal.querySelectorAll('.guide-slide') : [];
+      if (guideSlideIdx < (slides.length || 3) - 1) {
+        guideSlideIdx += 1;
+        renderGuideSlide();
+      } else {
+        closeGuideModal();
+      }
+    };
+  }
+  if (guideDots) {
+    guideDots.querySelectorAll('.guide-dot').forEach((dot) => {
+      dot.onclick = () => {
+        guideSlideIdx = Number(dot.dataset.dot) || 0;
+        renderGuideSlide();
+      };
+    });
+  }
+  if (coachOkBtn) coachOkBtn.onclick = hideCoachTip;
   if (sectionHudBtn) {
     sectionHudBtn.onclick = () => {
       openMenu();
@@ -2770,6 +3010,7 @@
 
   // ---------- Profile Bar ----------
   function switchToActiveProfile() {
+    hideCoachTip();
     v2State = loadV2State();
     discovered = loadDiscovered();
     mastery = loadMastery();
@@ -2981,6 +3222,7 @@
   }
 
   function exitToHub() {
+    hideCoachTip();
     stopBlitzTimer();
     stopListening();
     clearFeedback();
@@ -3073,4 +3315,7 @@
   updateStarPills();
   renderCategories();
   renderHub();
+  if (!v2State.guideSeen) {
+    openGuideModal(0);
+  }
 })();

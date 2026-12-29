@@ -26,6 +26,9 @@
         <button class="top-btn" id="hubBookBtn" type="button" title="Word Book &amp; Badges">
           📒 <span class="hide-mobile">Words</span>
         </button>
+        <button class="top-btn" id="hubHelpBtn" type="button" title="How to Play" aria-label="How to Play">
+          ?
+        </button>
         <button class="top-btn" id="hubMenuBtn" type="button" title="Players &amp; Options" aria-label="Menu">
           ☰
         </button>
@@ -80,6 +83,7 @@
           <button class="top-btn desktop-only" id="bookBtn" type="button" title="Word Book &amp; Badges">
             📒 <span id="bookCount">0/69</span>
           </button>
+          <button class="top-btn" id="gameHelpBtn" type="button" title="How to Play" aria-label="How to Play">?</button>
           <button class="top-btn" id="openMenuBtn" type="button" title="Menu &amp; Options" aria-label="Menu">☰</button>
         </div>
       </header>
@@ -210,6 +214,7 @@
         </div>
         <div class="opt-row" style="margin-top:8px;">
           <button class="pill-btn" id="mOpenBookBtn" type="button">📒 Word Book &amp; 🏆 Badges</button>
+          <button class="pill-btn" id="mHelpBtn" type="button">❓ How to Play</button>
           <button class="pill-btn" id="mNewRoundBtn" type="button">🔄 New Round</button>
           <button class="pill-btn" id="mBackMapBtn" type="button">🗺️ World Map</button>
           <a class="pill-btn" href="../index.html" style="text-decoration:none;">🏠 Shaar HaLashon Home</a>
@@ -282,6 +287,122 @@
 
   <!-- Toast for Section/Scene Unlocks & Category Badges -->
   <div class="unlock-toast" id="unlockToast" role="status" aria-live="polite"></div>
+
+  <!-- First-Time Player's 3-Slide Visual Welcome Guide -->
+  <div class="modal" id="guideModal" aria-label="How to Play Find and Seek">
+    <div class="mcard guide-mcard">
+      <button class="close-x" id="guideClose" type="button" aria-label="Close guide">✕</button>
+      <div class="guide-step-badge" id="guideStepBadge">1 of 3</div>
+
+      <!-- Slide 1: Game Modes -->
+      <div class="guide-slide active" data-slide="0">
+        <h2>👋 Welcome to Find &amp; Seek!</h2>
+        <p class="guide-lead">Learn Hebrew nouns inside bustling storybook scenes. Pick how you want to play:</p>
+        <div class="guide-cards">
+          <div class="guide-item">
+            <span class="guide-ico">🎯</span>
+            <div>
+              <strong>Find (Main Game)</strong>
+              <p>Listen to the prompt and tap the matching object to earn <strong>⭐ Stars</strong> and unlock new areas. Wrong taps still teach you what you clicked!</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🧭</span>
+            <div>
+              <strong>Explore (Free Play)</strong>
+              <p>Tap <em>anything</em> in the scene (including bonus outside items!) to hear its Hebrew name, collect picture cards in <strong>📒 Words</strong>, and earn <strong>🏆 Category Badges</strong>.</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🎤</span>
+            <div>
+              <strong>Speak, 🕵️ Clues &amp; ⚡ Blitz</strong>
+              <p>Say the highlighted word or solve Hebrew riddles in <strong>🕵️ Clues</strong> to earn <strong>⭐⭐⭐ Mastery</strong>, or race the 45-second clock in <strong>⚡ Blitz</strong>!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Stars & Unlocking -->
+      <div class="guide-slide" data-slide="1">
+        <h2>⭐ How Stars &amp; Unlocks Work</h2>
+        <p class="guide-lead">Every word can grow from a discovery into 3-star mastery:</p>
+        <div class="guide-cards">
+          <div class="guide-item">
+            <span class="guide-ico">☆</span>
+            <div>
+              <strong>Discovered → ⭐ → ⭐⭐ → ⭐⭐⭐</strong>
+              <p>Tapping an item adds it to your book (<strong>☆</strong>). Finding words without extra help earns <strong>⭐</strong> and <strong>⭐⭐</strong>, and speaking or solving Hebrew clues earns <strong>⭐⭐⭐</strong>!</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🔓</span>
+            <div>
+              <strong>Unlock New Sections &amp; Scenes</strong>
+              <p>You start in Section 1 (like <strong>🍎 Fruits &amp; Veggies</strong>). As your stars add up, locked sections (<strong>🔒 Bakery</strong>, <strong>🔒 Fridge</strong>…) and new scenes like <strong>🏠 Family Home</strong> open automatically!</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🎖️</span>
+            <div>
+              <strong>Stickers That Never Go Backward</strong>
+              <p>Once you earn a star, you keep it forever — and mastering <strong>10, 25, 50, and 100 ⭐⭐⭐</strong> words unlocks special Milestone Stickers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Controls & Tips -->
+      <div class="guide-slide" data-slide="2">
+        <h2>🧭 Quick Screen Tour</h2>
+        <p class="guide-lead">A few handy buttons that make playing easy on any screen:</p>
+        <div class="guide-cards">
+          <div class="guide-item">
+            <span class="guide-ico">🍎</span>
+            <div>
+              <strong>Top Section Chips</strong>
+              <p>Shows open vs. <strong>🔒</strong> locked areas (and <code>found/total</code> progress in Explore!). Tap any open section to focus on it, or <strong>🌟 All Open</strong> to mix them.</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">💡</span>
+            <div>
+              <strong>🔊 Play Audio &amp; 💡 Hint</strong>
+              <p>Tap <strong>🔊</strong> anytime to hear the Hebrew again. Stuck? Tap <strong>💡 Hint</strong> for step-by-step help — hints never subtract stars!</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">📒</span>
+            <div>
+              <strong>📒 Words, 🔍 Zoom &amp; ☰ Menu</strong>
+              <p>Open <strong>📒 Words</strong> anytime to review cropped picture cards with audio. Pinch or tap <strong>+ / −</strong> to zoom in on tiny details, and use <strong>☰</strong> for player profiles &amp; voice speed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <div class="guide-dots" id="guideDots">
+          <button type="button" class="guide-dot active" data-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="guide-dot" data-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="guide-dot" data-dot="2" aria-label="Slide 3"></button>
+        </div>
+        <div class="guide-nav">
+          <button class="secondary-btn" id="guidePrevBtn" type="button" style="display:none;">← Back</button>
+          <button class="primary-btn" id="guideNextBtn" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Contextual Coach Tooltip -->
+  <div class="coach-tip" id="coachTip" role="dialog" aria-live="polite" style="display:none;">
+    <div class="coach-tip-body" id="coachTipBody"></div>
+    <div class="coach-tip-actions">
+      <button class="coach-cta-btn" id="coachCtaBtn" type="button" style="display:none;"></button>
+      <button class="coach-ok-btn" id="coachOkBtn" type="button">Got it ✓</button>
+    </div>
+  </div>
 
   <script src="../reader-engine/hebrew-roots.js"></script>
   <script src="../reader-engine/hebrew-dict.js"></script>
