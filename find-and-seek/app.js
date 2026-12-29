@@ -578,7 +578,29 @@
   }
 
   let activeClipAudio = null;
+  let speechSeq = 0;
+  const pendingSpeechTimers = new Set();
+
+  function scheduleSpeechTimer(fn, ms) {
+    const id = setTimeout(() => {
+      pendingSpeechTimers.delete(id);
+      fn();
+    }, ms);
+    pendingSpeechTimers.add(id);
+    return id;
+  }
+
+  function cancelSpeechTimer(id) {
+    if (id != null) {
+      clearTimeout(id);
+      pendingSpeechTimers.delete(id);
+    }
+  }
+
   function stopActiveAudio() {
+    speechSeq += 1;
+    pendingSpeechTimers.forEach((id) => clearTimeout(id));
+    pendingSpeechTimers.clear();
     if (activeClipAudio) {
       try {
         activeClipAudio.onended = null;
@@ -593,12 +615,23 @@
     } catch (e) {}
   }
 
+  function pickEnglishVoice() {
+    return (
+      voices.find((v) => /^en[-_]US/i.test(v.lang) && /Natural|Online|Google|Samantha/i.test(v.name)) ||
+      voices.find((v) => /^en[-_]US/i.test(v.lang)) ||
+      voices.find((v) => /^en/i.test(v.lang)) ||
+      null
+    );
+  }
+
   // Phase 5.4: Static .mp3 first (when FIND_SEEK_AUDIO_MANIFEST is populated),
   // falling back to FULL vocalized (nikud + ktiv male) TTS so vowels are read accurately!
   function speakHebrew(text, delayMs, onDone, clipKey) {
+    stopActiveAudio();
+    const mySeq = speechSeq;
     let finished = false;
     const finish = () => {
-      if (finished) return;
+      if (finished || mySeq !== speechSeq) return;
       finished = true;
       if (typeof onDone === 'function') onDone();
     };
@@ -609,11 +642,11 @@
       : null;
 
     const runTts = () => {
+      if (mySeq !== speechSeq) return;
       if (!('speechSynthesis' in window) || !text) {
-        if (onDone) setTimeout(finish, 900);
+        if (onDone) scheduleSpeechTimer(finish, 900);
         return;
       }
-      stopActiveAudio();
       // IMPORTANT: Do NOT strip nikud! Passing full vocalized ktiv-male Hebrew
       // gives he-IL neural TTS the exact holam, shuruk, segol, kamatz & patach vowels.
       const u = new SpeechSynthesisUtterance(String(text));
@@ -621,31 +654,31 @@
       const langVoice = voices.find((v) => activeLang.voiceRe.test(v.lang));
       if (langVoice) u.voice = langVoice;
       u.rate = 0.92;
-      const fallback = setTimeout(finish, 4200);
-      u.onend = () => { clearTimeout(fallback); finish(); };
-      u.onerror = () => { clearTimeout(fallback); finish(); };
-      try { window.speechSynthesis.speak(u); } catch (e) { clearTimeout(fallback); finish(); }
+      const fallback = scheduleSpeechTimer(finish, 4200);
+      u.onend = () => { cancelSpeechTimer(fallback); finish(); };
+      u.onerror = () => { cancelSpeechTimer(fallback); finish(); };
+      try { window.speechSynthesis.speak(u); } catch (e) { cancelSpeechTimer(fallback); finish(); }
     };
 
     const run = () => {
+      if (mySeq !== speechSeq) return;
       if (mp3File) {
-        stopActiveAudio();
         try {
           const audio = new Audio(mp3File);
           activeClipAudio = audio;
           const sp = window.LWGSpeech && typeof window.LWGSpeech.getSpeed === 'function' ? window.LWGSpeech.getSpeed() : 1;
           audio.playbackRate = sp || 1;
-          const fallback = setTimeout(() => {
+          const fallback = scheduleSpeechTimer(() => {
             if (activeClipAudio === audio) activeClipAudio = null;
             finish();
           }, 4500);
           audio.onended = () => {
-            clearTimeout(fallback);
+            cancelSpeechTimer(fallback);
             if (activeClipAudio === audio) activeClipAudio = null;
             finish();
           };
           audio.onerror = () => {
-            clearTimeout(fallback);
+            cancelSpeechTimer(fallback);
             if (activeClipAudio === audio) activeClipAudio = null;
             runTts();
           };
@@ -657,33 +690,36 @@
       runTts();
     };
 
-    if (delayMs) setTimeout(run, delayMs);
+    if (delayMs) scheduleSpeechTimer(run, delayMs);
     else run();
   }
 
-  function speakEnglish(text, delayMs, onDone) {
+  function speakEnglish(text, delayMs, onDone, cancelFirst) {
+    if (cancelFirst) stopActiveAudio();
+    const mySeq = speechSeq;
     let finished = false;
     const finish = () => {
-      if (finished) return;
+      if (finished || mySeq !== speechSeq) return;
       finished = true;
       if (typeof onDone === 'function') onDone();
     };
     if (!('speechSynthesis' in window) || !text) {
-      if (onDone) setTimeout(finish, 400);
+      if (onDone) scheduleSpeechTimer(finish, 400);
       return;
     }
     const run = () => {
+      if (mySeq !== speechSeq) return;
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = 'en-US';
-      const enVoice = voices.find((v) => /^en-US/i.test(v.lang)) || voices.find((v) => /^en/i.test(v.lang));
+      const enVoice = pickEnglishVoice();
       if (enVoice) u.voice = enVoice;
       u.rate = 0.95;
-      const fallback = setTimeout(finish, 3200);
-      u.onend = () => { clearTimeout(fallback); finish(); };
-      u.onerror = () => { clearTimeout(fallback); finish(); };
-      try { window.speechSynthesis.speak(u); } catch (e) { clearTimeout(fallback); finish(); }
+      const fallback = scheduleSpeechTimer(finish, 3200);
+      u.onend = () => { cancelSpeechTimer(fallback); finish(); };
+      u.onerror = () => { cancelSpeechTimer(fallback); finish(); };
+      try { window.speechSynthesis.speak(u); } catch (e) { cancelSpeechTimer(fallback); finish(); }
     };
-    if (delayMs) setTimeout(run, delayMs);
+    if (delayMs) scheduleSpeechTimer(run, delayMs);
     else run();
   }
 
@@ -1008,6 +1044,7 @@
 
   function startSpeakRound() {
     stopListening();
+    stopActiveAudio();
     clearFeedback();
     clearHint();
     clearSpeakSpotlight();
@@ -1259,6 +1296,7 @@
   }
 
   function startNewRound() {
+    stopActiveAudio();
     clearFeedback();
     clearHint();
     lockedTransition = false;
@@ -1383,7 +1421,7 @@
   }
 
   function showHint() {
-    if (mode !== 'seek') return;
+    if (mode !== 'seek' || lockedTransition) return;
     const t = currentTarget();
     if (!t) return;
     ensureAudio();
@@ -1405,7 +1443,7 @@
       hintStepOnCurrent = 2;
       renderPrompt();
       setPanelMsg(`💡 Meaning: ${t.en} — tap 💡 again to spotlight`, '');
-      speakEnglish(t.en, 0);
+      speakEnglish(t.en, 0, undefined, true);
       return;
     }
 
@@ -1879,6 +1917,7 @@
   };
   modeExploreBtn.onclick = () => {
     stopListening();
+    stopActiveAudio();
     clearSpeakSpotlight();
     mode = 'explore';
     modeExploreBtn.classList.add('active');
@@ -2002,6 +2041,7 @@
   if (exploreBookBtn) exploreBookBtn.onclick = openBookModal;
 
   speakTargetBtn.onclick = () => {
+    if (lockedTransition) return;
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
     else if (mode === 'speak') speakHebrew(activeLang.whatIsThis, 0, undefined, 'what_is_this');
