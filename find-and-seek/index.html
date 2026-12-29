@@ -54,37 +54,33 @@
       </div>
     </main>
 
-    <!-- Bottom Thumb Dock: Mode Switch + Active Prompt -->
+    <!-- Bottom Thumb Dock: Single Tight Row -->
     <footer class="bottom-dock">
       <div class="prompt-bar" id="promptBar">
-        <div class="dock-top-row">
-          <div class="mode-switch" role="tablist" aria-label="Game Mode">
-            <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
-            <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
-            <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
-          </div>
-
-          <div class="prompt-right" id="promptRight">
-            <span class="stat-chip round" id="roundChip">1/10</span>
-            <span class="stat-chip score" id="scoreChip">⭐ 0</span>
-            <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 <span class="hide-xs">Hint</span></button>
-            <button class="mini-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
-          </div>
-
-          <div class="prompt-right speak-controls" id="speakControls" style="display:none;">
-            <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
-            <button class="mic-btn" id="micBtn" type="button">🎤 Tap to Speak</button>
-            <button class="mini-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
-            <button class="mini-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
-          </div>
+        <div class="mode-switch" role="tablist" aria-label="Game Mode">
+          <button class="mode-btn active" id="modeSeekBtn" type="button" title="Seek &amp; Find">🎯 <span class="hide-sm">Find</span></button>
+          <button class="mode-btn" id="modeExploreBtn" type="button" title="Explore">🧭 <span class="hide-sm">Explore</span></button>
+          <button class="mode-btn" id="modeSpeakBtn" type="button" title="Speak">🎤 <span class="hide-sm">Speak</span></button>
         </div>
 
         <div class="prompt-main">
           <button class="speak-btn" id="speakTargetBtn" type="button" aria-label="Hear word again">🔊</button>
-          <div class="prompt-text">
-            <div class="prompt-he he" id="promptHe">מְצָא אֶת <span class="target-word">הַתַּפּוּחַ</span></div>
-            <div class="prompt-sub" id="promptSub">Tap the object in the picture!</div>
-          </div>
+          <div class="prompt-he he" id="promptHe">מְצָא אֶת <span class="target-word">הַתַּפּוּחַ</span></div>
+          <span class="prompt-en-tag" id="promptSub"></span>
+        </div>
+
+        <div class="prompt-right" id="promptRight">
+          <span class="stat-chip round" id="roundChip">1/10</span>
+          <span class="stat-chip score hide-xs" id="scoreChip">⭐ 0</span>
+          <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 <span class="hide-md">Hint</span></button>
+          <button class="mini-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
+        </div>
+
+        <div class="prompt-right speak-controls" id="speakControls" style="display:none;">
+          <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
+          <button class="mic-btn" id="micBtn" type="button">🎤 Speak</button>
+          <button class="mini-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
+          <button class="mini-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
         </div>
       </div>
     </footer>

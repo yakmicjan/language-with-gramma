@@ -1014,8 +1014,8 @@
       promptBar.classList.remove('speak');
       promptRight.style.display = 'none';
       if (speakControls) speakControls.style.display = 'none';
-      promptHe.innerHTML = 'לְחַץ עַל כָּל דָּבָר <span class="target-word">בַּמַּכּוֹלֶת</span>!';
-      promptSub.textContent = `Explore Mode — tap any of the ${scene.items.length} items to hear and see its Hebrew name! (${discoveredCount()} discovered)`;
+      promptHe.innerHTML = `לְחַץ עַל כָּל דָּבָר <span class="target-word">${scene.titleHe}</span>`;
+      promptSub.textContent = `${discoveredCount()}/${scene.items.length}`;
       renderExploreDots();
       return;
     }
@@ -1027,10 +1027,8 @@
       if (speakControls) speakControls.style.display = 'flex';
       const t = currentTarget();
       if (!t) return;
-      promptHe.innerHTML = `מַה זֶּה? <span class="target-word">🎤 ${currentIdx + 1}/${roundItems.length}</span>`;
-      promptSub.textContent = showEn
-        ? `Say the Hebrew word for "${t.en}" highlighted on the scene!`
-        : 'Look at the glowing object and say its Hebrew name into the mic!';
+      promptHe.innerHTML = `מַה זֶּה? <span class="target-word">${currentIdx + 1}/${roundItems.length}</span>`;
+      promptSub.textContent = showEn ? t.en : '';
       renderExploreDots();
       return;
     }
@@ -1042,20 +1040,18 @@
     const t = currentTarget();
     if (!t) return;
 
-    roundChip.textContent = `${currentIdx + 1} / ${roundItems.length}`;
+    roundChip.textContent = `${currentIdx + 1}/${roundItems.length}`;
     scoreChip.textContent = `⭐ ${score}`;
 
     if (diff.id === 'hard') {
       promptHe.innerHTML = '🎧 <span class="target-word">הַקְשֵׁב וּמְצָא!</span>';
-      promptSub.textContent = 'Audio-only mode — tap the speaker button to hear the Hebrew word again.';
+      promptSub.textContent = '';
     } else if (diff.id === 'easy') {
       promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
-      promptSub.textContent = `Hint: ${t.en} • Tap it in the scene!`;
+      promptSub.textContent = t.en;
     } else {
       promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
-      promptSub.textContent = showEn
-        ? `Find: ${t.en} • Wrong taps still teach you their Hebrew name.`
-        : 'Tap the object in the store! Wrong clicks still teach you their Hebrew name.';
+      promptSub.textContent = showEn ? t.en : '';
     }
     renderExploreDots();
   }
@@ -1124,7 +1120,7 @@
       showItemBubble(hit, 'explore', '', 2600);
       speakHebrew(spokenWord(hit.item), 60);
       renderExploreDots();
-      promptSub.textContent = `Explore Mode — discovered ${discoveredCount()} of ${scene.items.length} items!`;
+      promptSub.textContent = `${discoveredCount()}/${scene.items.length}`;
       return;
     }
 
@@ -1309,26 +1305,31 @@
     const natW = sceneImg.naturalWidth || scene.width || 16;
     const natH = sceneImg.naturalHeight || scene.height || 9;
     const aspect = natW / natH;
-    let bw = sw;
-    let bh = sw / aspect;
-    if (bh > sh) {
+    const stageAspect = sw / sh;
+
+    let bw;
+    let bh;
+    if (stageAspect < 1.45) {
+      // Mobile / portrait / narrow screen: fill 100% of stage height (no shrinking!) and pan horizontally
       bh = sh;
       bw = sh * aspect;
+    } else {
+      // Desktop / landscape: fill full stage height & width edge-to-edge (capped only on ultra-wide 21:9+ monitors)
+      bh = sh;
+      bw = Math.min(sw, sh * 2.35);
     }
+
     cam.baseW = bw;
     cam.baseH = bh;
     sceneCanvas.style.width = `${bw}px`;
     sceneCanvas.style.height = `${bh}px`;
 
     if (resetZoom) {
-      // Only auto-zoom on narrow portrait phone screens where a 16:9 fit is too tiny
-      const isSmallPortrait = sw < 600 && sw < sh && bh < sh * 0.68;
-      if (isSmallPortrait) {
-        zoom = Math.min(2.0, Math.max(1.5, Math.round(((sh * 0.82) / bh) * 20) / 20));
-        panCameraToPercent(35, 55, false);
+      zoom = 1;
+      if (bw > sw + 2) {
+        panCameraToPercent(38, 50, false);
         return;
       }
-      zoom = 1;
     }
     clampCamera();
     applyCamera(false);
