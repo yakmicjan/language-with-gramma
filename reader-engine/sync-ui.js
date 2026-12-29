@@ -30,6 +30,8 @@
     return `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/families/${id}`;
   }
   // Returns { ok, error, changed }
+  // Uses Firestore optimistic concurrency (currentDocument.updateTime / exists=false)
+  // and retries read -> merge -> write up to 2 times on conflict (Spec Section 7.3).
   async function cloudSync() {
     const code = core.getFamilyCode();
     if (code.length < MIN_CODE) return { ok: false, error: `Family Code must be at least ${MIN_CODE} characters (e.g. blue-giraffe-7342-sunrise).` };
@@ -37,26 +39,42 @@
     try {
       const url = await docUrl(code);
       const before = JSON.stringify(core.loadProfiles());
-      const r = await fetch(`${url}?key=${FB.apiKey}`);
-      if (r.ok) {
-        const doc = await r.json();
-        const text = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
-        if (text) {
-          const res = core.importAndMergeFamilyBackup(text);
-          if (!res.ok) return { ok: false, error: res.error };
+      for (let attempt = 0; attempt < 3; attempt++) {
+        let updateTime = null;
+        let docExists = false;
+        const r = await fetch(`${url}?key=${FB.apiKey}`);
+        if (r.ok) {
+          docExists = true;
+          const doc = await r.json();
+          updateTime = doc && doc.updateTime ? doc.updateTime : null;
+          const text = doc && doc.fields && doc.fields.data && doc.fields.data.stringValue;
+          if (text) {
+            const res = core.importAndMergeFamilyBackup(text);
+            if (!res.ok) return { ok: false, error: res.error };
+          }
+        } else if (r.status !== 404) {
+          return { ok: false, error: `Cloud error ${r.status}. Check the Firestore rules.` };
         }
-      } else if (r.status !== 404) {
-        return { ok: false, error: `Cloud error ${r.status}. Check the Firestore rules.` };
+        const body = { fields: {
+          data: { stringValue: JSON.stringify(core.buildFamilyBackupObject()) },
+          updatedAt: { stringValue: new Date().toISOString() }
+        } };
+        const precond = docExists && updateTime
+          ? `&currentDocument.updateTime=${encodeURIComponent(updateTime)}`
+          : (!docExists ? '&currentDocument.exists=false' : '');
+        const w = await fetch(`${url}?key=${FB.apiKey}&updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt${precond}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        });
+        if (w.ok) {
+          return { ok: true, changed: before !== JSON.stringify(core.loadProfiles()) };
+        }
+        // Precondition failed (concurrent write on another device): retry read -> merge -> write!
+        if ((w.status === 400 || w.status === 409 || w.status === 412) && attempt < 2) {
+          continue;
+        }
+        return { ok: false, error: `Could not save online (${w.status}). Check the Firestore rules.` };
       }
-      const body = { fields: {
-        data: { stringValue: JSON.stringify(core.buildFamilyBackupObject()) },
-        updatedAt: { stringValue: new Date().toISOString() }
-      } };
-      const w = await fetch(`${url}?key=${FB.apiKey}&updateMask.fieldPaths=data&updateMask.fieldPaths=updatedAt`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-      });
-      if (!w.ok) return { ok: false, error: `Could not save online (${w.status}). Check the Firestore rules.` };
-      return { ok: true, changed: before !== JSON.stringify(core.loadProfiles()) };
+      return { ok: false, error: 'Sync conflict — please try again in a moment.' };
     } catch (e) {
       return { ok: false, error: 'Offline or blocked — progress is still saved on this device.' };
     }
@@ -77,9 +95,18 @@
     code.value = core.getFamilyCode();
     const say = (t, ok) => { msg.hidden = false; msg.textContent = t; msg.className = 'lwg-msg ' + (ok ? 'ok' : 'bad'); };
     box.querySelector('.lwg-gen').onclick = () => {
-      const w = ['blue','green','red','happy','tiny','brave','sunny','quiet','giraffe','panda','lion','owl','river','mountain','star','cloud','apple','lemon','drum','kite'];
-      const pick = () => w[Math.floor(Math.random() * w.length)];
-      code.value = `${pick()}-${pick()}-${Math.floor(1000 + Math.random() * 9000)}-${pick()}`;
+      const w = ['blue','green','red','happy','tiny','brave','sunny','quiet','giraffe','panda','lion','owl','river','mountain','star','cloud','apple','lemon','drum','kite','cedar','amber','coral','olive'];
+      const pick = () => {
+        const buf = new Uint32Array(1);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+        else buf[0] = Math.floor(Math.random() * 1e9);
+        return w[buf[0] % w.length];
+      };
+      const numBuf = new Uint32Array(1);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(numBuf);
+      else numBuf[0] = Math.floor(Math.random() * 1e9);
+      const digits = String(100000 + (numBuf[0] % 900000));
+      code.value = `${pick()}-${pick()}-${digits}-${pick()}-${pick()}`;
     };
     box.querySelector('.lwg-sync').onclick = async () => {
       core.setFamilyCode(code.value);

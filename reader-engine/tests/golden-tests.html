@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Shaar HaLashon — 16 Golden Regression Tests</title>
+  <style>
+    body { font-family: 'Segoe UI', system-ui, sans-serif; max-width: 900px; margin: 28px auto; padding: 0 18px; background: #f8fafc; color: #0f172a; }
+    h1 { margin: 0 0 8px; }
+    #summary { padding: 12px 16px; border-radius: 12px; font-weight: 800; font-size: 18px; margin: 14px 0 18px; }
+    #summary.pass { background: #d1fae5; color: #065f46; border: 2px solid #10b981; }
+    #summary.fail { background: #fee2e2; color: #991b1b; border: 2px solid #ef4444; }
+    .test-row { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; }
+    .test-row.pass { border-left: 5px solid #10b981; }
+    .test-row.fail { border-left: 5px solid #ef4444; background: #fff1f2; }
+    .test-title { font-weight: 700; }
+    .test-detail { font-size: 13px; color: #475569; margin-top: 3px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <h1>Shaar HaLashon — Golden Regression Tests (17 Cases)</h1>
+  <div id="summary">Running tests…</div>
+  <div id="results"></div>
+
+  <!-- Load isolated Adult engine + Kids dict (for Test #16 Kids regression verification) -->
+  <script src="../hebrew-roots.js"></script>
+  <script src="../hebrew-dict.js"></script>
+  <script src="../lexical-engine.js"></script>
+  <script src="../lexicon-adult-core.js"></script>
+  <script src="../lexicon-adult-3a.js"></script>
+  <script src="../lexicon-adult-3b.js"></script>
+  <script src="../lexicon-adult-3b2.js"></script>
+  <script src="../lexicon-adult-imported.js"></script>
+  <script src="../reader-core.js"></script>
+  <script src="golden-tests.js"></script>
+</body>
+</html>

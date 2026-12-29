@@ -207,16 +207,21 @@
     </div>
   </main>
 
-  <!-- Pinned Word Study Card (on CLICK inside Rambam text) -->
+  <!-- Pinned Word Study Card (on CLICK inside Beit Midrash text) -->
   <div id="bmWordCard" class="bm-word-card hidden" role="dialog">
     <div class="bm-wc-top">
-      <strong id="bmWcWord">חַיָּב</strong>
+      <div>
+        <strong id="bmWcWord">חַיָּב</strong>
+        <span id="bmWcStatus" class="bm-wc-status hidden no-hover-wrap"></span>
+      </div>
       <button id="bmWcClose" class="bm-x" type="button">✕</button>
     </div>
-    <div id="bmWcMeaning" class="bm-wc-en no-hover-wrap">obligated</div>
-    <div id="bmWcRoot" class="bm-wc-root hidden"></div>
+    <div id="bmWcCandidates" class="bm-wc-cands hidden no-hover-wrap" dir="ltr"></div>
+    <div id="bmWcMeaning" class="bm-wc-en no-hover-wrap" dir="ltr">obligated</div>
+    <div id="bmWcRoot" class="bm-wc-root hidden" dir="ltr"></div>
     <div class="bm-wc-btns">
-      <button id="bmWcFlash" class="bm-pill bm-gold" type="button">＋ הוֹסֵף לַכַּרְטִיסִיּוֹת</button>
+      <button id="bmWcFlashWord" class="bm-pill bm-gold" type="button">＋ הוֹסֵף מִלָּה</button>
+      <button id="bmWcFlashPhrase" class="bm-pill bm-navy hidden" type="button">＋ הוֹסֵף בִּטּוּי</button>
     </div>
   </div>
 
@@ -274,14 +279,13 @@
     </div>
   </div>
 
-  <!-- Shared Reader Engine + Adult Seforim Data & App -->
-  <script src="../reader-engine/hebrew-roots.js"></script>
-  <script src="../reader-engine/hebrew-dict.js"></script>
-  <script src="../reader-engine/hebrew-dict-rambam.js"></script>
-  <script src="../reader-engine/hebrew-dict-library.js"></script>
-  <script src="../reader-engine/hebrew-dict-sefaria.js"></script>
-  <script src="../reader-engine/hebrew-phrases.js"></script>
-  <script src="../reader-engine/hebrew-rich-cards.js"></script>
+  <!-- Shared Reader Engine (Isolated Adult Lexicon — never loads Kids hebrew-dict.js!) -->
+  <script src="../reader-engine/lexical-engine.js"></script>
+  <script src="../reader-engine/lexicon-adult-core.js"></script>
+  <script src="../reader-engine/lexicon-adult-3a.js"></script>
+  <script src="../reader-engine/lexicon-adult-3b.js"></script>
+  <script src="../reader-engine/lexicon-adult-3b2.js"></script>
+  <script src="../reader-engine/lexicon-adult-imported.js"></script>
   <script src="../reader-engine/source-index.js"></script>
   <script src="../reader-engine/reader-core.js"></script>
   <script src="data/seforim.js"></script>

@@ -137,8 +137,130 @@
     return hits;
   }
 
+  // Categorized lexical concordance (Spec Section 8):
+  // Labels each hit as 'same-word' | 'related-root' | 'exact-phrase' and checks vowel compatibility!
+  function findSourcesForLexical(engine, card, maxResults) {
+    const limit = maxResults || 6;
+    const lexApi = window.ReaderEngine && window.ReaderEngine.lexical;
+    if (!engine || !lexApi || !card) return [];
+
+    const passages = gatherAllPassages();
+    const hits = [];
+
+    if (card.type === 'phrase') {
+      const ph = card.targetId ? engine.getPhrase(card.targetId) : null;
+      const head = ph ? ph.headword : (card.fallbackWord || '');
+      const phWords = lexApi.sanitizeRaw(head).split(/\s+/).filter(Boolean).map(lexApi.normalizeConsonantal);
+      if (phWords.length < 2) return [];
+      for (let p = 0; p < passages.length; p++) {
+        const item = passages[p];
+        const tokens = item.he.split(/\s+/);
+        const idx = findPhraseInTokens(tokens, phWords);
+        if (idx >= 0) {
+          hits.push({
+            seferId: item.seferId,
+            bookId: item.bookId,
+            chapNum: item.chapNum,
+            halIdx: item.halIdx,
+            matchType: 'exact-phrase',
+            matchLabel: 'Exact phrase',
+            ref: `${item.bookTitle} • ${item.chapLabel}, ${item.unitLabel}`,
+            snippetHtml: snippetAround(tokens, idx, phWords.length)
+          });
+          if (hits.length >= limit) break;
+        }
+      }
+      return hits;
+    }
+
+    const lex = card.type === 'lexeme' && card.targetId ? engine.getLexeme(card.targetId) : null;
+    const targetForms = [];
+    if (lex) {
+      targetForms.push({ v: lex.headword.vocalized, c: lex.headword.unvocalized });
+      (lex.forms || []).forEach((f) => {
+        const fv = typeof f === 'string' ? f : f.vocalized;
+        if (fv) targetForms.push({ v: lexApi.normalizeVocalized(fv), c: lexApi.normalizeConsonantal(fv) });
+      });
+    } else {
+      const rawW = (card.targetId && engine.resolveTarget(card.targetId) && engine.resolveTarget(card.targetId).headword) || card.fallbackWord || '';
+      if (rawW) targetForms.push({ v: lexApi.normalizeVocalized(rawW), c: lexApi.normalizeConsonantal(rawW) });
+    }
+
+    const rootFamilyForms = [];
+    if (lex && lex.rootId) {
+      engine.getRootMembers(lex.rootId).forEach((m) => {
+        if (m.id === lex.id) return;
+        rootFamilyForms.push({ v: m.headword.vocalized, c: m.headword.unvocalized });
+        (m.forms || []).forEach((f) => {
+          const fv = typeof f === 'string' ? f : f.vocalized;
+          if (fv) rootFamilyForms.push({ v: lexApi.normalizeVocalized(fv), c: lexApi.normalizeConsonantal(fv) });
+        });
+      });
+    }
+
+    function matchesFormList(tok, list) {
+      const tv = lexApi.normalizeVocalized(tok);
+      const tc = lexApi.normalizeConsonantal(tok);
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        if (tc === f.c && (!f.v || lexApi.isVowelCompatible(tv, f.v))) return true;
+      }
+      const chains = lexApi.parseCliticChains(tv, { minStem: 2 });
+      for (let ci = 0; ci < chains.length; ci++) {
+        const ch = chains[ci];
+        for (let i = 0; i < list.length; i++) {
+          const f = list[i];
+          if (ch.stemPlain === f.c && (!f.v || lexApi.isVowelCompatible(ch.stemVocal, f.v))) return true;
+        }
+      }
+      return false;
+    }
+
+    const rootHits = [];
+    for (let p = 0; p < passages.length; p++) {
+      const item = passages[p];
+      const tokens = item.he.split(/\s+/);
+      let sameIdx = -1;
+      let rootIdx = -1;
+      for (let i = 0; i < tokens.length; i++) {
+        if (matchesFormList(tokens[i], targetForms)) { sameIdx = i; break; }
+      }
+      if (sameIdx >= 0) {
+        hits.push({
+          seferId: item.seferId,
+          bookId: item.bookId,
+          chapNum: item.chapNum,
+          halIdx: item.halIdx,
+          matchType: 'same-word',
+          matchLabel: 'Same word',
+          ref: `${item.bookTitle} • ${item.chapLabel}, ${item.unitLabel}`,
+          snippetHtml: snippetAround(tokens, sameIdx, 1)
+        });
+        if (hits.length >= limit) break;
+      } else if (rootFamilyForms.length && rootHits.length < limit) {
+        for (let i = 0; i < tokens.length; i++) {
+          if (matchesFormList(tokens[i], rootFamilyForms)) { rootIdx = i; break; }
+        }
+        if (rootIdx >= 0) {
+          rootHits.push({
+            seferId: item.seferId,
+            bookId: item.bookId,
+            chapNum: item.chapNum,
+            halIdx: item.halIdx,
+            matchType: 'related-root',
+            matchLabel: 'Related root',
+            ref: `${item.bookTitle} • ${item.chapLabel}, ${item.unitLabel}`,
+            snippetHtml: snippetAround(tokens, rootIdx, 1)
+          });
+        }
+      }
+    }
+    return hits.concat(rootHits).slice(0, limit);
+  }
+
   window.ReaderEngine = window.ReaderEngine || {};
   window.ReaderEngine.sourceIndex = {
-    findSources
+    findSources,
+    findSourcesForLexical
   };
 })();
