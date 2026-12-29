@@ -26,9 +26,14 @@
   const badgesTray = $('badgesTray');
   const sectionHudBtn = $('sectionHudBtn');
   const sectionHudText = $('sectionHudText');
+  const sectionChipsBar = $('sectionChipsBar');
   const sectionsList = $('sectionsList');
   const sectionsGroup = $('sectionsGroup');
   const parentUnlockToggle = $('parentUnlockToggle');
+  const panelMsg = $('panelMsg');
+  const exploreControls = $('exploreControls');
+  const toggleFoundDotsBtn = $('toggleFoundDotsBtn');
+  const exploreBookBtn = $('exploreBookBtn');
   const unlockToast = $('unlockToast');
   const sceneSubtitle = $('sceneSubtitle');
   const promptBar = $('promptBar');
@@ -108,6 +113,9 @@
   let toastTimer = null;
   let recognition = null;
   let isListening = false;
+  let showExploreFound = false;
+  let lastExploredItem = null;
+  let activeExploreSecId = null;
   let lastUnlockedSectionCount = 1;
   let lastUnlockedSceneIds = new Set();
   let lastBadgeIds = new Set();
@@ -307,11 +315,102 @@
       });
   }
 
-  function updateBadgeCount() {
-    if (!badgeCount) return;
-    const list = getCategoryBadges();
-    const earned = list.filter((b) => b.earned).length;
-    badgeCount.textContent = `${earned}/${list.length}`;
+  function setPanelMsg(text, tone) {
+    if (!panelMsg) return;
+    panelMsg.textContent = text || '';
+    panelMsg.className = 'panel-msg' + (tone ? ' ' + tone : '');
+  }
+
+  function renderSectionChipsBar() {
+    if (!sectionChipsBar) return;
+    const allSecs = scene.sections || [];
+    const scStars = getSceneStarsTotal(scene);
+    sectionChipsBar.innerHTML = '';
+
+    if (mode === 'explore') {
+      allSecs.forEach((sec) => {
+        const catSet = new Set(sec.cats || [sec.id]);
+        const items = scene.items.filter((it) => !it.exploreOnly && catSet.has(it.cat));
+        const found = items.filter((it) => discovered.has(it.id)).length;
+        const done = items.length > 0 && found >= items.length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'sec-jump-chip' + (done ? ' done' : '') + (activeExploreSecId === sec.id ? ' active' : '');
+        btn.innerHTML = `<span>${sec.icon} ${sec.labelEn}</span><span class="sec-jump-cnt">${found}/${items.length}${done ? ' ✓' : ''}</span>`;
+        btn.onclick = () => {
+          activeExploreSecId = sec.id;
+          renderSectionChipsBar();
+          if (sec.focus && isCameraPannable()) {
+            panCameraToPercent(sec.focus[0], sec.focus[1], true);
+          }
+        };
+        sectionChipsBar.appendChild(btn);
+      });
+
+      const bonusItems = scene.items.filter((it) => it.exploreOnly);
+      if (bonusItems.length) {
+        const foundB = bonusItems.filter((it) => discovered.has(it.id)).length;
+        const doneB = foundB >= bonusItems.length;
+        const bBtn = document.createElement('button');
+        bBtn.type = 'button';
+        bBtn.className = 'sec-jump-chip' + (doneB ? ' done' : '') + (activeExploreSecId === '__bonus' ? ' active' : '');
+        bBtn.innerHTML = `<span>🌷 Outside</span><span class="sec-jump-cnt">${foundB}/${bonusItems.length}${doneB ? ' ✓' : ''}</span>`;
+        bBtn.onclick = () => {
+          activeExploreSecId = '__bonus';
+          renderSectionChipsBar();
+          if (isCameraPannable()) panCameraToPercent(50, 14, true);
+        };
+        sectionChipsBar.appendChild(bBtn);
+      }
+      return;
+    }
+
+    // Find / Speak Mode: "All Open" + unlocked section jump/filter chips + locked section previews
+    const unlockedSecs = getUnlockedSections(scene);
+    if (unlockedSecs.length > 1) {
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'sec-jump-chip' + (activeCats.size === 0 ? ' active' : '');
+      allBtn.textContent = '🌟 All Open';
+      allBtn.onclick = () => {
+        activeCats.clear();
+        renderCategories();
+        renderSectionChipsBar();
+        if (mode === 'seek') startNewRound();
+        else if (mode === 'speak') startSpeakRound();
+      };
+      sectionChipsBar.appendChild(allBtn);
+    }
+
+    allSecs.forEach((sec) => {
+      const unlocked = v2State.parentUnlockAll || scStars >= (Number(sec.unlockStars) || 0);
+      const secCats = sec.cats || [sec.id];
+      const isFocused = unlocked && (
+        (unlockedSecs.length === 1 && activeCats.size === 0) ||
+        (activeCats.size === secCats.length && secCats.every((c) => activeCats.has(c)))
+      );
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sec-jump-chip' + (isFocused ? ' active' : '') + (unlocked ? '' : ' locked');
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked ? `${sec.icon} ${sec.labelEn}` : `🔒 ${sec.labelEn} (${sec.unlockStars}⭐)`;
+      btn.onclick = () => {
+        if (!unlocked) return;
+        if (sec.focus && isCameraPannable()) {
+          panCameraToPercent(sec.focus[0], sec.focus[1], true);
+        }
+        const alreadyOnlyThis = activeCats.size === secCats.length && secCats.every((c) => activeCats.has(c));
+        activeCats.clear();
+        if (!alreadyOnlyThis && unlockedSecs.length > 1) {
+          secCats.forEach((c) => activeCats.add(c));
+        }
+        renderCategories();
+        renderSectionChipsBar();
+        if (mode === 'seek') startNewRound();
+        else if (mode === 'speak') startSpeakRound();
+      };
+      sectionChipsBar.appendChild(btn);
+    });
   }
 
   function renderSectionsUI() {
@@ -354,7 +453,12 @@
         sectionsList.appendChild(row);
       });
     }
-    updateBadgeCount();
+    if (badgeCount) {
+      const list = getCategoryBadges();
+      const earned = list.filter((b) => b.earned).length;
+      badgeCount.textContent = `${earned}/${list.length}`;
+    }
+    renderSectionChipsBar();
   }
 
   function checkUnlocks(silent) {
@@ -758,10 +862,9 @@
 
   function renderExploreDots() {
     fxLayer.querySelectorAll('.discovered-badge').forEach((el) => el.remove());
-    if (mode !== 'explore') return;
+    if (mode !== 'explore' || !showExploreFound) return;
     for (const item of scene.items) {
       if (!discovered.has(item.id)) continue;
-      if (activeCats.size > 0 && !activeCats.has(item.cat)) continue;
       const [x, y, w, h] = getPrimaryBox(item);
       const dot = document.createElement('div');
       dot.className = 'discovered-badge';
@@ -1122,11 +1225,26 @@
       promptBar.classList.remove('speak');
       promptRight.style.display = 'none';
       if (speakControls) speakControls.style.display = 'none';
-      promptHe.innerHTML = `לְחַץ עַל כָּל דָּבָר <span class="target-word">${scene.titleHe}</span>`;
-      promptSub.textContent = `${discoveredCount()}/${scene.items.length}`;
+      if (exploreControls) exploreControls.style.display = 'flex';
+      if (toggleFoundDotsBtn) {
+        toggleFoundDotsBtn.classList.toggle('active', showExploreFound);
+        toggleFoundDotsBtn.setAttribute('aria-pressed', String(showExploreFound));
+        toggleFoundDotsBtn.textContent = showExploreFound ? '👁️ Hide Found' : '👁️ Show Found';
+      }
+      if (lastExploredItem) {
+        promptHe.textContent = lastExploredItem.he;
+        promptSub.textContent = lastExploredItem.en;
+      } else {
+        promptHe.innerHTML = `<span class="target-word">${scene.titleHe}</span>`;
+        promptSub.textContent = 'Tap anything to hear it in Hebrew';
+      }
+      setPanelMsg(`Explored ${discoveredCount()} of ${scene.items.length} words`, '');
+      renderSectionChipsBar();
       renderExploreDots();
       return;
     }
+
+    if (exploreControls) exploreControls.style.display = 'none';
 
     if (mode === 'speak') {
       promptBar.classList.remove('explore');
@@ -1137,6 +1255,8 @@
       if (!t) return;
       promptHe.innerHTML = `מַה זֶּה? <span class="target-word">${currentIdx + 1}/${roundItems.length}</span>`;
       promptSub.textContent = showEn ? t.en : '';
+      setPanelMsg('Look at the ring and say the Hebrew word', '');
+      renderSectionChipsBar();
       renderExploreDots();
       return;
     }
@@ -1153,7 +1273,7 @@
 
     if (diff.id === 'hard') {
       promptHe.innerHTML = '🎧 <span class="target-word">הַקְשֵׁב וּמְצָא!</span>';
-      promptSub.textContent = '';
+      promptSub.textContent = 'Listen and find it';
     } else if (diff.id === 'easy') {
       promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
       promptSub.textContent = t.en;
@@ -1161,6 +1281,8 @@
       promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
       promptSub.textContent = showEn ? t.en : '';
     }
+    setPanelMsg('', '');
+    renderSectionChipsBar();
     renderExploreDots();
   }
 
@@ -1223,12 +1345,17 @@
     }
 
     if (mode === 'explore') {
+      const wasNew = !discovered.has(hit.item.id);
+      lastExploredItem = hit.item;
       markDiscovered(hit.item, 0);
       playExploreSfx();
-      showItemBubble(hit, 'explore', '', 2600);
+      showItemBubble(hit, 'explore', wasNew ? '✨ חָדָשׁ!' : '', 2600);
       speakHebrew(spokenWord(hit.item), 60);
+      promptHe.textContent = hit.item.he;
+      promptSub.textContent = hit.item.en;
+      setPanelMsg(`${wasNew ? '✨ New word!' : '✓ Found'} · ${discoveredCount()}/${scene.items.length} explored`, wasNew ? 'good' : '');
+      renderSectionChipsBar();
       renderExploreDots();
-      promptSub.textContent = `${discoveredCount()}/${scene.items.length}`;
       return;
     }
 
@@ -1262,6 +1389,7 @@
       playCorrectSfx();
       // Keep the bubble up until the spoken word finishes completely
       showItemBubble(hit, 'correct', '✓ נָכוֹן!', 0);
+      setPanelMsg(`✓ ${hit.item.he} (${hit.item.en})`, 'good');
 
       let advanced = false;
       const advance = () => {
@@ -1288,6 +1416,8 @@
       markDiscovered(hit.item); // Incidental learning counts too!
       playWrongSfx();
       showItemBubble(hit, 'wrong', 'לֹא, זֶה...', 1900);
+      setPanelMsg(`That is ${hit.item.he} (${hit.item.en}) — try again!`, 'bad');
+      renderSectionChipsBar();
       speakHebrew(spokenWord(hit.item), 220);
     }
   });
@@ -1733,11 +1863,20 @@
       if (mode === 'seek') speakCurrentTarget(80);
     };
   }
+  if (toggleFoundDotsBtn) {
+    toggleFoundDotsBtn.onclick = () => {
+      showExploreFound = !showExploreFound;
+      renderPrompt();
+    };
+  }
+  if (exploreBookBtn) exploreBookBtn.onclick = openBookModal;
+
   speakTargetBtn.onclick = () => {
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
     else if (mode === 'speak') speakHebrew('מה זה', 0);
-    else speakHebrew('לחץ על כל דבר במכולת', 0);
+    else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0);
+    else speakHebrew('לחץ על כל דבר בתמונה', 0);
   };
   hintBtn.onclick = showHint;
   newRoundBtn.onclick = startNewRound;
@@ -1919,6 +2058,8 @@
     if (gameView) gameView.classList.add('active');
 
     scene = nextScene || scenes[0];
+    lastExploredItem = null;
+    activeExploreSecId = null;
     activeCats.clear();
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;

@@ -68,7 +68,7 @@
         </div>
 
         <div class="header-right">
-          <button class="section-hud-pill" id="sectionHudBtn" type="button" title="Unlocked Sections">
+          <button class="section-hud-pill desktop-only" id="sectionHudBtn" type="button" title="Unlocked Sections">
             <span id="sectionHudText">🍎 1/5</span>
           </button>
           <span class="stars-pill" id="sceneStarPill">⭐ 0</span>
@@ -81,6 +81,9 @@
           <button class="top-btn" id="openMenuBtn" type="button" title="Menu &amp; Options" aria-label="Menu">☰</button>
         </div>
       </header>
+
+      <!-- Section Quick-Jump Chips Bar (unlocked vs locked + Explore found/total counts!) -->
+      <div class="section-chips-bar" id="sectionChipsBar" aria-label="Scene Sections"></div>
 
       <!-- Left / Center Art World -->
       <main class="world-stage">
@@ -120,6 +123,17 @@
           <button class="say-btn" id="speakTargetBtn" type="button" aria-label="Play Hebrew audio">
             🔊 <span>Play audio</span>
           </button>
+        </div>
+
+        <!-- Live Feedback Status Line (mirrors tapped object / progress cleanly) -->
+        <p class="panel-msg" id="panelMsg" role="status"></p>
+
+        <!-- Explore Mode Actions (Clutter-free: Show Found toggle off by default!) -->
+        <div class="panel-actions explore-controls" id="exploreControls" style="display:none;">
+          <div class="panel-btns">
+            <button class="action-btn" id="toggleFoundDotsBtn" type="button" aria-pressed="false">👁️ Show Found</button>
+            <button class="action-btn" id="exploreBookBtn" type="button">📒 Words</button>
+          </div>
         </div>
 
         <!-- Find Mode Actions -->

@@ -307,6 +307,7 @@ button {
   display: grid;
   grid-template:
     "head head" auto
+    "chips panel" auto
     "world panel" minmax(0, 1fr)
     / minmax(0, 1fr) 320px;
 }
@@ -339,6 +340,61 @@ button {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+/* Section Quick-Jump Chips Bar */
+.section-chips-bar {
+  grid-area: chips;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 7px 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.section-chips-bar::-webkit-scrollbar { display: none; }
+
+.sec-jump-chip {
+  flex: none;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 13px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.sec-jump-chip:hover:not(:disabled) { background: var(--paper-warm); }
+.sec-jump-chip.active {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.sec-jump-chip.done:not(.active) {
+  background: #eaf5f1;
+  border-color: #9fd3c3;
+  color: var(--green);
+}
+.sec-jump-chip.locked {
+  opacity: .62;
+  background: var(--paper-warm);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.sec-jump-cnt {
+  font-size: 11px;
+  font-weight: 900;
+  opacity: .88;
 }
 
 /* Left / Center Art Stage */
@@ -514,6 +570,24 @@ button {
 }
 .say-btn:hover { background: var(--green-dark); }
 .say-btn:active { transform: scale(0.97); }
+
+.panel-msg {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  min-height: 18px;
+  margin: 0;
+}
+.panel-msg:empty { display: none; }
+.panel-msg.good { color: var(--green); }
+.panel-msg.bad { color: #be123c; }
+
+.action-btn.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
 
 .panel-actions {
   display: flex;
@@ -717,9 +791,20 @@ button {
   .hybrid-game {
     grid-template:
       "head" auto
+      "chips" auto
       "world" minmax(0, 1fr)
       "panel" auto
       / minmax(0, 1fr);
+  }
+
+  .section-chips-bar {
+    padding: 5px 10px;
+    gap: 5px;
+  }
+  .sec-jump-chip {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
   }
 
   .game-header {
@@ -761,7 +846,25 @@ button {
   }
   .say-btn span { display: none; }
 
-  .panel-actions {
+  .panel-msg {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  min-height: 18px;
+  margin: 0;
+}
+.panel-msg:empty { display: none; }
+.panel-msg.good { color: var(--green); }
+.panel-msg.bad { color: #be123c; }
+
+.action-btn.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+.panel-actions {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
