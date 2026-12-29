@@ -1433,17 +1433,17 @@
     const natW = sceneImg.naturalWidth || scene.width || 2000;
     const natH = sceneImg.naturalHeight || scene.height || 1125;
     const aspect = natW / natH;
-    const stageAspect = sw / sh;
+    const isPhoneLayout = window.innerWidth <= 760;
 
     // Always preserve exact 16:9 aspect ratio (zero stretching!) and NEVER upscale past original natW x natH at 100%
     let bw;
     let bh;
-    if (stageAspect < 1.35) {
-      // Narrow / portrait mobile screen: fill stage height (up to natH) at true aspect ratio & pan horizontally
+    if (isPhoneLayout && (sw / sh) < aspect) {
+      // Phone layout: fill stage height (up to natH) at true aspect ratio & pan sideways
       bh = Math.min(sh, natH);
       bw = bh * aspect;
     } else {
-      // Desktop / landscape: contain inside stage without ever exceeding natW x natH
+      // Desktop (>760px) or wide landscape: contain full scene inside left stage without exceeding natW x natH
       const maxW = Math.min(sw, natW);
       const maxH = Math.min(sh, natH);
       bw = maxW;
