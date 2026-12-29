@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>Find &amp; Seek — מְצָא וְגַלֵּה</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,80 +10,84 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Clean, single-row top bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-ico">🔍</div>
-      <div>
-        <h1>Find &amp; Seek <span class="he brand-he">מְצָא וְגַלֵּה</span></h1>
-        <div class="sub" id="sceneSubtitle">Grocery Store • 69 words</div>
-      </div>
-    </div>
-
-    <div class="top-actions">
-      <button class="icon-pill" id="bookBtn" type="button" title="Word Book & Badges">
-        📒 <span id="bookCount">0/69</span>
-      </button>
-      <button class="icon-pill settings-btn" id="openMenuBtn" type="button" title="Scene, Players, Waves & Filters">
-        ⚙️ <span class="hide-xs">Options</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- Compact 3-button Mode Switch -->
-  <nav class="mode-row" aria-label="Game Mode">
-    <div class="mode-switch" role="tablist">
-      <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
-      <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
-      <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
-    </div>
-  </nav>
-
-  <!-- Focused Prompt Bar (only active-mode controls) -->
-  <section class="prompt-wrap">
-    <div class="prompt-bar" id="promptBar">
-      <div class="prompt-main">
-        <button class="speak-btn" id="speakTargetBtn" type="button" aria-label="Hear word again">🔊</button>
-        <div class="prompt-text">
-          <div class="prompt-he he" id="promptHe">מְצָא אֶת <span class="target-word">הַתַּפּוּחַ</span></div>
-          <div class="prompt-sub" id="promptSub">Tap the object in the picture!</div>
+  <div class="app-shell">
+    <!-- Slim Single-Row Top HUD -->
+    <header class="topbar">
+      <div class="brand">
+        <a class="home-pill" href="../index.html" title="Back to Shaar HaLashon" aria-label="Home">🏠</a>
+        <div>
+          <h1>Find &amp; Seek <span class="he brand-he">מְצָא וְגַלֵּה</span></h1>
+          <div class="sub" id="sceneSubtitle">Grocery Store • 69 words</div>
         </div>
       </div>
 
-      <div class="prompt-right" id="promptRight">
-        <span class="stat-chip round" id="roundChip">1/10</span>
-        <span class="stat-chip score" id="scoreChip">⭐ 0</span>
-        <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 Hint</button>
-        <button class="mini-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
+      <div class="top-actions">
+        <button class="badge-summary-btn" id="badgesBtn" type="button" title="Category Badges">
+          🏆 <span id="badgeCount">0</span>
+        </button>
+        <button class="icon-pill" id="bookBtn" type="button" title="Word Book &amp; Badges">
+          📒 <span id="bookCount">0/69</span>
+        </button>
+        <button class="icon-pill settings-btn" id="openMenuBtn" type="button" title="Scene, Players, Waves &amp; Filters">
+          ⚙️ <span class="hide-xs">Options</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Stage: Fills remaining viewport height with zero outer page scroll -->
+    <main class="stage-outer">
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage-fit">
+          <div class="scene-canvas" id="sceneCanvas">
+            <img class="scene-img" id="sceneImg" src="scenes/grocery-store.jpg" alt="Interactive Hebrew vocabulary scene" draggable="false" />
+            <div class="fx-layer" id="fxLayer"></div>
+          </div>
+        </div>
       </div>
 
-      <div class="prompt-right speak-controls" id="speakControls" style="display:none;">
-        <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
-        <button class="mic-btn" id="micBtn" type="button">🎤 Tap to Speak</button>
-        <button class="mini-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
-        <button class="mini-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Star of the page: The Big Interactive Scene -->
-  <main class="stage-outer">
-    <div class="stage-scroll" id="stageScroll">
-      <div class="scene-canvas" id="sceneCanvas">
-        <img class="scene-img" id="sceneImg" src="scenes/grocery-store.jpg" alt="Interactive Hebrew vocabulary scene" draggable="false" />
-        <div class="fx-layer" id="fxLayer"></div>
-      </div>
-    </div>
-
-    <div class="stage-footer">
-      <button class="badge-summary-btn" id="badgesBtn" type="button">🏆 Badges: <span id="badgeCount">0</span></button>
+      <!-- Floating Corner Zoom Pill -->
       <div class="zoom-bar" aria-label="Zoom controls">
         <button class="zoom-btn" id="zoomOutBtn" type="button" title="Zoom out">−</button>
         <span class="zoom-val" id="zoomVal">100%</span>
         <button class="zoom-btn" id="zoomInBtn" type="button" title="Zoom in">+</button>
       </div>
-    </div>
-  </main>
+    </main>
+
+    <!-- Bottom Thumb Dock: Mode Switch + Active Prompt -->
+    <footer class="bottom-dock">
+      <div class="prompt-bar" id="promptBar">
+        <div class="dock-top-row">
+          <div class="mode-switch" role="tablist" aria-label="Game Mode">
+            <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
+            <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
+            <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
+          </div>
+
+          <div class="prompt-right" id="promptRight">
+            <span class="stat-chip round" id="roundChip">1/10</span>
+            <span class="stat-chip score" id="scoreChip">⭐ 0</span>
+            <button class="hint-btn" id="hintBtn" type="button" title="Highlight target">💡 <span class="hide-xs">Hint</span></button>
+            <button class="mini-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
+          </div>
+
+          <div class="prompt-right speak-controls" id="speakControls" style="display:none;">
+            <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
+            <button class="mic-btn" id="micBtn" type="button">🎤 Tap to Speak</button>
+            <button class="mini-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
+            <button class="mini-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
+          </div>
+        </div>
+
+        <div class="prompt-main">
+          <button class="speak-btn" id="speakTargetBtn" type="button" aria-label="Hear word again">🔊</button>
+          <div class="prompt-text">
+            <div class="prompt-he he" id="promptHe">מְצָא אֶת <span class="target-word">הַתַּפּוּחַ</span></div>
+            <div class="prompt-sub" id="promptSub">Tap the object in the picture!</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
 
   <!-- Unified Options Drawer/Modal (Scene, Players, Difficulty, Waves, Categories) -->
   <div class="modal" id="menuModal">
@@ -107,6 +111,11 @@
           <button class="pill-btn" id="diffBtn" type="button">🎚️ Medium</button>
           <button class="pill-btn active" id="toggleEnBtn" type="button">🌐 EN: On</button>
         </div>
+      </div>
+
+      <div class="opt-group">
+        <h3>🐢 Voice Speed</h3>
+        <div class="opt-row" id="fsSpeedRow"></div>
       </div>
 
       <div class="opt-group">
@@ -161,5 +170,25 @@
   <script src="scenes/grocery-store.js"></script>
   <script src="scenes/family-house.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      var sp = window.LWGSpeech;
+      var row = document.getElementById('fsSpeedRow');
+      if (!sp || !row) return;
+      function render() {
+        var cur = sp.getSpeed();
+        row.innerHTML = '';
+        sp.STEPS.forEach(function (st) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pill-btn' + (Math.abs(st.v - cur) < 0.05 ? ' active' : '');
+          b.textContent = st.label;
+          b.onclick = function () { sp.setSpeed(st.v); render(); };
+          row.appendChild(b);
+        });
+      }
+      render();
+    })();
+  </script>
 </body>
 </html>
