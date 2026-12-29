@@ -42,6 +42,7 @@
   const hintBtn = $('hintBtn');
   const newRoundBtn = $('newRoundBtn');
   const catChips = $('catChips');
+  const zoomFitBtn = $('zoomFitBtn');
   const zoomOutBtn = $('zoomOutBtn');
   const zoomInBtn = $('zoomInBtn');
   const zoomVal = $('zoomVal');
@@ -630,6 +631,10 @@
     const enHtml = `<div class="bubble-en">${item.en}</div>`;
     bubble.innerHTML = `${status}<div class="bubble-he he">${item.he}</div>${enHtml}`;
 
+    // Counter-scale bubble slightly when zoomed in so it never looks oversized or clips
+    const bscale = zoom > 1.05 ? (1 / Math.pow(zoom, 0.72)) : 1;
+    bubble.style.setProperty('--bscale', bscale.toFixed(3));
+
     // Anchor left/right near edges so the bubble never leaves the image,
     // and place the pointer triangle directly over the object's center.
     let anchorLeft = rawCx;
@@ -648,15 +653,15 @@
     bubble.style.top = `${cy}%`;
     fxLayer.appendChild(bubble);
 
-    // Measure actual pixel offset so the arrow tip points straight at the real object center
+    // Scale-invariant percentage offset so the arrow tip points straight at the object at ANY zoom
     if (rawCx < 14 || rawCx > 86) {
       const stageRect = sceneCanvas.getBoundingClientRect();
       const bRect = bubble.getBoundingClientRect();
       if (bRect.width > 0 && stageRect.width > 0) {
         const targetPx = stageRect.left + (rawCx / 100) * stageRect.width;
-        const rel = targetPx - bRect.left;
-        const clamped = Math.max(18, Math.min(bRect.width - 18, rel));
-        bubble.style.setProperty('--arrow-x', `${clamped}px`);
+        const pct = ((targetPx - bRect.left) / bRect.width) * 100;
+        const clampedPct = Math.max(14, Math.min(86, pct));
+        bubble.style.setProperty('--arrow-x', `${clampedPct.toFixed(1)}%`);
       }
     }
 
@@ -746,6 +751,7 @@
     ring.style.height = `${h + pad * 2}%`;
     fxLayer.appendChild(ring);
     activeSpeakEl = ring;
+    if (isCameraPannable()) panCameraToPercent(x + w / 2, y + h / 2, true);
   }
 
   async function probeMicForAudioCapture() {
@@ -1070,15 +1076,9 @@
     fxLayer.appendChild(ring);
     activeHintEl = ring;
 
-    // Smoothly scroll the hinted item into view when zoomed in
-    if (zoom > 1) {
-      const targetX = (x + w / 2) / 100 * sceneCanvas.offsetWidth;
-      const targetY = (y + h / 2) / 100 * sceneCanvas.offsetHeight;
-      stageScroll.scrollTo({
-        left: Math.max(0, targetX - stageScroll.clientWidth / 2),
-        top: Math.max(0, targetY - stageScroll.clientHeight / 2),
-        behavior: 'smooth'
-      });
+    // Smoothly pan the hinted item into view when zoomed / pannable
+    if (isCameraPannable()) {
+      panCameraToPercent(x + w / 2, y + h / 2, true);
     }
     speakCurrentTarget(0);
     setTimeout(() => { if (activeHintEl === ring) { ring.remove(); activeHintEl = null; } }, 2800);
@@ -1099,7 +1099,12 @@
   }
 
   // ---------- Scene Click Handler ----------
+  let suppressClickUntil = 0;
   sceneCanvas.addEventListener('click', (ev) => {
+    if (Date.now() < suppressClickUntil) {
+      ev.stopPropagation();
+      return;
+    }
     if (lockedTransition) return;
     ensureAudio();
 
@@ -1257,15 +1262,190 @@
     bookModal.classList.add('on');
   }
 
-  // ---------- Zoom ----------
-  function setZoom(next) {
-    zoom = Math.max(1, Math.min(2.5, Math.round(next * 4) / 4));
-    sceneCanvas.style.width = `${zoom * 100}%`;
-    zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+  // ---------- Phase 2 Camera: Desktop-Safe Fit + Pan-Only-When-Overflowing ----------
+  const cam = { baseW: 0, baseH: 0, tx: 0, ty: 0 };
+
+  function isCameraPannable() {
+    const sw = stageScroll.clientWidth;
+    const sh = stageScroll.clientHeight;
+    return (cam.baseW * zoom > sw + 2) || (cam.baseH * zoom > sh + 2);
   }
 
-  zoomInBtn.onclick = () => setZoom(zoom + 0.25);
-  zoomOutBtn.onclick = () => setZoom(zoom - 0.25);
+  function updatePannableClass() {
+    stageScroll.classList.toggle('pannable', isCameraPannable());
+  }
+
+  function clampCamera() {
+    const sw = stageScroll.clientWidth;
+    const sh = stageScroll.clientHeight;
+    const cw = cam.baseW * zoom;
+    const ch = cam.baseH * zoom;
+    if (cw <= sw + 1) cam.tx = (sw - cw) / 2;
+    else cam.tx = Math.min(0, Math.max(sw - cw, cam.tx));
+    if (ch <= sh + 1) cam.ty = (sh - ch) / 2;
+    else cam.ty = Math.min(0, Math.max(sh - ch, cam.ty));
+  }
+
+  function applyCamera(smooth) {
+    sceneCanvas.style.transition = smooth ? 'transform 0.28s cubic-bezier(.22,1,.36,1)' : 'none';
+    sceneCanvas.style.transform = `translate3d(${cam.tx}px, ${cam.ty}px, 0) scale(${zoom})`;
+    zoomVal.textContent = `${Math.round(zoom * 100)}%`;
+    updatePannableClass();
+  }
+
+  function panCameraToPercent(px, py, smooth) {
+    const sw = stageScroll.clientWidth;
+    const sh = stageScroll.clientHeight;
+    cam.tx = sw / 2 - (px / 100) * cam.baseW * zoom;
+    cam.ty = sh / 2 - (py / 100) * cam.baseH * zoom;
+    clampCamera();
+    applyCamera(smooth);
+  }
+
+  function measureAndFitCamera(resetZoom) {
+    const sw = stageScroll.clientWidth;
+    const sh = stageScroll.clientHeight;
+    if (!sw || !sh) return;
+    const natW = sceneImg.naturalWidth || scene.width || 16;
+    const natH = sceneImg.naturalHeight || scene.height || 9;
+    const aspect = natW / natH;
+    let bw = sw;
+    let bh = sw / aspect;
+    if (bh > sh) {
+      bh = sh;
+      bw = sh * aspect;
+    }
+    cam.baseW = bw;
+    cam.baseH = bh;
+    sceneCanvas.style.width = `${bw}px`;
+    sceneCanvas.style.height = `${bh}px`;
+
+    if (resetZoom) {
+      // Only auto-zoom on narrow portrait phone screens where a 16:9 fit is too tiny
+      const isSmallPortrait = sw < 600 && sw < sh && bh < sh * 0.68;
+      if (isSmallPortrait) {
+        zoom = Math.min(2.0, Math.max(1.5, Math.round(((sh * 0.82) / bh) * 20) / 20));
+        panCameraToPercent(35, 55, false);
+        return;
+      }
+      zoom = 1;
+    }
+    clampCamera();
+    applyCamera(false);
+  }
+
+  function runWhenImageReady(resetZoom) {
+    if (sceneImg.complete && sceneImg.naturalWidth > 0) {
+      measureAndFitCamera(resetZoom);
+    } else {
+      sceneImg.onload = () => measureAndFitCamera(resetZoom);
+    }
+  }
+
+  function setZoomAt(next, focalX, focalY, smooth) {
+    const clamped = Math.max(1, Math.min(2.75, Math.round(next * 20) / 20));
+    const sw = stageScroll.clientWidth;
+    const sh = stageScroll.clientHeight;
+    const fx = typeof focalX === 'number' ? focalX : sw / 2;
+    const fy = typeof focalY === 'number' ? focalY : sh / 2;
+    const ratio = clamped / zoom;
+    cam.tx = fx - (fx - cam.tx) * ratio;
+    cam.ty = fy - (fy - cam.ty) * ratio;
+    zoom = clamped;
+    clampCamera();
+    applyCamera(smooth !== false);
+  }
+
+  function setZoom(next) {
+    setZoomAt(next, undefined, undefined, true);
+  }
+
+  if (zoomFitBtn) zoomFitBtn.onclick = () => setZoomAt(1, undefined, undefined, true);
+  zoomInBtn.onclick = () => setZoom(Math.round((zoom + 0.25) * 4) / 4);
+  zoomOutBtn.onclick = () => setZoom(Math.round((zoom - 0.25) * 4) / 4);
+
+  // Pointer drag-to-pan (ONLY when overflowing!) + two-finger touch pinch-to-zoom
+  const activePointers = new Map();
+  let panOrigin = null;
+  let didPanDrag = false;
+  let pinchInitDist = 0;
+  let pinchInitZoom = 1;
+
+  stageScroll.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.zoom-bar')) return;
+    // Desktop mouse at 100% fit: do NOTHING — keep native click 100% untouched!
+    if (e.pointerType === 'mouse' && !isCameraPannable()) return;
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      pinchInitDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      pinchInitZoom = zoom;
+      didPanDrag = true;
+      panOrigin = null;
+      try { stageScroll.setPointerCapture(e.pointerId); } catch (err) {}
+    } else if (activePointers.size === 1 && isCameraPannable()) {
+      panOrigin = { x: e.clientX, y: e.clientY, tx: cam.tx, ty: cam.ty };
+      didPanDrag = false;
+    }
+  });
+
+  stageScroll.addEventListener('pointermove', (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const r = stageScroll.getBoundingClientRect();
+      const midX = (pts[0].x + pts[1].x) / 2 - r.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - r.top;
+      setZoomAt(pinchInitZoom * (dist / pinchInitDist), midX, midY, false);
+      return;
+    }
+
+    if (activePointers.size === 1 && panOrigin && isCameraPannable()) {
+      const dx = e.clientX - panOrigin.x;
+      const dy = e.clientY - panOrigin.y;
+      if (!didPanDrag && Math.hypot(dx, dy) > 8) {
+        didPanDrag = true;
+        stageScroll.classList.add('dragging');
+        try { stageScroll.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (didPanDrag) {
+        cam.tx = panOrigin.tx + dx;
+        cam.ty = panOrigin.ty + dy;
+        clampCamera();
+        applyCamera(false);
+      }
+    }
+  });
+
+  function finishPointer(e) {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.delete(e.pointerId);
+    if (activePointers.size === 0) {
+      if (didPanDrag) {
+        suppressClickUntil = Date.now() + 120;
+      }
+      stageScroll.classList.remove('dragging');
+      panOrigin = null;
+      didPanDrag = false;
+    }
+  }
+  window.addEventListener('pointerup', finishPointer);
+  window.addEventListener('pointercancel', finishPointer);
+
+  // Trackpad pinch (ctrlKey wheel) only — plain scroll wheel is never hijacked on desktop
+  stageScroll.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey) return;
+    e.preventDefault();
+    const r = stageScroll.getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    setZoomAt(zoom * factor, e.clientX - r.left, e.clientY - r.top, false);
+  }, { passive: false });
+
+  window.addEventListener('resize', () => measureAndFitCamera(false));
 
   // ---------- Buttons ----------
   modeSeekBtn.onclick = () => {
@@ -1426,9 +1606,9 @@
     scene = nextScene;
     activeCats.clear();
     activeWave = 0;
-    setZoom(1);
     sceneImg.src = scene.image;
     sceneImg.alt = scene.titleEn;
+    runWhenImageReady(true);
     sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
     discovered = loadDiscovered();
     mastery = loadMastery();
@@ -1476,6 +1656,7 @@
 
   // ---------- Init ----------
   sceneImg.src = scene.image;
+  runWhenImageReady(true);
   sceneSubtitle.textContent = `${scene.titleEn} • ${scene.items.length} Hebrew Nouns`;
   renderProfileBar();
   renderScenePicker();
