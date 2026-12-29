@@ -6,6 +6,8 @@
   if (!scene) return;
 
   const ROUND_LEN = 10;
+  const DETECTIVE_LEN = 8;
+  const BLITZ_SECONDS = 45;
 
   // ---------- Phase 5.4: Language Config Hook (Scalable for Future Language Packs) ----------
   const LANG_CONFIG = {
@@ -42,6 +44,8 @@
   const modeSeekBtn = $('modeSeekBtn');
   const modeExploreBtn = $('modeExploreBtn');
   const modeSpeakBtn = $('modeSpeakBtn');
+  const modeDetectiveBtn = $('modeDetectiveBtn');
+  const modeBlitzBtn = $('modeBlitzBtn');
   const bookBtn = $('bookBtn');
   const bookCount = $('bookCount');
   const badgesBtn = $('badgesBtn');
@@ -68,6 +72,18 @@
   const micBtn = $('micBtn');
   const speakRevealBtn = $('speakRevealBtn');
   const speakSkipBtn = $('speakSkipBtn');
+  const detectiveControls = $('detectiveControls');
+  const detectiveRoundChip = $('detectiveRoundChip');
+  const detectiveScoreChip = $('detectiveScoreChip');
+  const detectiveEnBtn = $('detectiveEnBtn');
+  const detectiveHintBtn = $('detectiveHintBtn');
+  const detectiveNewBtn = $('detectiveNewBtn');
+  const blitzControls = $('blitzControls');
+  const blitzTimerChip = $('blitzTimerChip');
+  const blitzScoreChip = $('blitzScoreChip');
+  const blitzStreakChip = $('blitzStreakChip');
+  const blitzRestartBtn = $('blitzRestartBtn');
+  const blitzStopBtn = $('blitzStopBtn');
   const speakTargetBtn = $('speakTargetBtn');
   const roundChip = $('roundChip');
   const scoreChip = $('scoreChip');
@@ -84,6 +100,7 @@
   const scenePicker = $('scenePicker');
   const fxLayer = $('fxLayer');
   const winModal = $('winModal');
+  const winTitle = $('winTitle');
   const winClose = $('winClose');
   const winStars = $('winStars');
   const winStats = $('winStats');
@@ -115,15 +132,25 @@
   const mModeSeekBtn = $('mModeSeekBtn');
   const mModeExploreBtn = $('mModeExploreBtn');
   const mModeSpeakBtn = $('mModeSpeakBtn');
+  const mModeDetectiveBtn = $('mModeDetectiveBtn');
+  const mModeBlitzBtn = $('mModeBlitzBtn');
   const mOpenBookBtn = $('mOpenBookBtn');
   const mNewRoundBtn = $('mNewRoundBtn');
   const mBackMapBtn = $('mBackMapBtn');
 
   // ---------- State ----------
-  let mode = 'seek'; // 'seek' | 'explore' | 'speak'
+  let mode = 'seek'; // 'seek' | 'explore' | 'speak' | 'detective' | 'blitz'
   let activeCats = new Set(); // empty = All unlocked categories
   let zoom = 1;
   let roundItems = [];
+  let detectiveClues = [];
+  let usedEnOnCurrent = false;
+  let blitzTimer = null;
+  let blitzSecondsLeft = BLITZ_SECONDS;
+  let blitzStreak = 0;
+  let blitzBestStreakRun = 0;
+  let blitzTarget = null;
+  let blitzDeck = [];
   let currentIdx = 0;
   let score = 0;
   let wrongClicksOnCurrent = 0;
@@ -195,6 +222,8 @@
       });
       out.scenes[sid] = {
         turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+        bestBlitz: Math.max(Number(sa.bestBlitz) || 0, Number(sb.bestBlitz) || 0),
+        bestStreak: Math.max(Number(sa.bestStreak) || 0, Number(sb.bestStreak) || 0),
         words
       };
     });
@@ -236,7 +265,7 @@
   let v2State = loadV2State();
 
   function ensureSceneV2(sceneId) {
-    if (!v2State.scenes[sceneId]) v2State.scenes[sceneId] = { turnSeq: 0, words: {} };
+    if (!v2State.scenes[sceneId]) v2State.scenes[sceneId] = { turnSeq: 0, bestBlitz: 0, bestStreak: 0, words: {} };
     return v2State.scenes[sceneId];
   }
 
@@ -446,8 +475,7 @@
         activeCats.clear();
         renderCategories();
         renderSectionChipsBar();
-        if (mode === 'seek') startNewRound();
-        else if (mode === 'speak') startSpeakRound();
+        restartCurrentModeRound();
       };
       sectionChipsBar.appendChild(allBtn);
     }
@@ -476,8 +504,7 @@
         }
         renderCategories();
         renderSectionChipsBar();
-        if (mode === 'seek') startNewRound();
-        else if (mode === 'speak') startSpeakRound();
+        restartCurrentModeRound();
       };
       sectionChipsBar.appendChild(btn);
     });
@@ -1110,7 +1137,15 @@
     return seen.length >= 3 ? seen : base;
   }
 
+  function stopBlitzTimer() {
+    if (blitzTimer) {
+      clearInterval(blitzTimer);
+      blitzTimer = null;
+    }
+  }
+
   function startSpeakRound() {
+    stopBlitzTimer();
     stopListening();
     stopActiveAudio();
     clearFeedback();
@@ -1363,7 +1398,234 @@
     currentPromptStage = computePromptStage(currentTarget());
   }
 
+  // ---------- Phase 8: Word Detective (🕵️ Hebrew Clues) & Speed Blitz (⚡ 45s) ----------
+  function getLearnedIdsInUnlockedPool() {
+    const pool = getUnlockedPool();
+    const set = new Set();
+    pool.forEach((it) => {
+      if (v2State.parentUnlockAll || (mastery[it.id] || 0) >= 1) set.add(it.id);
+    });
+    return set;
+  }
+
+  function getEligibleDetectiveClues() {
+    const allClues = scene.clues || [];
+    const learnedIds = getLearnedIdsInUnlockedPool();
+    return allClues.filter((c) => Array.isArray(c.validIds) && c.validIds.some((id) => learnedIds.has(id)));
+  }
+
+  function dealDetectiveRound() {
+    const eligible = getEligibleDetectiveClues();
+    const learnedIds = getLearnedIdsInUnlockedPool();
+    // Prioritize clues that match ⭐⭐ words (so non-mic players can earn ⭐⭐⭐!), then ⭐ words
+    const scored = eligible.map((c) => {
+      let bestPrio = 0;
+      c.validIds.forEach((id) => {
+        if (!learnedIds.has(id)) return;
+        const st = mastery[id] || 0;
+        if (st === 2) bestPrio = Math.max(bestPrio, 3);
+        else if (st === 1) bestPrio = Math.max(bestPrio, 2);
+        else bestPrio = Math.max(bestPrio, 1);
+      });
+      return { clue: c, prio: bestPrio + Math.random() * 0.85 };
+    });
+    scored.sort((a, b) => b.prio - a.prio);
+    const picked = scored.slice(0, Math.min(DETECTIVE_LEN, scored.length)).map((x) => x.clue);
+    return shuffle(picked);
+  }
+
+  function currentClue() {
+    return detectiveClues[currentIdx] || null;
+  }
+
+  function getDetectiveHintItem(clue) {
+    if (!clue || !Array.isArray(clue.validIds)) return null;
+    const learnedIds = getLearnedIdsInUnlockedPool();
+    const candidates = clue.validIds
+      .map((id) => scene.items.find((it) => it.id === id))
+      .filter(Boolean);
+    if (!candidates.length) return null;
+    const learnedTwoStar = candidates.find((it) => learnedIds.has(it.id) && (mastery[it.id] || 0) === 2);
+    if (learnedTwoStar) return learnedTwoStar;
+    const learnedAny = candidates.find((it) => learnedIds.has(it.id));
+    return learnedAny || candidates[0];
+  }
+
+  function speakCurrentClue(delayMs) {
+    const c = currentClue();
+    if (!c) return;
+    speakHebrew(c.speakHe || c.he, delayMs, undefined, `clue_${c.id}`);
+  }
+
+  function canEnterDetective(showNotice) {
+    const learnedIds = getLearnedIdsInUnlockedPool();
+    const eligible = getEligibleDetectiveClues();
+    if ((!v2State.parentUnlockAll && learnedIds.size < 3) || eligible.length === 0) {
+      if (showNotice) {
+        showToast('🕵️ Earn ⭐ on at least 3 words in 🎯 Find first to unlock Word Detective!');
+        playExploreSfx();
+      }
+      return false;
+    }
+    return true;
+  }
+
+  function startDetectiveRound() {
+    stopBlitzTimer();
+    stopListening();
+    stopActiveAudio();
+    clearFeedback();
+    clearHint();
+    clearSpeakSpotlight();
+    lockedTransition = false;
+    detectiveClues = dealDetectiveRound();
+    if (!detectiveClues.length) {
+      mode = 'seek';
+      syncModeButtons();
+      startNewRound();
+      return;
+    }
+    currentIdx = 0;
+    score = 0;
+    totalWrongClicks = 0;
+    wrongClicksOnCurrent = 0;
+    hintStepOnCurrent = 0;
+    usedEnOnCurrent = false;
+    renderPrompt();
+    speakCurrentClue(180);
+  }
+
+  function showDetectiveSpotlightHint() {
+    if (mode !== 'detective' || lockedTransition) return;
+    const c = currentClue();
+    const targetItem = getDetectiveHintItem(c);
+    if (!targetItem) return;
+    ensureAudio();
+    hintStepOnCurrent = 3;
+    clearHint();
+    const [x, y, w, h] = getPrimaryBox(targetItem);
+    const pad = 0.8;
+    const ring = document.createElement('div');
+    ring.className = 'hint-ring';
+    ring.style.left = `${Math.max(0, x - pad)}%`;
+    ring.style.top = `${Math.max(0, y - pad)}%`;
+    ring.style.width = `${w + pad * 2}%`;
+    ring.style.height = `${h + pad * 2}%`;
+    fxLayer.appendChild(ring);
+    activeHintEl = ring;
+    if (isCameraPannable()) panCameraToPercent(x + w / 2, y + h / 2, true);
+    speakCurrentClue(0);
+    setTimeout(() => { if (activeHintEl === ring) { ring.remove(); activeHintEl = null; } }, 2800);
+  }
+
+  function getBlitzPool() {
+    const base = getUnlockedPool();
+    const learned = base.filter((it) => (mastery[it.id] || 0) >= 1);
+    return learned.length >= 5 ? learned : base;
+  }
+
+  function nextBlitzTarget() {
+    const pool = getBlitzPool();
+    if (!pool.length) return null;
+    if (!blitzDeck.length) {
+      blitzDeck = shuffle(pool);
+      if (blitzTarget && blitzDeck.length > 1 && blitzDeck[0].id === blitzTarget.id) {
+        const swapIdx = 1 + Math.floor(Math.random() * (blitzDeck.length - 1));
+        [blitzDeck[0], blitzDeck[swapIdx]] = [blitzDeck[swapIdx], blitzDeck[0]];
+      }
+    }
+    return blitzDeck.shift() || pool[0];
+  }
+
+  function updateBlitzHud() {
+    if (blitzTimerChip) {
+      const secs = Math.max(0, blitzSecondsLeft);
+      blitzTimerChip.textContent = `⏱ 0:${String(secs).padStart(2, '0')}`;
+      blitzTimerChip.classList.toggle('urgent', secs <= 10);
+    }
+    if (blitzScoreChip) blitzScoreChip.textContent = `⚡ ${score}`;
+    if (blitzStreakChip) blitzStreakChip.textContent = `🔥 ${blitzStreak}`;
+  }
+
+  function finishBlitzRound() {
+    stopBlitzTimer();
+    stopActiveAudio();
+    clearFeedback();
+    clearHint();
+    lockedTransition = false;
+
+    const sc = ensureSceneV2(scene.id);
+    const prevBest = Number(sc.bestBlitz) || 0;
+    const isNewRecord = score > prevBest && score > 0;
+    sc.bestBlitz = Math.max(prevBest, score);
+    sc.bestStreak = Math.max(Number(sc.bestStreak) || 0, blitzBestStreakRun);
+    saveV2State();
+
+    if (winTitle) {
+      winTitle.textContent = isNewRecord ? '⚡ שִׂיא חָדָשׁ! New Blitz Record!' : '⚡ הַזְּמַן נִגְמַר! Blitz Complete!';
+    }
+    winStars.textContent = score >= 12 ? '⚡⚡⚡' : (score >= 6 ? '⚡⚡' : '⚡');
+    const ach = [];
+    if (blitzBestStreakRun >= 5) ach.push('<span class="stat-chip round">🔥 5+ Streak!</span>');
+    if (score >= 10) ach.push('<span class="stat-chip score">⚡ 10+ Speedster!</span>');
+    if (score >= 8 && totalWrongClicks === 0) ach.push('<span class="stat-chip score">🎯 Flawless!</span>');
+
+    winStats.innerHTML = `
+      <span class="stat-chip score">Found: ⚡ ${score}</span>
+      <span class="stat-chip round">Best Streak: 🔥 ${blitzBestStreakRun}</span>
+      <span class="stat-chip">High Score: 🏆 ${sc.bestBlitz}</span>
+      ${ach.join('')}
+    `;
+    winModal.classList.add('on');
+    playCorrectSfx();
+    speakHebrew(activeLang.greatJob, 220, undefined, 'great_job');
+  }
+
+  function startBlitzRound() {
+    stopBlitzTimer();
+    stopListening();
+    stopActiveAudio();
+    clearFeedback();
+    clearHint();
+    clearSpeakSpotlight();
+    lockedTransition = false;
+    blitzDeck = [];
+    blitzTarget = null;
+    blitzSecondsLeft = BLITZ_SECONDS;
+    score = 0;
+    totalWrongClicks = 0;
+    blitzStreak = 0;
+    blitzBestStreakRun = 0;
+    blitzTarget = nextBlitzTarget();
+    renderPrompt();
+    if (blitzTarget) {
+      speakHebrew(spokenPrompt(blitzTarget), 120, undefined, `prompt_${blitzTarget.id}`);
+    }
+    blitzTimer = setInterval(() => {
+      blitzSecondsLeft -= 1;
+      updateBlitzHud();
+      if (blitzSecondsLeft <= 0) {
+        finishBlitzRound();
+      }
+    }, 1000);
+  }
+
+  function restartCurrentModeRound() {
+    if (mode === 'seek') startNewRound();
+    else if (mode === 'speak') startSpeakRound();
+    else if (mode === 'detective') {
+      if (canEnterDetective(false)) startDetectiveRound();
+      else {
+        mode = 'seek';
+        syncModeButtons();
+        startNewRound();
+      }
+    } else if (mode === 'blitz') startBlitzRound();
+    else renderExploreDots();
+  }
+
   function startNewRound() {
+    stopBlitzTimer();
     stopActiveAudio();
     clearFeedback();
     clearHint();
@@ -1405,11 +1667,15 @@
   }
 
   function renderPrompt() {
+    if (exploreControls) exploreControls.style.display = 'none';
+    if (speakControls) speakControls.style.display = 'none';
+    if (detectiveControls) detectiveControls.style.display = 'none';
+    if (blitzControls) blitzControls.style.display = 'none';
+    promptRight.style.display = 'none';
+    promptBar.classList.remove('explore', 'speak');
+
     if (mode === 'explore') {
       promptBar.classList.add('explore');
-      promptBar.classList.remove('speak');
-      promptRight.style.display = 'none';
-      if (speakControls) speakControls.style.display = 'none';
       if (exploreControls) exploreControls.style.display = 'flex';
       if (toggleFoundDotsBtn) {
         toggleFoundDotsBtn.classList.toggle('active', showExploreFound);
@@ -1429,12 +1695,8 @@
       return;
     }
 
-    if (exploreControls) exploreControls.style.display = 'none';
-
     if (mode === 'speak') {
-      promptBar.classList.remove('explore');
       promptBar.classList.add('speak');
-      promptRight.style.display = 'none';
       if (speakControls) speakControls.style.display = 'flex';
       const t = currentTarget();
       if (!t) return;
@@ -1446,9 +1708,37 @@
       return;
     }
 
-    promptBar.classList.remove('explore');
-    promptBar.classList.remove('speak');
-    if (speakControls) speakControls.style.display = 'none';
+    if (mode === 'detective') {
+      if (detectiveControls) detectiveControls.style.display = 'flex';
+      const c = currentClue();
+      if (!c) return;
+      if (detectiveRoundChip) detectiveRoundChip.textContent = `${currentIdx + 1}/${detectiveClues.length}`;
+      if (detectiveScoreChip) detectiveScoreChip.textContent = `🕵️ ${score}`;
+      if (detectiveEnBtn) detectiveEnBtn.classList.toggle('active', usedEnOnCurrent);
+      promptHe.innerHTML = `<span class="detective-clue">${c.he}</span>`;
+      promptSub.textContent = usedEnOnCurrent
+        ? c.en
+        : '🕵️ Solve in Hebrew to earn ⭐ up to ⭐⭐⭐!';
+      setPanelMsg('', '');
+      renderSectionChipsBar();
+      renderExploreDots();
+      return;
+    }
+
+    if (mode === 'blitz') {
+      if (blitzControls) blitzControls.style.display = 'flex';
+      updateBlitzHud();
+      if (blitzTarget) {
+        promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${blitzTarget.def || blitzTarget.he}</span>`;
+        const best = Number(ensureSceneV2(scene.id).bestBlitz) || 0;
+        promptSub.textContent = best > 0 ? `⚡ 45s Speed Challenge · Best: ${best}` : '⚡ 45s Speed Challenge — tap fast!';
+      }
+      setPanelMsg('', '');
+      renderSectionChipsBar();
+      renderExploreDots();
+      return;
+    }
+
     promptRight.style.display = 'flex';
     const t = currentTarget();
     if (!t) return;
@@ -1537,11 +1827,16 @@
   }
 
   function showWinModal() {
-    const maxScore = roundItems.length;
+    const maxScore = mode === 'detective' ? detectiveClues.length : roundItems.length;
     const pct = maxScore > 0 ? score / maxScore : 0;
+    if (winTitle) {
+      winTitle.textContent = mode === 'detective'
+        ? '🕵️ כָּל הַכָּבוֹד! Case Solved!'
+        : 'כָּל הַכָּבוֹד! Great Job!';
+    }
     winStars.textContent = pct >= 0.9 ? '⭐⭐⭐' : (pct >= 0.6 ? '⭐⭐' : '⭐');
     winStats.innerHTML = `
-      <span class="stat-chip score">Clean 1st-try: ${score} / ${maxScore}</span>
+      <span class="stat-chip score">${mode === 'detective' ? 'Hebrew Clues' : 'Clean 1st-try'}: ${score} / ${maxScore}</span>
       <span class="stat-chip round">Scene Stars: ⭐ ${getSceneStarsTotal(scene)}</span>
       <span class="stat-chip">Extra taps: ${totalWrongClicks}</span>
     `;
@@ -1589,6 +1884,108 @@
       playExploreSfx();
       showItemBubble(hit, 'explore', '', 2000);
       speakHebrew(spokenWord(hit.item), 60, undefined, hit.item.id);
+      return;
+    }
+
+    // ---------- Phase 8: Word Detective Tap Handler ----------
+    if (mode === 'detective') {
+      const clue = currentClue();
+      if (!clue) return;
+      const hitHeBare = stripNikud(hit.item.he).trim();
+      const matchedClue = clue.validIds.includes(hit.item.id) ||
+        clue.validIds.some((vid) => {
+          const vIt = scene.items.find((x) => x.id === vid);
+          return Boolean(vIt && stripNikud(vIt.he).trim() === hitHeBare);
+        });
+
+      if (matchedClue) {
+        lockedTransition = true;
+        clearHint();
+        const cleanHebrewSolve = wrongClicksOnCurrent === 0 && hintStepOnCurrent === 0 && !usedEnOnCurrent;
+        const rec = ensureWordV2(scene.id, hit.item.id);
+        const prevStars = rec.stars;
+        let nextStars = prevStars;
+        if (cleanHebrewSolve && !hit.item.exploreOnly) {
+          if (prevStars >= 2) nextStars = 3; // ⭐⭐ -> ⭐⭐⭐ Mastered via Word Detective!
+          else if (prevStars === 1) nextStars = 2;
+          else nextStars = 1;
+        }
+        const earnedStar = !hit.item.exploreOnly && nextStars > prevStars;
+        recordWordProgress(hit.item, nextStars, true, !cleanHebrewSolve);
+        if (cleanHebrewSolve) score += 1;
+        playCorrectSfx();
+
+        const badge = earnedStar
+          ? (nextStars === 3 ? '⭐⭐⭐ מְצוּיָן!' : (nextStars === 2 ? '⭐⭐ נָכוֹן!' : '⭐ נָכוֹן!'))
+          : activeLang.correctLabel;
+        showItemBubble(hit, 'correct', badge, 0);
+        setPanelMsg(
+          earnedStar && nextStars === 3
+            ? `⭐⭐⭐ Mastered! ${hit.item.he} (${hit.item.en})`
+            : `🕵️ ${hit.item.he} (${hit.item.en})`,
+          'good'
+        );
+
+        let advanced = false;
+        const advance = () => {
+          if (advanced) return;
+          advanced = true;
+          setTimeout(() => {
+            clearFeedback();
+            lockedTransition = false;
+            currentIdx += 1;
+            wrongClicksOnCurrent = 0;
+            hintStepOnCurrent = 0;
+            usedEnOnCurrent = false;
+            if (currentIdx >= detectiveClues.length) showWinModal();
+            else {
+              renderPrompt();
+              speakCurrentClue(120);
+            }
+          }, 550);
+        };
+        speakHebrew(spokenWord(hit.item), 240, advance, hit.item.id);
+      } else {
+        wrongClicksOnCurrent += 1;
+        totalWrongClicks += 1;
+        markDiscovered(hit.item);
+        playWrongSfx();
+        showItemBubble(hit, 'wrong', activeLang.wrongLabel, 1900);
+        setPanelMsg(`That is ${hit.item.he} (${hit.item.en}) — tap 🌐 English if you want a clue hint!`, 'bad');
+        renderSectionChipsBar();
+        speakHebrew(spokenWord(hit.item), 220, undefined, hit.item.id);
+      }
+      return;
+    }
+
+    // ---------- Phase 8: 45s Speed Blitz Tap Handler ----------
+    if (mode === 'blitz') {
+      if (!blitzTimer || blitzSecondsLeft <= 0 || !blitzTarget) return;
+      const isBlitzMatch = hit.item.id === blitzTarget.id ||
+        stripNikud(hit.item.he).trim() === stripNikud(blitzTarget.he).trim();
+      if (isBlitzMatch) {
+        score += 1;
+        blitzStreak += 1;
+        if (blitzStreak > blitzBestStreakRun) blitzBestStreakRun = blitzStreak;
+        markDiscovered(hit.item, 0);
+        playCorrectSfx();
+        showItemBubble(hit, 'correct', blitzStreak >= 3 ? `🔥 ${blitzStreak}!` : '⚡ +1!', 520);
+        blitzTarget = nextBlitzTarget();
+        if (blitzControls) updateBlitzHud();
+        if (blitzTarget) {
+          promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${blitzTarget.def || blitzTarget.he}</span>`;
+          speakHebrew(spokenPrompt(blitzTarget), 70, undefined, `prompt_${blitzTarget.id}`);
+        }
+        setPanelMsg(`⚡ +1 ${hit.item.he} (${hit.item.en})`, 'good');
+      } else {
+        totalWrongClicks += 1;
+        blitzStreak = 0;
+        markDiscovered(hit.item, 0);
+        playWrongSfx();
+        showItemBubble(hit, 'wrong', activeLang.wrongLabel, 850);
+        updateBlitzHud();
+        setPanelMsg(`That's ${hit.item.he} (${hit.item.en}) — keep going!`, 'bad');
+      }
       return;
     }
 
@@ -1705,9 +2102,7 @@
           if (activeCats.size >= unlockedNonAll.length) activeCats.clear();
         }
         renderCategories();
-        if (mode === 'seek') startNewRound();
-        else if (mode === 'speak') startSpeakRound();
-        else renderExploreDots();
+        restartCurrentModeRound();
       };
       catChips.appendChild(btn);
     });
@@ -2144,44 +2539,91 @@
     }
   });
 
-  function syncMobileModePills() {
+  function syncModeButtons() {
+    if (modeSeekBtn) modeSeekBtn.classList.toggle('active', mode === 'seek');
+    if (modeExploreBtn) modeExploreBtn.classList.toggle('active', mode === 'explore');
+    if (modeSpeakBtn) modeSpeakBtn.classList.toggle('active', mode === 'speak');
+    if (modeDetectiveBtn) modeDetectiveBtn.classList.toggle('active', mode === 'detective');
+    if (modeBlitzBtn) modeBlitzBtn.classList.toggle('active', mode === 'blitz');
     if (mModeSeekBtn) mModeSeekBtn.classList.toggle('active', mode === 'seek');
     if (mModeExploreBtn) mModeExploreBtn.classList.toggle('active', mode === 'explore');
     if (mModeSpeakBtn) mModeSpeakBtn.classList.toggle('active', mode === 'speak');
+    if (mModeDetectiveBtn) mModeDetectiveBtn.classList.toggle('active', mode === 'detective');
+    if (mModeBlitzBtn) mModeBlitzBtn.classList.toggle('active', mode === 'blitz');
+  }
+
+  function syncMobileModePills() {
+    syncModeButtons();
   }
 
   // ---------- Buttons ----------
   modeSeekBtn.onclick = () => {
+    stopBlitzTimer();
     stopListening();
     clearSpeakSpotlight();
     mode = 'seek';
-    modeSeekBtn.classList.add('active');
-    modeExploreBtn.classList.remove('active');
-    if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
-    syncMobileModePills();
+    syncModeButtons();
     startNewRound();
   };
   modeExploreBtn.onclick = () => {
+    stopBlitzTimer();
     stopListening();
     stopActiveAudio();
     clearSpeakSpotlight();
     mode = 'explore';
-    modeExploreBtn.classList.add('active');
-    modeSeekBtn.classList.remove('active');
-    if (modeSpeakBtn) modeSpeakBtn.classList.remove('active');
-    syncMobileModePills();
+    syncModeButtons();
     clearHint();
     clearFeedback();
     renderPrompt();
   };
   if (modeSpeakBtn) {
     modeSpeakBtn.onclick = () => {
+      stopBlitzTimer();
       mode = 'speak';
-      modeSpeakBtn.classList.add('active');
-      modeSeekBtn.classList.remove('active');
-      modeExploreBtn.classList.remove('active');
-      syncMobileModePills();
+      syncModeButtons();
       startSpeakRound();
+    };
+  }
+  if (modeDetectiveBtn) {
+    modeDetectiveBtn.onclick = () => {
+      ensureAudio();
+      if (!canEnterDetective(true)) return;
+      stopBlitzTimer();
+      stopListening();
+      clearSpeakSpotlight();
+      mode = 'detective';
+      syncModeButtons();
+      startDetectiveRound();
+    };
+  }
+  if (modeBlitzBtn) {
+    modeBlitzBtn.onclick = () => {
+      ensureAudio();
+      stopBlitzTimer();
+      stopListening();
+      clearSpeakSpotlight();
+      mode = 'blitz';
+      syncModeButtons();
+      startBlitzRound();
+    };
+  }
+  if (detectiveEnBtn) {
+    detectiveEnBtn.onclick = () => {
+      if (mode !== 'detective' || lockedTransition) return;
+      const c = currentClue();
+      if (!c) return;
+      ensureAudio();
+      usedEnOnCurrent = true;
+      renderPrompt();
+      speakEnglish(c.en, 0, undefined, true);
+    };
+  }
+  if (detectiveHintBtn) detectiveHintBtn.onclick = showDetectiveSpotlightHint;
+  if (detectiveNewBtn) detectiveNewBtn.onclick = startDetectiveRound;
+  if (blitzRestartBtn) blitzRestartBtn.onclick = startBlitzRound;
+  if (blitzStopBtn) {
+    blitzStopBtn.onclick = () => {
+      if (mode === 'blitz') finishBlitzRound();
     };
   }
   if (micBtn) micBtn.onclick = startMicListening;
@@ -2228,8 +2670,7 @@
       checkUnlocks(true);
       renderHub();
       if (gameView && gameView.classList.contains('active')) {
-        if (mode === 'seek') startNewRound();
-        else if (mode === 'speak') startSpeakRound();
+        restartCurrentModeRound();
       }
     };
   }
@@ -2259,6 +2700,20 @@
       else if (modeSpeakBtn) modeSpeakBtn.click();
     };
   }
+  if (mModeDetectiveBtn) {
+    mModeDetectiveBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'detective');
+      else if (modeDetectiveBtn) modeDetectiveBtn.click();
+    };
+  }
+  if (mModeBlitzBtn) {
+    mModeBlitzBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'blitz');
+      else if (modeBlitzBtn) modeBlitzBtn.click();
+    };
+  }
   if (mOpenBookBtn) {
     mOpenBookBtn.onclick = () => {
       if (menuModal) menuModal.classList.remove('on');
@@ -2268,8 +2723,7 @@
   if (mNewRoundBtn) {
     mNewRoundBtn.onclick = () => {
       if (menuModal) menuModal.classList.remove('on');
-      if (mode === 'speak') startSpeakRound();
-      else startNewRound();
+      restartCurrentModeRound();
     };
   }
   if (mBackMapBtn) {
@@ -2290,6 +2744,8 @@
     if (lockedTransition) return;
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
+    else if (mode === 'detective') speakCurrentClue(0);
+    else if (mode === 'blitz' && blitzTarget) speakHebrew(spokenPrompt(blitzTarget), 0, undefined, `prompt_${blitzTarget.id}`);
     else if (mode === 'speak') speakHebrew(activeLang.whatIsThis, 0, undefined, 'what_is_this');
     else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0, undefined, lastExploredItem.id);
     else speakHebrew(activeLang.explorePrompt, 0, undefined, 'explore_prompt');
@@ -2302,7 +2758,13 @@
 
   winClose.onclick = () => winModal.classList.remove('on');
   winModal.onclick = (e) => { if (e.target === winModal) winModal.classList.remove('on'); };
-  winAgainBtn.onclick = () => { winModal.classList.remove('on'); startNewRound(); };
+  winAgainBtn.onclick = () => {
+    winModal.classList.remove('on');
+    if (mode === 'speak') startSpeakRound();
+    else if (mode === 'detective') startDetectiveRound();
+    else if (mode === 'blitz') startBlitzRound();
+    else startNewRound();
+  };
   winExploreBtn.onclick = () => { winModal.classList.remove('on'); modeExploreBtn.click(); };
   if (winMapBtn) winMapBtn.onclick = () => { winModal.classList.remove('on'); exitToHub(); };
 
@@ -2317,12 +2779,9 @@
     renderProfileBar();
     renderHub();
     if (gameView && gameView.classList.contains('active')) {
-      if (mode === 'seek') {
-        startNewRound();
-        return;
-      }
-      if (mode === 'speak') {
-        startSpeakRound();
+      stopBlitzTimer();
+      if (mode !== 'explore') {
+        restartCurrentModeRound();
         return;
       }
     }
@@ -2501,17 +2960,20 @@
     renderCategories();
     runWhenImageReady(true);
 
-    const targetMode = startMode || 'seek';
+    let targetMode = startMode || 'seek';
+    if (targetMode === 'detective' && !canEnterDetective(true)) {
+      targetMode = 'seek';
+    }
     mode = targetMode;
-    modeSeekBtn.classList.toggle('active', mode === 'seek');
-    modeExploreBtn.classList.toggle('active', mode === 'explore');
-    if (modeSpeakBtn) modeSpeakBtn.classList.toggle('active', mode === 'speak');
-    syncMobileModePills();
+    syncModeButtons();
 
     // Start round synchronously inside user's tap gesture!
     if (mode === 'seek') startNewRound();
     else if (mode === 'speak') startSpeakRound();
+    else if (mode === 'detective') startDetectiveRound();
+    else if (mode === 'blitz') startBlitzRound();
     else {
+      stopBlitzTimer();
       clearFeedback();
       clearHint();
       renderPrompt();
@@ -2519,6 +2981,7 @@
   }
 
   function exitToHub() {
+    stopBlitzTimer();
     stopListening();
     clearFeedback();
     clearHint();
@@ -2539,6 +3002,7 @@
       return;
     }
     if (nextScene.id === scene.id) return;
+    stopBlitzTimer();
     stopListening();
     clearSpeakSpotlight();
     scene = nextScene;
@@ -2555,8 +3019,7 @@
     updateStarPills();
     renderCategories();
     runWhenImageReady(true);
-    if (mode === 'seek') startNewRound();
-    else if (mode === 'speak') startSpeakRound();
+    if (mode !== 'explore') restartCurrentModeRound();
     else {
       clearFeedback();
       clearHint();

@@ -117,5 +117,59 @@ window.FIND_SEEK_SCENES.push({
     { id: 'roof', he: 'גַּג', def: 'הַגַּג', en: 'Roof', cat: 'outside', exploreOnly: true, box: [10.0, 9.0, 78.0, 12.6] },
     { id: 'cloud', he: 'עָנָן', def: 'הָעָנָן', en: 'Cloud', cat: 'outside', exploreOnly: true, boxes: [[0.0, 4.2, 9.0, 8.8], [91.5, 9.5, 8.5, 9.2], [93.0, 38.0, 7.0, 8.5]] },
     { id: 'flowers', he: 'פְּרָחִים', def: 'הַפְּרָחִים', en: 'Flowers', cat: 'outside', exploreOnly: true, boxes: [[0.0, 78.0, 7.6, 17.5], [92.4, 78.0, 7.6, 17.5]] }
+  ],
+  clues: [
+    // ---------- SECTION 1: BEDROOM ----------
+    { id: 'hc_bed', he: 'מְצָא רָהִיט רַךְ שֶׁיְּשֵׁנִים עָלָיו בַּלַּיְלָה.', en: 'Find a cozy piece of furniture you sleep on at night.', validIds: ['bed'] },
+    { id: 'hc_pillow', he: 'מְצָא מַשֶּׁהוּ רַךְ שֶׁמַּנִּיחִים עָלָיו אֶת הָרֹאשׁ.', speakHe: 'מְצָא מַשֶּׁהוּ רַךְ שֶׁמַּנִּיחִים עָלָיו אֶת הָרוֹאשׁ', en: 'Find something soft you rest your head on.', validIds: ['pillow', 'cushion'] },
+    { id: 'hc_blanket', he: 'מְצָא מַשֶּׁהוּ שֶׁמִּתְכַּסִּים בּוֹ כְּדֵי שֶׁיִּהְיֶה חַם.', en: 'Find something warm you cover yourself with in bed.', validIds: ['blanket'] },
+    { id: 'hc_alarm', he: 'מְצָא מַשֶּׁהוּ שֶׁמְּצַלְצֵל בַּבֹּקֶר כְּדֵי לְהָעִיר אוֹתְךָ.', speakHe: 'מְצָא מַשֶּׁהוּ שֶׁמְּצַלְצֵל בַּבּוֹקֶר כְּדֵי לְהָעִיר אוֹתְךָ', en: 'Find something that rings in the morning to wake you up.', validIds: ['alarm_clock'] },
+    { id: 'hc_light', he: 'מְצָא מַשֶּׁהוּ שֶׁמֵּאִיר אֶת הַחֶדֶר כְּשֶׁחָשׁוּךְ.', en: 'Find something that gives light when the room is dark.', validIds: ['lamp', 'floor_lamp'] },
+    { id: 'hc_mirror', he: 'מְצָא זְכוּכִית שֶׁרוֹאִים בָּהּ אֶת הַפָּנִים שֶׁלְּךָ.', en: 'Find the glass where you can see your own reflection.', validIds: ['mirror_bed'] },
+    { id: 'hc_wardrobe', he: 'מְצָא אָרוֹן גָּבוֹהַּ שֶׁשּׁוֹמְרִים בּוֹ בְּגָדִים.', en: 'Find a tall closet where clothes are kept.', validIds: ['wardrobe'] },
+    { id: 'hc_teddy', he: 'מְצָא צַעֲצוּעַ פַּרְוָתִי וְרַךְ בְּצוּרַת דֹּב.', speakHe: 'מְצָא צַעֲצוּעַ פַּרְווָתִי וְרַךְ בְּצוּרַת דּוֹב', en: 'Find a soft cuddly toy shaped like a bear.', validIds: ['teddy'] },
+    { id: 'hc_slippers', he: 'מְצָא מַשֶּׁהוּ רַךְ שֶׁנּוֹעֲלִים עַל הָרַגְלַיִם לְיַד הַמִּטָּה.', speakHe: 'מְצָא מַשֶּׁהוּ רַךְ שֶׁנּוֹעֲלִים עַל הָרַגְלַיִם לְיַד הַמִּיטָּה', en: 'Find something cozy you wear on your feet beside the bed.', validIds: ['slippers'] },
+    { id: 'hc_window', he: 'מְצָא פֶּתַח בַּקִּיר עִם זְכוּכִית שֶׁרוֹאִים דַּרְכּוֹ הַחוּצָה.', en: 'Find a glass opening in the wall for looking outside.', validIds: ['window_bed', 'window_play', 'curtains'] },
+
+    // ---------- SECTION 2: BATHROOM ----------
+    { id: 'hc_bathtub', he: 'מְצָא מָקוֹם גָּדוֹל עִם מַיִם וְקֶצֶף שֶׁמִּתְרַחֲצִים בּוֹ.', en: 'Find where you sit in warm water to take a bath.', validIds: ['bathtub', 'shower'] },
+    { id: 'hc_duck', he: 'מְצָא צַעֲצוּעַ צָהֹב שֶׁצָּף בָּאַמְבַּטְיָה.', speakHe: 'מְצָא צַעֲצוּעַ צָהוֹב שֶׁצָּף בָּאַמְבַּטְיָה', en: 'Find a yellow toy floating in the bathtub.', validIds: ['duck'] },
+    { id: 'hc_toothbrush', he: 'מְצָא כְּלִי קָטָן שֶׁמְּצַחְצְחִים בּוֹ שִׁנַּיִם.', speakHe: 'מְצָא כְּלִי קָטָן שֶׁמְּצַחְצְחִים בּוֹ שִׁינַּיִם', en: 'Find what you use to brush your teeth.', validIds: ['toothbrush'] },
+    { id: 'hc_soap', he: 'מְצָא מַשֶּׁהוּ שֶׁשּׁוֹטְפִים בּוֹ אֶת הַיָּדַיִם עִם מַיִם.', en: 'Find what you rub on your hands to wash them clean.', validIds: ['soap', 'sink'] },
+    { id: 'hc_towel', he: 'מְצָא בַּד רַךְ שֶׁמְּנַגְּבִים בּוֹ יָדַיִם אַחֲרֵי מִקְלַחַת.', en: 'Find a soft cloth used to dry off after washing.', validIds: ['towel'] },
+    { id: 'hc_laundry', he: 'מְצָא סַל לִבְגָדִים מְלֻכְלָכִים בַּאֲמְבַּטְיָה.', speakHe: 'מְצָא סַל לִבְגָדִים מְלוּכְלָכִים בָּאַמְבַּטְיָה', en: 'Find the basket for dirty clothes in the bathroom.', validIds: ['laundry_basket'] },
+
+    // ---------- SECTION 3: PLAYROOM & STUDY ----------
+    { id: 'hc_laptop', he: 'מְצָא מַכְשִׁיר עִם מָסָךְ וּמִקְלֶדֶת עַל שֻׁלְחַן הַכְּתִיבָה.', speakHe: 'מְצָא מַכְשִׁיר עִם מָסָךְ וּמִקְלֶדֶת עַל שׁוּלְחַן הַכְּתִיבָה', en: 'Find a computer with a screen and keyboard on the desk.', validIds: ['laptop'] },
+    { id: 'hc_globe', he: 'מְצָא כַּדּוּר עָגֹל שֶׁמַּרְאֶה אֶת כָּל הָעוֹלָם.', speakHe: 'מְצָא כַּדּוּר עָגוֹל שֶׁמַּרְאֶה אֶת כָּל הָעוֹלָם', en: 'Find a round model of Planet Earth.', validIds: ['globe'] },
+    { id: 'hc_guitar', he: 'מְצָא כְּלִי נְגִינָה עִם מֵיתָרִים שֶׁמְּנַגְּנִים בּוֹ מוּזִיקָה.', en: 'Find a musical instrument with strings.', validIds: ['guitar'] },
+    { id: 'hc_soccer', he: 'מְצָא כַּדּוּר שָׁחֹר וְלָבָן שֶׁבּוֹעֲטִים בָּרֶגֶל.', speakHe: 'מְצָא כַּדּוּר שָׁחוֹר וְלָבָן שֶׁבּוֹעֲטִים בָּרֶגֶל', en: 'Find a black-and-white ball that you kick.', validIds: ['soccer_ball'] },
+    { id: 'hc_read', he: 'מְצָא מַשֶּׁהוּ עִם דַּפִּים שֶׁקּוֹרְאִים בּוֹ סִפּוּרִים.', speakHe: 'מְצָא מַשֶּׁהוּ עִם דַּפִּים שֶׁקּוֹרְאִים בּוֹ סִיפּוּרִים', en: 'Find something with pages full of stories to read.', validIds: ['books', 'book_rabbit', 'bookshelf'] },
+    { id: 'hc_train', he: 'מְצָא צַעֲצוּעַ עִם גַּלְגַּלִּים שֶׁנּוֹסֵעַ עַל פַּסִּים.', en: 'Find a wooden toy on wheels that rides on tracks.', validIds: ['train'] },
+    { id: 'hc_blocks', he: 'מְצָא צַעֲצוּעִים צִבְעוֹנִיִּים שֶׁבּוֹנִים מֵהֶם מִגְדָּל.', en: 'Find colorful toy cubes used for building towers.', validIds: ['blocks'] },
+    { id: 'hc_backpack', he: 'מְצָא תִּיק שֶׁלּוֹקְחִים עַל הַגַּב לְבֵית הַסֵּפֶר.', en: 'Find the bag you carry on your back to school.', validIds: ['backpack'] },
+    { id: 'hc_pencils', he: 'מְצָא כֵּלִים בְּכוֹס עַל הַשֻּׁלְחָן שֶׁכּוֹתְבִים וּמְצַיְּרִים בָּהֶם.', speakHe: 'מְצָא כֵּלִים בְּכוֹס עַל הַשּׁוּלְחָן שֶׁכּוֹתְבִים וּמְצַיְּירִים בָּהֶם', en: 'Find tools in a cup used for writing and drawing.', validIds: ['pencils'] },
+
+    // ---------- SECTION 4: KITCHEN ----------
+    { id: 'hc_kettle', he: 'מְצָא כְּלִי שֶׁמַּרְתִּיחִים בּוֹ מַיִם חַמִּים לְתֵה.', en: 'Find what boils hot water for tea.', validIds: ['kettle'] },
+    { id: 'hc_cookware', he: 'מְצָא כְּלִי עַל הַתַּנּוּר שֶׁמְּבַשְּׁלִים אוֹ מְטַגְּנִים בּוֹ.', en: 'Find a pot or pan on top of the stove.', validIds: ['pot', 'frying_pan'] },
+    { id: 'hc_knife', he: 'מְצָא כְּלִי עַל הַשֻּׁלְחָן שֶׁחוֹתְכִים בּוֹ אֹכֶל.', speakHe: 'מְצָא כְּלִי עַל הַשּׁוּלְחָן שֶׁחוֹתְכִים בּוֹ אוֹכֶל', en: 'Find the utensil on the table used to cut food.', validIds: ['knife'] },
+    { id: 'hc_spoon', he: 'מְצָא כְּלִי עַל הַשֻּׁלְחָן שֶׁאוֹכְלִים בּוֹ מָרָק.', speakHe: 'מְצָא כְּלִי עַל הַשּׁוּלְחָן שֶׁאוֹכְלִים בּוֹ מָרָק', en: 'Find the utensil on the table used to eat soup.', validIds: ['spoon'] },
+    { id: 'hc_plate', he: 'מְצָא כְּלִי עָגֹל עַל הַשֻּׁלְחָן שֶׁשָּׂמִים עָלָיו אֹכֶל.', speakHe: 'מְצָא כְּלִי עָגוֹל עַל הַשּׁוּלְחָן שֶׁשָּׂמִים עָלָיו אוֹכֶל', en: 'Find a round dish on the table that holds your meal.', validIds: ['plates'] },
+    { id: 'hc_fridge', he: 'מְצָא אָרוֹן גָּדוֹל וְקַר בַּמִּטְבָּח שֶׁשּׁוֹמֵר עַל הָאֹכֶל.', speakHe: 'מְצָא אָרוֹן גָּדוֹל וְקַר בַּמִּטְבָּח שֶׁשּׁוֹמֵר עַל הָאוֹכֶל', en: 'Find the big cold appliance in the kitchen.', validIds: ['fridge'] },
+    { id: 'hc_heat_food', he: 'מְצָא מַכְשִׁיר בַּמִּטְבָּח שֶׁמְּחַמְּמִים אוֹ קוֹלִים בּוֹ לֶחֶם וְאֹכֶל.', speakHe: 'מְצָא מַכְשִׁיר בַּמִּטְבָּח שֶׁמְּחַמְּמִים אוֹ קוֹלִים בּוֹ לֶחֶם וְאוֹכֶל', en: 'Find a kitchen appliance that heats food or toasts bread.', validIds: ['toaster', 'microwave', 'stove'] },
+    { id: 'hc_broom', he: 'מְצָא כְּלִי בַּמִּטְבָּח שֶׁמְּנַקִּים בּוֹ אֶת הָרִצְפָּה.', en: 'Find the tool in the kitchen used to sweep the floor.', validIds: ['broom'] },
+    { id: 'hc_trash', he: 'מְצָא הֵיכָן זוֹרְקִים זֶבֶל בַּמִּטְבָּח.', en: 'Find where you throw away garbage in the kitchen.', validIds: ['trash_can'] },
+    { id: 'hc_chair', he: 'מְצָא רָהִיט שֶׁיּוֹשְׁבִים עָלָיו לְיַד שֻׁלְחָן.', speakHe: 'מְצָא רָהִיט שֶׁיּוֹשְׁבִים עָלָיו לְיַד שׁוּלְחָן', en: 'Find a chair you sit on at a table or desk.', validIds: ['kitchen_chair', 'desk_chair'] },
+
+    // ---------- SECTION 5: LIVING ROOM & ENTRY ----------
+    { id: 'hc_sofa', he: 'מְצָא רָהִיט רַךְ בַּסָּלוֹן שֶׁהָאַרְנָב יוֹשֵׁב עָלָיו.', en: 'Find the cozy couch in the living room where the rabbit is sitting.', validIds: ['sofa'] },
+    { id: 'hc_tv', he: 'מְצָא מָסָךְ גָּדוֹל בַּסָּלוֹן שֶׁצּוֹפִים בּוֹ בִּסְרָטִים.', en: 'Find the big screen in the living room for watching shows.', validIds: ['tv'] },
+    { id: 'hc_umbrella', he: 'מְצָא מַשֶּׁהוּ לְיַד הַדֶּלֶת שֶׁשּׁוֹמֵר עָלֶיךָ יָבֵשׁ בַּגֶּשֶׁם.', en: 'Find what keeps you dry in the rain near the front door.', validIds: ['umbrella'] },
+    { id: 'hc_keys', he: 'מְצָא מַשֶּׁהוּ מִמַּתֶּכֶת עַל הַקִּיר שֶׁפּוֹתֵחַ אֶת הַדֶּלֶת.', en: 'Find the metal items hanging by the door used to unlock it.', validIds: ['keys'] },
+    { id: 'hc_clock', he: 'מְצָא מַשֶּׁהוּ עָגֹל עַל קִיר הַסָּלוֹן שֶׁמַּרְאֶה אֶת הַשָּׁעָה.', speakHe: 'מְצָא מַשֶּׁהוּ עָגוֹל עַל קִיר הַסָּלוֹן שֶׁמַּרְאֶה אֶת הַשָּׁעָה', en: 'Find the round clock on the living room wall.', validIds: ['clock'] },
+    { id: 'hc_shoes', he: 'מְצָא מַה שֶּׁנּוֹעֲלִים עַל הָרַגְלַיִם לִפְנֵי שֶׁיּוֹצְאִים הַחוּצָה.', en: 'Find what you put on your feet by the door before going outside.', validIds: ['shoes'] },
+    { id: 'hc_door', he: 'מְצָא דַּרְכּוֹ נִכְנָסִים וְיוֹצְאִים מֵהַבַּיִת.', en: 'Find what you open to enter or leave the house.', validIds: ['door'] },
+    { id: 'hc_plant', he: 'מְצָא מַשֶּׁהוּ יָרֹק עִם עָלִים שֶׁצּוֹמֵחַ בְּעָצִיץ בַּסָּלוֹן.', speakHe: 'מְצָא מַשֶּׁהוּ יָרוֹק עִם עָלִים שֶׁצּוֹמֵחַ בְּעָצִיץ בַּסָּלוֹן', en: 'Find something green with leaves growing in a pot.', validIds: ['plant'] }
   ]
 });

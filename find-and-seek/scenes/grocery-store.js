@@ -112,5 +112,63 @@ window.FIND_SEEK_SCENES.push({
     { id: 'tree', he: 'עֵץ', def: 'הָעֵץ', en: 'Tree', cat: 'store', box: [8.2, 23.0, 5.1, 16.0] },
     { id: 'roof', he: 'גַּג', def: 'הַגַּג', en: 'Roof', cat: 'store', box: [0.0, 14.5, 5.2, 7.8] },
     { id: 'door', he: 'דֶּלֶת', def: 'הַדֶּלֶת', en: 'Door', cat: 'store', box: [2.2, 32.5, 2.2, 6.8] }
+  ],
+  clues: [
+    // ---------- SECTION 1: PRODUCE ----------
+    { id: 'gc_lemon', he: 'מְצָא פְּרִי צָהֹב וְחָמוּץ.', speakHe: 'מְצָא פְּרִי צָהוֹב וְחָמוּץ', en: 'Find a yellow, sour fruit.', validIds: ['lemon'] },
+    { id: 'gc_banana', he: 'מְצָא פְּרִי צָהֹב וְאָרֹךְ שֶׁמְּקַלְּפִים.', speakHe: 'מְצָא פְּרִי צָהוֹב וְאָרוֹךְ שֶׁמְּקַלְּפִים', en: 'Find a long yellow fruit that you peel.', validIds: ['banana'] },
+    { id: 'gc_apple', he: 'מְצָא פְּרִי עָגֹל וְאָדֹם שֶׁגָּדֵל עַל עֵץ.', speakHe: 'מְצָא פְּרִי עָגוֹל וְאָדוֹם שֶׁגָּדֵל עַל עֵץ', en: 'Find a round red fruit that grows on a tree.', validIds: ['apple'] },
+    { id: 'gc_strawberry', he: 'מְצָא פְּרִי קָטָן, אָדֹם וּמָתוֹק עִם נְקֻדּוֹת.', speakHe: 'מְצָא פְּרִי קָטָן, אָדוֹם וּמָתוֹק עִם נְקוּדּוֹת', en: 'Find a small, sweet red fruit with tiny seeds.', validIds: ['strawberry'] },
+    { id: 'gc_watermelon', he: 'מְצָא פְּרִי גָּדוֹל וְיָרֹק מִבַּחוּץ וְאָדֹם מִבִּפְנִים.', speakHe: 'מְצָא פְּרִי גָּדוֹל וְיָרוֹק מִבַּחוּץ וְאָדוֹם מִבִּפְנִים', en: 'Find a big fruit that is green outside and red inside.', validIds: ['watermelon'] },
+    { id: 'gc_grapes', he: 'מְצָא הַרְבֵּה פֵּרוֹת קְטַנִּים וּסְגֻלִּים בְּיַחַד.', speakHe: 'מְצָא הַרְבֵּה פֵּירוֹת קְטַנִּים וּסְגוּלִּים בְּיַחַד', en: 'Find a bunch of small purple fruits growing together.', validIds: ['grapes'] },
+    { id: 'gc_pineapple', he: 'מְצָא פְּרִי טְרוֹפִּי גָּדוֹל עִם כֶּתֶר יָרֹק.', speakHe: 'מְצָא פְּרִי טְרוֹפִּי גָּדוֹל עִם כֶּתֶר יָרוֹק', en: 'Find a prickly tropical fruit with a spiky green crown.', validIds: ['pineapple'] },
+    { id: 'gc_orange', he: 'מְצָא פְּרִי עָגֹל וְכָתֹם שֶׁעוֹשִׂים מִמֶּנּוּ מִיץ.', speakHe: 'מְצָא פְּרִי עָגוֹל וְכָתוֹם שֶׁעוֹשִׂים מִמֶּנּוּ מִיץ', en: 'Find a round orange fruit used to make juice.', validIds: ['orange'] },
+    { id: 'gc_pear', he: 'מְצָא פְּרִי יָרֹק וּמָתוֹק שֶׁרָחָב לְמַטָּה וְצַר לְמַעְלָה.', speakHe: 'מְצָא פְּרִי יָרוֹק וּמָתוֹק שֶׁרָחָב לְמַטָּה וְצַר לְמַעְלָה', en: 'Find a sweet green fruit that is wide at the bottom and narrow on top.', validIds: ['pear'] },
+    { id: 'gc_carrot', he: 'מְצָא יֶרֶק כָּתֹם וְאָרֹךְ שֶׁאַרְנָבִים אוֹהֲבִים.', speakHe: 'מְצָא יֶרֶק כָּתוֹם וְאָרוֹךְ שֶׁאַרְנָבִים אוֹהֲבִים', en: 'Find a long orange vegetable that rabbits love.', validIds: ['carrot'] },
+    { id: 'gc_green_veg', he: 'מְצָא יֶרֶק יָרֹק שֶׁשָּׂמִים בְּסָלָט.', speakHe: 'מְצָא יֶרֶק יָרוֹק שֶׁשָּׂמִים בְּסָלָט', en: 'Find a green vegetable you put in a salad.', validIds: ['cucumber', 'lettuce', 'broccoli'] },
+    { id: 'gc_tomato', he: 'מְצָא יֶרֶק עָגֹל וְאָדֹם לְסָלָט.', speakHe: 'מְצָא יֶרֶק עָגוֹל וְאָדוֹם לְסָלָט', en: 'Find a round red salad vegetable.', validIds: ['tomato'] },
+    { id: 'gc_corn', he: 'מְצָא יֶרֶק עִם הַרְבֵּה גַּרְעִינִים צְהֻבִּים.', speakHe: 'מְצָא יֶרֶק עִם הַרְבֵּה גַּרְעִינִים צְהוּבִּים', en: 'Find a vegetable covered in yellow kernels.', validIds: ['corn'] },
+    { id: 'gc_eggplant', he: 'מְצָא יֶרֶק סָגֹל וּמַבְרִיק.', speakHe: 'מְצָא יֶרֶק סָגוֹל וּמַבְרִיק', en: 'Find a shiny purple vegetable.', validIds: ['eggplant'] },
+    { id: 'gc_potato_onion', he: 'מְצָא יֶרֶק חוּם בַּסַּל שֶׁגָּדֵל בָּאֲדָמָה.', en: 'Find a brown vegetable in the basket that grows underground.', validIds: ['potato', 'onion'] },
+    { id: 'gc_mushroom', he: 'מְצָא מַשֶּׁהוּ קָטָן שֶׁנִּרְאֶה כְּמוֹ מִטְרִיָּה.', speakHe: 'מְצָא מַשֶּׁהוּ קָטָן שֶׁנִּרְאֶה כְּמוֹ מִטְרִיָּיה', en: 'Find a small food shaped like a little umbrella.', validIds: ['mushroom'] },
+
+    // ---------- SECTION 2: BAKERY ----------
+    { id: 'gc_bread', he: 'מְצָא מַאֲפֶה שֶׁחוֹתְכִים לִפְרוּסוֹת לְכָרִיךְ.', en: 'Find a baked loaf you slice to make a sandwich.', validIds: ['bread', 'baguette'] },
+    { id: 'gc_bagel', he: 'מְצָא מַאֲפֶה עָגֹל עִם חוֹר בָּאֶמְצַע.', speakHe: 'מְצָא מַאֲפֶה עָגוֹל עִם חוֹר בָּאֶמְצַע', en: 'Find a round baked bread with a hole in the middle.', validIds: ['bagel'] },
+    { id: 'gc_croissant', he: 'מְצָא מַאֲפֶה צָרְפָתִי בְּצוּרַת יָרֵחַ.', en: 'Find a flaky pastry shaped like a crescent moon.', validIds: ['croissant'] },
+    { id: 'gc_cake', he: 'מְצָא מַשֶּׁהוּ מָתוֹק לְיוֹם הֻלֶּדֶת עִם דֻּבְדְּבָן לְמַעְלָה.', speakHe: 'מְצָא מַשֶּׁהוּ מָתוֹק לְיוֹם הוּלֶּדֶת עִם דּוּבְדְּבָן לְמַעְלָה', en: 'Find a sweet birthday treat with a cherry on top.', validIds: ['cake', 'cherry'] },
+    { id: 'gc_cookie_pie', he: 'מְצָא קִנּוּחַ מָתוֹק וַאֲפוּי בַּתַּצּוּגָה.', speakHe: 'מְצָא קִינוּחַ מָתוֹק וַאֲפוּי בַּתַּצּוּגָה', en: 'Find a sweet baked dessert in the glass case.', validIds: ['cookie', 'pie', 'cake'] },
+    { id: 'gc_cheese', he: 'מְצָא אוֹכֶל צָהֹב שֶׁעוֹשִׂים מֵחָלָב וְעַכְבָּרִים אוֹהֲבִים.', speakHe: 'מְצָא אוֹכֶל צָהוֹב שֶׁעוֹשִׂים מֵחָלָב וְעַכְבָּרִים אוֹהֲבִים', en: 'Find a yellow dairy food that mice love.', validIds: ['cheese'] },
+    { id: 'gc_eggs', he: 'מְצָא דְּבָרִים שְׁבִירִים בְּקַרְטוֹן שֶׁבָּאִים מִתַּרְנְגֹלֶת.', speakHe: 'מְצָא דְּבָרִים שְׁבִירִים בְּקַרְטוֹן שֶׁבָּאִים מִתַּרְנְגוֹלֶת', en: 'Find fragile things in a carton that come from a hen.', validIds: ['eggs'] },
+
+    // ---------- SECTION 3: DAIRY & FRIDGE ----------
+    { id: 'gc_drink', he: 'מְצָא מַשֶּׁהוּ קַר בַּמְּקָרֵר שֶׁשּׁוֹתִים.', en: 'Find something cold in the fridge that you drink.', validIds: ['milk', 'juice', 'water'] },
+    { id: 'gc_milk', he: 'מְצָא מַשְׁקֶה לָבָן עִם צִיּוּר שֶׁל פָּרָה.', speakHe: 'מְצָא מַשְׁקֶה לָבָן עִם צִיוּר שֶׁל פָּרָה', en: 'Find a white drink with a picture of a cow.', validIds: ['milk'] },
+    { id: 'gc_ice_cream', he: 'מְצָא קִנּוּחַ קָפוּא וּמָתוֹק בְּגָבִיעַ.', speakHe: 'מְצָא קִינוּחַ קָפוּא וּמָתוֹק בְּגָבִיעַ', en: 'Find a sweet frozen treat in a cone.', validIds: ['ice_cream'] },
+    { id: 'gc_butter', he: 'מְצָא מַשֶּׁהוּ צָהֹב בַּמְּקָרֵר שֶׁמּוֹרְחִים עַל לֶחֶם.', speakHe: 'מְצָא מַשֶּׁהוּ צָהוֹב בַּמְּקָרֵר שֶׁמּוֹרְחִים עַל לֶחֶם', en: 'Find something yellow in the fridge that you spread on bread.', validIds: ['butter'] },
+    { id: 'gc_yogurt', he: 'מְצָא גָּבִיעַ קַר עִם צִיּוּר שֶׁל תּוּת.', speakHe: 'מְצָא גָּבִיעַ קַר עִם צִיוּר שֶׁל תּוּת', en: 'Find a cold dairy cup with a strawberry on it.', validIds: ['yogurt'] },
+    { id: 'gc_fridge', he: 'מְצָא אָרוֹן גָּדוֹל וְקַר שֶׁשּׁוֹמֵר עַל הָאֹכֶל טָרִי.', speakHe: 'מְצָא אָרוֹן גָּדוֹל וְקַר שֶׁשּׁוֹמֵר עַל הָאוֹכֶל טָרִי', en: 'Find the tall cold appliance that keeps food fresh.', validIds: ['fridge'] },
+
+    // ---------- SECTION 4: PANTRY SHELVES ----------
+    { id: 'gc_honey', he: 'מְצָא מַשֶּׁהוּ מָתוֹק וְזָהֹב שֶׁדְּבוֹרָה עוֹשָׂה.', speakHe: 'מְצָא מַשֶּׁהוּ מָתוֹק וְזָהוֹב שֶׁדְּבוֹרָה עוֹשָׂה', en: 'Find something sweet and golden made by bees.', validIds: ['honey'] },
+    { id: 'gc_jam', he: 'מְצָא צִנְצֶנֶת מְתוּקָה מִפֵּרוֹת לִמְרִיחָה עַל לֶחֶם.', speakHe: 'מְצָא צִנְצֶנֶת מְתוּקָה מִפֵּירוֹת לִמְרִיחָה עַל לֶחֶם', en: 'Find a jar of sweet fruit spread.', validIds: ['jam'] },
+    { id: 'gc_cereal', he: 'מְצָא קֻפְסָה שֶׁל אֲרוּחַת בֹּקֶר שֶׁאוֹכְלִים עִם חָלָב.', speakHe: 'מְצָא קוּפְסָה שֶׁל אֲרוּחַת בּוֹקֶר שֶׁאוֹכְלִים עִם חָלָב', en: 'Find a breakfast box you eat in a bowl with milk.', validIds: ['cereal'] },
+    { id: 'gc_baking', he: 'מְצָא מַשֶּׁהוּ לָבָן שֶׁצָּרִיךְ כְּדֵי לֶאֱפוֹת עוּגָה.', en: 'Find a white ingredient used for baking a cake.', validIds: ['flour', 'sugar'] },
+    { id: 'gc_oil', he: 'מְצָא בַּקְבּוּק יָרֹק לְבִשּׁוּל וּלְסָלָט.', speakHe: 'מְצָא בַּקְבּוּק יָרוֹק לְבִישּׁוּל וּלְסָלָט', en: 'Find a green bottle used for cooking and salad.', validIds: ['oil'] },
+    { id: 'gc_soup_pasta', he: 'מְצָא אוֹכֶל חַם שֶׁמְּבַשְּׁלִים בְּסִיר לַאֲרוּחָה.', en: 'Find a food on the shelf that you cook in a pot for dinner.', validIds: ['pasta', 'soup'] },
+    { id: 'gc_chocolate', he: 'מְצָא מַמְתָּק חוּם וּמָתוֹק.', en: 'Find a sweet brown candy bar.', validIds: ['chocolate'] },
+    { id: 'gc_pretzel', he: 'מְצָא חָטִיף מָלוּחַ וְקָלוּעַ עַל הַמַּדָּף הַתַּחְתּוֹן.', en: 'Find a twisted salty snack on the bottom shelf.', validIds: ['pretzel'] },
+
+    // ---------- SECTION 5: CHARACTERS & STORE ----------
+    { id: 'gc_rabbit', he: 'מְצָא חַיָּה עִם אָזְנַיִם אֲרֻכּוֹת שֶׁדּוֹחֶפֶת עֲגָלָה.', speakHe: 'מְצָא חַיָּה עִם אוֹזְנַיִם אֲרוּכּוֹת שֶׁדּוֹחֶפֶת עֲגָלָה', en: 'Find an animal with long ears pushing a cart.', validIds: ['rabbit'] },
+    { id: 'gc_bear', he: 'מְצָא אֶת הַמּוֹכֵר הַגָּדוֹל שֶׁלּוֹבֵשׁ סִינָר.', en: 'Find the big shopkeeper wearing an apron.', validIds: ['bear'] },
+    { id: 'gc_mouse', he: 'מְצָא חַיָּה קְטַנָּה עִם זָנָב אָרֹךְ וְסַל.', speakHe: 'מְצָא חַיָּה קְטַנָּה עִם זָנָב אָרוֹךְ וְסַל', en: 'Find a tiny animal with a long tail holding a basket.', validIds: ['mouse'] },
+    { id: 'gc_cat', he: 'מְצָא חַיָּה עִם שָׂפָם מֵאֲחוֹרֵי הַמַּאֲפִיָּה.', en: 'Find a whiskered animal behind the bakery counter.', validIds: ['cat'] },
+    { id: 'gc_clock', he: 'מְצָא מַשֶּׁהוּ עַל הַקִּיר שֶׁמַּרְאֶה מָה הַשָּׁעָה.', en: 'Find something on the wall that tells the time.', validIds: ['clock'] },
+    { id: 'gc_balloon', he: 'מְצָא מַשֶּׁהוּ אָדֹם שֶׁמְּרַחֵף בָּאֲוִיר עִם חוּט.', speakHe: 'מְצָא מַשֶּׁהוּ אָדוֹם שֶׁמְּרַחֵף בָּאֲווִיר עִם חוּט', en: 'Find something red floating in the air on a string.', validIds: ['balloon'] },
+    { id: 'gc_broom', he: 'מְצָא כְּלִי שֶׁמְּנַקִּים בּוֹ אֶת הָרִצְפָּה.', en: 'Find something used to sweep the floor.', validIds: ['broom'] },
+    { id: 'gc_pay', he: 'מְצָא מַשֶּׁהוּ שֶׁמִּשְׁתַּמְּשִׁים בּוֹ כְּדֵי לְשַׁלֵּם בַּחֲנוּת.', en: 'Find where you pay with coins at checkout.', validIds: ['cash_register', 'money'] },
+    { id: 'gc_carry', he: 'מְצָא מַשֶּׁהוּ שֶׁסּוֹחֲבִים בּוֹ אֶת הַקְּנִיּוֹת.', speakHe: 'מְצָא מַשֶּׁהוּ שֶׁסּוֹחֲבִים בּוֹ אֶת הַקְּנִיוֹת', en: 'Find something used to carry groceries.', validIds: ['cart', 'basket', 'grocery_bag'] },
+    { id: 'gc_scale', he: 'מְצָא מַכְשִׁיר שֶׁבּוֹדֵק כַּמָּה הַפֵּרוֹת שׁוֹקְלִים.', speakHe: 'מְצָא מַכְשִׁיר שֶׁבּוֹדֵק כַּמָּה הַפֵּירוֹת שׁוֹקְלִים', en: 'Find the tool that weighs fruits and vegetables.', validIds: ['scale'] }
   ]
 });

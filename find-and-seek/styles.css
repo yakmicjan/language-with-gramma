@@ -533,20 +533,26 @@ button {
 
 .modes-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
 }
 .mode-btn {
+  grid-column: span 2;
   border: 1.5px solid var(--line);
   background: #fff;
   color: var(--ink);
   border-radius: 999px;
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 8px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
   transition: background .15s, color .15s, border-color .15s;
+}
+.mode-btn.bonus {
+  grid-column: span 3;
+  background: var(--paper);
+  border-color: #c8beaa;
 }
 .mode-btn.active {
   background: var(--green);
@@ -581,6 +587,12 @@ button {
   max-width: 100%;
   white-space: normal;
   word-break: keep-all;
+}
+.prompt-he .detective-clue {
+  display: block;
+  font-size: 23px;
+  line-height: 1.32;
+  color: var(--ink);
 }
 .prompt-en {
   font-size: 15px;
@@ -650,6 +662,18 @@ button {
 }
 .stat-chip.score { background: #eaf5f1; border-color: #b7dfd2; color: var(--green); }
 .stat-chip.round { background: var(--honey-bg); border-color: var(--honey); color: #7c4d00; }
+.stat-chip.timer {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+  font-variant-numeric: tabular-nums;
+}
+.stat-chip.timer.urgent {
+  background: #ffe4e6;
+  border-color: #fb7185;
+  color: #be123c;
+  animation: pulseRing .75s ease-in-out infinite;
+}
 
 .panel-btns {
   display: flex;
@@ -865,6 +889,22 @@ button {
     gap: 7px;
   }
 
+  .modes-grid {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .modes-grid::-webkit-scrollbar { display: none; }
+  .modes-grid .mode-btn {
+    flex: 1 0 auto;
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
   .prompt-card {
     padding: 8px 12px;
     border-radius: 16px;
@@ -875,6 +915,7 @@ button {
     gap: 4px 10px;
   }
   .prompt-he { font-size: 24px; min-height: 0; }
+  .prompt-he .detective-clue { font-size: 18px; line-height: 1.25; }
   .prompt-en { font-size: 13px; min-height: 0; }
   .say-btn {
     width: 54px;

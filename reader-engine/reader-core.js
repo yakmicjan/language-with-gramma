@@ -359,7 +359,8 @@
             const t = lexEngine.resolveTarget(c.targetId, c.senseId);
             const preEn = (c.clitics && c.clitics.length) ? c.clitics.map((x) => x.en).join('') : '';
             const gloss = t ? (preEn + t.tooltipGloss) : 'Hebrew term';
-            html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? `<span dir="rtl">${raw}</span>: ` : ''}${gloss}${badge}</div>`;
+            const langBadge = (t && t.language === 'aramaic') ? ' <span class="re-tip-badge">Aram.</span>' : '';
+            html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? `<span dir="rtl">${raw}</span>: ` : ''}${gloss}${langBadge}${badge}</div>`;
             if (showRoot && t && t.root) {
               html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${t.root.display}</strong></div>`;
             } else if (c.clitics && c.clitics.length) {
@@ -367,10 +368,15 @@
               html += `<div class="re-tip-root">${bd} + ${t ? t.headword : ''}</div>`;
             }
           } else {
+            const hasAram = list.some((c) => {
+              const t = lexEngine.resolveTarget(c.targetId, c.senseId);
+              return (t && t.language === 'aramaic') || c.language === 'aramaic';
+            });
             list.slice(0, 3).forEach((c, idx) => {
               const t = lexEngine.resolveTarget(c.targetId, c.senseId);
               if (!t) return;
-              html += `<div class="re-tip-sub"><strong>${idx + 1}.</strong> <span dir="rtl">${t.headword}</span> — ${t.tooltipGloss}</div>`;
+              const langTag = hasAram ? ` <span class="re-tip-badge">${t.language === 'aramaic' ? 'Aram.' : 'Heb.'}</span>` : '';
+              html += `<div class="re-tip-sub"><strong>${idx + 1}.</strong> <span dir="rtl">${t.headword}</span>${langTag} — ${t.tooltipGloss}</div>`;
             });
             if (badge) html += `<div class="re-tip-root">${badge}</div>`;
           }
@@ -876,6 +882,8 @@
         });
         mergedScenes[sid] = {
           turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+          bestBlitz: Math.max(Number(sa.bestBlitz) || 0, Number(sb.bestBlitz) || 0),
+          bestStreak: Math.max(Number(sa.bestStreak) || 0, Number(sb.bestStreak) || 0),
           words: wordsOut
         };
       });

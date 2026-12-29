@@ -109,11 +109,13 @@
 
       <!-- Right Sidebar Panel (Desktop) / Compact Bottom Tray (Phone) -->
       <aside class="control-panel" id="promptBar" aria-label="Game Controls">
-        <!-- Mode Buttons (2x2 on desktop, single row on phone) -->
+        <!-- Mode Buttons (3+2 grid on desktop, single compact row on phone) -->
         <div class="modes-grid" role="tablist" aria-label="Game Mode">
           <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
           <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
           <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
+          <button class="mode-btn bonus" id="modeDetectiveBtn" type="button" title="Word Detective — Hebrew Clues">🕵️ Clues</button>
+          <button class="mode-btn bonus" id="modeBlitzBtn" type="button" title="45-Second Speed Blitz">⚡ Blitz</button>
         </div>
 
         <!-- Main Prompt Card -->
@@ -161,6 +163,32 @@
             <button class="action-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
           </div>
         </div>
+
+        <!-- Word Detective Mode Actions -->
+        <div class="panel-actions detective-controls" id="detectiveControls" style="display:none;">
+          <div class="panel-stats">
+            <span class="stat-chip round" id="detectiveRoundChip">1/8</span>
+            <span class="stat-chip score" id="detectiveScoreChip">🕵️ 0</span>
+          </div>
+          <div class="panel-btns">
+            <button class="action-btn" id="detectiveEnBtn" type="button" title="Hear &amp; show English clue">🌐 English</button>
+            <button class="action-btn hint" id="detectiveHintBtn" type="button" title="Spotlight a matching item">💡 Spot</button>
+            <button class="action-btn" id="detectiveNewBtn" type="button" title="New clues">🔄</button>
+          </div>
+        </div>
+
+        <!-- Speed Blitz (45s) Mode Actions -->
+        <div class="panel-actions blitz-controls" id="blitzControls" style="display:none;">
+          <div class="panel-stats">
+            <span class="stat-chip timer" id="blitzTimerChip">⏱ 0:45</span>
+            <span class="stat-chip round" id="blitzScoreChip">⚡ 0</span>
+            <span class="stat-chip score" id="blitzStreakChip">🔥 0</span>
+          </div>
+          <div class="panel-btns">
+            <button class="action-btn" id="blitzRestartBtn" type="button">🔄 Restart</button>
+            <button class="action-btn" id="blitzStopBtn" type="button">⏹ Finish</button>
+          </div>
+        </div>
       </aside>
     </div>
   </div>
@@ -177,6 +205,8 @@
           <button class="pill-btn active" id="mModeSeekBtn" type="button">🎯 Find</button>
           <button class="pill-btn" id="mModeExploreBtn" type="button">🧭 Explore</button>
           <button class="pill-btn" id="mModeSpeakBtn" type="button">🎤 Speak</button>
+          <button class="pill-btn" id="mModeDetectiveBtn" type="button">🕵️ Word Detective</button>
+          <button class="pill-btn" id="mModeBlitzBtn" type="button">⚡ 45s Speed Blitz</button>
         </div>
         <div class="opt-row" style="margin-top:8px;">
           <button class="pill-btn" id="mOpenBookBtn" type="button">📒 Word Book &amp; 🏆 Badges</button>
@@ -224,7 +254,7 @@
   <div class="modal" id="winModal">
     <div class="mcard" style="text-align:center;">
       <button class="close-x" id="winClose" type="button">✕</button>
-      <h2>כָּל הַכָּבוֹד! Great Job!</h2>
+      <h2 id="winTitle">כָּל הַכָּבוֹד! Great Job!</h2>
       <div class="win-stars" id="winStars">⭐⭐⭐</div>
       <div class="win-stats" id="winStats"></div>
       <div class="win-actions">
