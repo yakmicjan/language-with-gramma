@@ -962,6 +962,90 @@ button {
   .mode-btn { min-height: 38px; font-size: 13px; padding: 0 4px; }
 }
 
+/* ==================== PHONE LANDSCAPE (short wide screens) ==================== */
+@media (orientation: landscape) and (max-height: 520px) {
+  .hybrid-game {
+    grid-template:
+      "head head" auto
+      "world panel" minmax(0, 1fr)
+      / minmax(0, 1fr) 216px;
+  }
+
+  .game-header {
+    padding: 4px max(10px, env(safe-area-inset-right)) 4px max(10px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+  .title-wrap h1 { font-size: 15px; }
+  .title-wrap .sub { display: none; }
+  .nav-circle { width: 32px; height: 32px; font-size: 15px; }
+  .stars-pill, .section-hud-pill, .top-btn {
+    min-height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .section-chips-bar { display: none; }
+
+  .world-stage {
+    padding: 4px 4px max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  }
+  .stage-scroll, .scene-img { border-radius: 10px; }
+  .zoom-bar { right: 8px; bottom: 8px; padding: 1px 4px; }
+  .zoom-btn { width: 26px; height: 26px; font-size: 14px; }
+  .zoom-val { font-size: 10px; min-width: 30px; }
+
+  .control-panel {
+    padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 8px;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    overflow-x: visible;
+    gap: 4px;
+    order: 0;
+  }
+  .modes-grid .mode-btn,
+  .mode-btn {
+    min-height: 30px;
+    padding: 0 4px;
+    font-size: 11px;
+  }
+  .prompt-card {
+    padding: 7px 8px;
+    border-radius: 14px;
+    gap: 4px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+  }
+  .prompt-he {
+    font-size: 19px;
+    min-height: 0;
+    line-height: 1.18;
+  }
+  .prompt-he .detective-clue { font-size: 15px; line-height: 1.22; }
+  .prompt-en { font-size: 12px; min-height: 0; }
+  .say-btn {
+    width: 100%;
+    height: auto;
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .say-btn span { display: inline; }
+  .panel-msg { font-size: 11px; min-height: 0; }
+  .panel-actions {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .panel-stats { gap: 4px; justify-content: center; }
+  .stat-chip { padding: 3px 8px; font-size: 11px; }
+  .panel-btns { gap: 5px; width: 100%; }
+  .action-btn { min-height: 32px; padding: 0 8px; font-size: 12px; flex: 1; }
+  .mic-btn { min-height: 34px; font-size: 12px; }
+}
+
 /* ==================== MODALS ==================== */
 .modal {
   position: fixed;
