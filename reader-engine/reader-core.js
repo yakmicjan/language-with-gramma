@@ -213,9 +213,10 @@
     setTimeout(next, 45);
   }
 
-  // --- Universal 150ms Hover-to-Translate Engine ---
-  function wrapHebrewTokensInElement(rootEl) {
+  // --- Universal Hover-to-Translate Engine ---
+  function wrapHebrewTokensInElement(rootEl, opts) {
     if (!rootEl) return;
+    const lexEngine = opts && opts.lexicalEngine;
     const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         if (!node.nodeValue || !/[\u0590-\u05FF]/.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
@@ -237,7 +238,25 @@
     const dictApi = window.ReaderEngine && window.ReaderEngine.dict;
 
     function tagPhraseTokens(tokenEls) {
-      if (!phrasesApi || tokenEls.length < 2) return;
+      if (tokenEls.length < 2) return;
+      if (lexEngine) {
+        const spans = lexEngine.analyzePhrases(tokenEls.map((el) => el.dataset.vocal || el.textContent));
+        spans.forEach((sp) => {
+          phraseSeq += 1;
+          const pid = `ph-${phraseSeq}`;
+          for (let k = sp.start; k <= sp.end; k++) {
+            const el = tokenEls[k];
+            el.classList.add('hw-phrase');
+            el.dataset.phraseId = pid;
+            el.dataset.phraseKey = sp.phraseId;
+            el.dataset.phraseText = sp.text;
+            el.dataset.phraseVocal = sp.text;
+            el.dataset.phraseEn = sp.meaning;
+          }
+        });
+        return;
+      }
+      if (!phrasesApi) return;
       const spans = phrasesApi.findPhraseSpans(tokenEls.map((el) => el.textContent), dictApi);
       spans.forEach((sp) => {
         phraseSeq += 1;
@@ -261,6 +280,7 @@
           const span = document.createElement('span');
           span.className = 'hw-tok';
           span.textContent = part;
+          span.dataset.vocal = part;
           frag.appendChild(span);
           created.push(span);
         } else {
@@ -297,35 +317,90 @@
     }
 
     function showFor(el) {
-      const raw = el.dataset.word || el.textContent || '';
-      const dict = window.ReaderEngine && window.ReaderEngine.dict;
-      const roots = window.ReaderEngine && window.ReaderEngine.roots;
-      if (!dict) return;
-
-      const info = dict.lookupFull(raw, opts.extraVocab ? opts.extraVocab() : null);
+      const raw = el.dataset.vocal || el.dataset.word || el.textContent || '';
+      const lexEngine = opts.lexicalEngine || null;
       const showRoot = opts.getDepth ? opts.getDepth() === 'root' : true;
-      const vf = showRoot && roots ? roots.lookupVerbFamily(raw) : null;
       const phraseEn = el.dataset && el.dataset.phraseEn;
       const phraseText = el.dataset && el.dataset.phraseText;
-
-      if (!info && !vf && !phraseEn) return;
-
-      clearPhraseActive();
-      if (el.dataset && el.dataset.phraseId) {
-        document.querySelectorAll(`.hw-tok[data-phrase-id="${el.dataset.phraseId}"]`).forEach((p) => p.classList.add('hw-phrase-active'));
-      }
-
       let html = '';
-      if (phraseEn) {
-        html += `<div class="re-tip-phrase"><span class="re-tip-ph-he" dir="rtl">${phraseText}</span> — ${phraseEn}</div>`;
-      }
-      if (info && info.meaning) {
-        html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? raw + ': ' : ''}${info.meaning}</div>`;
-      }
-      if (vf) {
-        html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${vf.root}</strong> (${vf.meaning})</div>`;
-      } else if (info && info.prefixHint) {
-        html += `<div class="re-tip-root">${info.prefixHint}</div>`;
+
+      if (lexEngine) {
+        const ctx = (el.dataset && el.dataset.bookId) ? {
+          bookId: el.dataset.bookId,
+          chapter: Number(el.dataset.chapter),
+          halachahIdx: Number(el.dataset.halIdx),
+          occurrence: Number(el.dataset.occ) || 1
+        } : null;
+        const res = lexEngine.analyzeWord(raw, ctx);
+        clearPhraseActive();
+        if (el.dataset && el.dataset.phraseId) {
+          document.querySelectorAll(`.hw-tok[data-phrase-id="${el.dataset.phraseId}"]`).forEach((p) => p.classList.add('hw-phrase-active'));
+        }
+        if (phraseEn) {
+          html += `<div class="re-tip-phrase"><span class="re-tip-ph-he" dir="rtl">${phraseText}</span> — ${phraseEn}</div>`;
+        }
+        if (res.confidence === 'unresolved' || !res.candidates.length) {
+          if (!phraseEn) html += `<div class="re-tip-en" style="opacity:.85">Unresolved Hebrew term</div>`;
+        } else if (res.isMaqafCompound && res.parts && res.parts.length > 1 && res.candidates[0] && !res.candidates[0].targetId.startsWith('phrase.')) {
+          const partLines = res.parts.map((pr) => {
+            const pc = pr.candidates[0];
+            const pt = pc ? lexEngine.resolveTarget(pc.targetId, pc.senseId) : null;
+            return `<div class="re-tip-sub"><span dir="rtl">${pr.observedForm}</span>: ${pt ? pt.tooltipGloss : 'unresolved'}</div>`;
+          });
+          html += partLines.join('');
+        } else {
+          const primaryCands = res.candidates.filter((c) => !c.isSecondarySplit);
+          const list = primaryCands.length ? primaryCands : res.candidates;
+          const badge = res.confidence === 'estimated'
+            ? ' <span class="re-tip-badge">≈ estimated</span>'
+            : (res.senseResolution === 'passage-annotated' ? ' <span class="re-tip-badge ok">★ in passage</span>' : '');
+          if (list.length === 1) {
+            const c = list[0];
+            const t = lexEngine.resolveTarget(c.targetId, c.senseId);
+            const preEn = (c.clitics && c.clitics.length) ? c.clitics.map((x) => x.en).join('') : '';
+            const gloss = t ? (preEn + t.tooltipGloss) : 'Hebrew term';
+            html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? `<span dir="rtl">${raw}</span>: ` : ''}${gloss}${badge}</div>`;
+            if (showRoot && t && t.root) {
+              html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${t.root.display}</strong></div>`;
+            } else if (c.clitics && c.clitics.length) {
+              const bd = c.clitics.map((x) => `${x.form} (${x.label})`).join(' + ');
+              html += `<div class="re-tip-root">${bd} + ${t ? t.headword : ''}</div>`;
+            }
+          } else {
+            list.slice(0, 3).forEach((c, idx) => {
+              const t = lexEngine.resolveTarget(c.targetId, c.senseId);
+              if (!t) return;
+              html += `<div class="re-tip-sub"><strong>${idx + 1}.</strong> <span dir="rtl">${t.headword}</span> — ${t.tooltipGloss}</div>`;
+            });
+            if (badge) html += `<div class="re-tip-root">${badge}</div>`;
+          }
+        }
+      } else {
+        const dict = window.ReaderEngine && window.ReaderEngine.dict;
+        const roots = window.ReaderEngine && window.ReaderEngine.roots;
+        if (!dict) return;
+
+        const info = dict.lookupFull(raw, opts.extraVocab ? opts.extraVocab() : null);
+        const vf = showRoot && roots ? roots.lookupVerbFamily(raw) : null;
+
+        if (!info && !vf && !phraseEn) return;
+
+        clearPhraseActive();
+        if (el.dataset && el.dataset.phraseId) {
+          document.querySelectorAll(`.hw-tok[data-phrase-id="${el.dataset.phraseId}"]`).forEach((p) => p.classList.add('hw-phrase-active'));
+        }
+
+        if (phraseEn) {
+          html += `<div class="re-tip-phrase"><span class="re-tip-ph-he" dir="rtl">${phraseText}</span> — ${phraseEn}</div>`;
+        }
+        if (info && info.meaning) {
+          html += `<div class="${phraseEn ? 're-tip-sub' : 're-tip-en'}">${phraseEn ? raw + ': ' : ''}${info.meaning}</div>`;
+        }
+        if (vf) {
+          html += `<div class="re-tip-root">שׁוֹרֶשׁ: <strong>${vf.root}</strong> (${vf.meaning})</div>`;
+        } else if (info && info.prefixHint) {
+          html += `<div class="re-tip-root">${info.prefixHint}</div>`;
+        }
       }
       if (!html) return;
 
@@ -397,35 +472,60 @@
     document.addEventListener('scroll', hide, true);
     document.addEventListener('mousedown', hide, true);
 
-    return { hide, wrap: wrapHebrewTokensInElement };
+    return {
+      hide,
+      wrap: (el) => wrapHebrewTokensInElement(el, { lexicalEngine: opts.lexicalEngine || null })
+    };
   }
 
-  // --- Spaced-Repetition Flashcards (SM-2 Light) ---
+  // --- Spaced-Repetition Flashcards (SM-2) ---
   function rateFlashcard(card, rating) {
     const now = Date.now();
     const dayMs = 24 * 60 * 60 * 1000;
-    const prevInterval = Number(card.intervalDays) || 0;
+    const prevSrs = card.srs || {};
+    const prevInterval = Number(prevSrs.intervalDays != null ? prevSrs.intervalDays : card.intervalDays) || 0;
+    let reps = Number(prevSrs.repetitions != null ? prevSrs.repetitions : card.reps) || 0;
+    let ef = Number(prevSrs.easeFactor) || 2.5;
     let nextDays = 1;
+
     if (rating === 'hard') {
-      nextDays = 0; // review again right away / today
-      card.reps = 0;
+      nextDays = 0;
+      reps = 0;
+      ef = Math.max(1.3, ef - 0.2);
     } else if (rating === 'good') {
-      card.reps = (card.reps || 0) + 1;
-      nextDays = prevInterval <= 0 ? 1 : Math.round(prevInterval * 2);
+      reps += 1;
+      nextDays = reps === 1 ? 1 : (reps === 2 ? 3 : Math.round(prevInterval * ef));
     } else if (rating === 'easy') {
-      card.reps = (card.reps || 0) + 1;
-      nextDays = prevInterval <= 0 ? 4 : Math.round(prevInterval * 2.8);
+      reps += 1;
+      ef = Math.min(3.0, ef + 0.15);
+      nextDays = reps === 1 ? 4 : Math.round(Math.max(1, prevInterval) * ef * 1.2);
     }
+
+    const dueAt = rating === 'hard' ? now + 5 * 60 * 1000 : now + nextDays * dayMs;
+    card.srs = {
+      algorithm: 'sm2',
+      repetitions: reps,
+      easeFactor: Math.round(ef * 100) / 100,
+      intervalDays: nextDays,
+      dueAt,
+      lastReviewedAt: now
+    };
+    card.reps = reps;
     card.intervalDays = nextDays;
-    card.dueAt = rating === 'hard' ? now + 5 * 60 * 1000 : now + nextDays * dayMs;
+    card.dueAt = dueAt;
     card.lastRating = rating;
-    card.updatedAt = new Date(now).toISOString();
+    card.updatedAt = now;
     return card;
   }
 
   function isCardDue(card) {
-    if (!card || !card.dueAt) return true;
-    return Date.now() >= card.dueAt;
+    if (!card) return false;
+    const delTs = Number(card.deletedAt) || Date.parse(card.deletedAt || '') || 0;
+    const addTs = Number(card.addedAt) || Date.parse(card.addedAt || '') || 0;
+    if (delTs > addTs) return false;
+    const due = (card.srs && card.srs.dueAt) || card.dueAt;
+    if (!due) return true;
+    return Date.now() >= Number(due);
   }
 
   // --- Shared Simple No-Password Profiles (Add, Rename, Delete) ---
@@ -570,23 +670,63 @@
     return Array.from(new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])]));
   }
 
+  function numTs(v) {
+    if (!v) return 0;
+    if (typeof v === 'number') return v;
+    const t = Date.parse(v);
+    return Number.isNaN(t) ? 0 : t;
+  }
+
+  function capEncounters(a, b) {
+    const all = (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []);
+    const seen = Object.create(null);
+    const out = [];
+    for (let i = all.length - 1; i >= 0; i--) {
+      const e = all[i];
+      if (!e || !e.form) continue;
+      const k = `${e.form}|${e.bookId || ''}|${e.chapter || ''}|${e.halachahIdx != null ? e.halachahIdx : ''}`;
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.unshift(e);
+      if (out.length >= 10) break;
+    }
+    return out;
+  }
+
   function mergeFlashcardDecks(localDeck, incomingDeck) {
     const map = Object.create(null);
+    const idOf = (c) => c && (c.cardId || c.id);
     (Array.isArray(localDeck) ? localDeck : []).forEach((c) => {
-      if (c && c.id) map[c.id] = Object.assign({}, c);
+      const id = idOf(c);
+      if (id) map[id] = Object.assign({}, c);
     });
     (Array.isArray(incomingDeck) ? incomingDeck : []).forEach((inc) => {
-      if (!inc || !inc.id) return;
-      const cur = map[inc.id];
+      const id = idOf(inc);
+      if (!id) return;
+      const cur = map[id];
       if (!cur) {
-        map[inc.id] = Object.assign({}, inc);
+        map[id] = Object.assign({}, inc);
         return;
       }
-      const curT = tsVal(cur.updatedAt || cur.addedAt) || Number(cur.dueAt) || 0;
-      const incT = tsVal(inc.updatedAt || inc.addedAt) || Number(inc.dueAt) || 0;
-      if (incT > curT || ((inc.reps || 0) > (cur.reps || 0) && incT === curT)) {
-        map[inc.id] = Object.assign({}, cur, inc);
-      }
+      // Deletion tombstone rule (Spec Section 7.3):
+      // ONLY a newer addedAt (deliberate re-add) can undo deletedAt!
+      // An offline review (newer lastReviewedAt) can NEVER resurrect a deleted card.
+      const maxAdd = Math.max(numTs(cur.addedAt), numTs(inc.addedAt));
+      const maxDel = Math.max(numTs(cur.deletedAt), numTs(inc.deletedAt));
+
+      const curRev = (cur.srs && numTs(cur.srs.lastReviewedAt)) || numTs(cur.updatedAt) || Number(cur.dueAt) || 0;
+      const incRev = (inc.srs && numTs(inc.srs.lastReviewedAt)) || numTs(inc.updatedAt) || Number(inc.dueAt) || 0;
+      const pick = (incRev > curRev || ((inc.reps || 0) > (cur.reps || 0) && incRev === curRev)) ? inc : cur;
+
+      map[id] = Object.assign({}, cur, pick, {
+        id,
+        cardId: cur.cardId || inc.cardId || id,
+        addedAt: maxAdd || cur.addedAt || inc.addedAt || Date.now(),
+        updatedAt: Math.max(numTs(cur.updatedAt), numTs(inc.updatedAt)) || Date.now(),
+        deletedAt: maxDel > maxAdd ? maxDel : null,
+        senseIds: unionStrings(cur.senseIds, inc.senseIds),
+        encounters: capEncounters(cur.encounters, inc.encounters)
+      });
     });
     return Object.keys(map).map((k) => map[k]);
   }
@@ -706,6 +846,43 @@
         });
         merged.findSeekMastery[sid] = out;
       });
+    }
+
+    // Find & Seek v2 per-word mastery & turn progression (consistent additive merge across devices)
+    const locV2 = (loc.findSeekV2 && typeof loc.findSeekV2 === 'object') ? loc.findSeekV2 : null;
+    const incV2 = (inc.findSeekV2 && typeof inc.findSeekV2 === 'object') ? inc.findSeekV2 : null;
+    if (locV2 || incV2) {
+      const aScenes = (locV2 && locV2.scenes && typeof locV2.scenes === 'object') ? locV2.scenes : {};
+      const bScenes = (incV2 && incV2.scenes && typeof incV2.scenes === 'object') ? incV2.scenes : {};
+      const mergedScenes = {};
+      unionStrings(Object.keys(aScenes), Object.keys(bScenes)).forEach((sid) => {
+        const sa = aScenes[sid] || {};
+        const sb = bScenes[sid] || {};
+        const wa = (sa.words && typeof sa.words === 'object') ? sa.words : {};
+        const wb = (sb.words && typeof sb.words === 'object') ? sb.words : {};
+        const wordsOut = {};
+        unionStrings(Object.keys(wa), Object.keys(wb)).forEach((wid) => {
+          const x = wa[wid] || {};
+          const y = wb[wid] || {};
+          const sA = Number(x.stars) || 0;
+          const sB = Number(y.stars) || 0;
+          const bestStars = Math.min(3, Math.max(sA, sB));
+          wordsOut[wid] = {
+            discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestStars > 0 ? 1 : 0),
+            stars: bestStars,
+            lastTurn: Math.max(Number(x.lastTurn) || 0, Number(y.lastTurn) || 0),
+            needsReview: sA !== sB ? false : Boolean(x.needsReview || y.needsReview)
+          };
+        });
+        mergedScenes[sid] = {
+          turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+          words: wordsOut
+        };
+      });
+      merged.findSeekV2 = {
+        scenes: mergedScenes,
+        parentUnlockAll: Boolean((locV2 && locV2.parentUnlockAll) || (incV2 && incV2.parentUnlockAll))
+      };
     }
 
     return merged;
@@ -869,6 +1046,8 @@
     setFamilyCode,
     buildFamilyBackupObject,
     downloadFamilyBackup,
-    importAndMergeFamilyBackup
+    importAndMergeFamilyBackup,
+    mergeTwoProfiles,
+    mergeFlashcardDecks
   };
 })();

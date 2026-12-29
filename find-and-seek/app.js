@@ -72,6 +72,8 @@
   const hubPlayerChip = $('hubPlayerChip');
   const hubBookBtn = $('hubBookBtn');
   const hubMenuBtn = $('hubMenuBtn');
+  const hubTotalStars = $('hubTotalStars');
+  const sceneStarPill = $('sceneStarPill');
   const backToMapBtn = $('backToMapBtn');
   const sceneTitleBar = $('sceneTitleBar');
   const winMapBtn = $('winMapBtn');
@@ -106,114 +108,147 @@
   let lastUnlockedWave = 1;
   let lastBadgeIds = new Set();
 
-  // ---------- Profile-scoped storage ----------
-  function getProfileKey() {
+  // ---------- Phase 4: Clean v2 Star Storage & Family Cloud Sync ----------
+  const SPACE_TURNS = 6;
+
+  function getActiveProfileId() {
     try {
       const core = window.ReaderEngine && window.ReaderEngine.core;
       if (core) {
         const profiles = core.loadProfiles();
-        const pid = core.getActiveProfileId(profiles) || 'default';
-        return `lwg_findseek_${scene.id}_${pid}`;
+        return core.getActiveProfileId(profiles) || 'default';
       }
     } catch (e) {}
-    return `lwg_findseek_${scene.id}_default`;
+    return 'default';
   }
 
-  function loadDiscovered() {
-    const merged = new Set();
-    // 1) Legacy local-only key (backwards compatible)
-    try {
-      const raw = JSON.parse(localStorage.getItem(getProfileKey()) || '[]');
-      if (Array.isArray(raw)) raw.forEach((id) => merged.add(id));
-    } catch (e) {}
-    // 2) Profile-attached synced progress (cross-device via Family Code)
-    try {
-      const core = window.ReaderEngine && window.ReaderEngine.core;
-      if (core) {
-        const profiles = core.loadProfiles();
-        const pid = core.getActiveProfileId(profiles);
-        const prof = profiles.find((p) => p.id === pid);
-        const arr = prof && prof.findSeek && prof.findSeek[scene.id];
-        if (Array.isArray(arr)) arr.forEach((id) => merged.add(id));
-      }
-    } catch (e) {}
-    return merged;
+  function getV2LocalKey() {
+    return `lwg_findseek_v2_${getActiveProfileId()}`;
   }
 
-  function saveDiscovered(set) {
-    const arr = Array.from(set);
-    // 1) Keep localStorage key updated
-    try {
-      localStorage.setItem(getProfileKey(), JSON.stringify(arr));
-    } catch (e) {}
-    // 2) Save inside active profile so Family Cloud Sync merges across devices
-    try {
-      const core = window.ReaderEngine && window.ReaderEngine.core;
-      if (core) {
-        const profiles = core.loadProfiles();
-        const pid = core.getActiveProfileId(profiles);
-        const idx = profiles.findIndex((p) => p.id === pid);
-        if (idx >= 0) {
-          if (!profiles[idx].findSeek || typeof profiles[idx].findSeek !== 'object') {
-            profiles[idx].findSeek = {};
-          }
-          profiles[idx].findSeek[scene.id] = arr;
-          core.saveProfiles(profiles);
-        }
-      }
-    } catch (e) {}
-  }
-
-  let discovered = loadDiscovered();
-
-  function getMasteryKey() {
-    return getProfileKey() + '_mastery';
-  }
-
-  function loadMastery() {
-    const out = {};
-    try {
-      const raw = JSON.parse(localStorage.getItem(getMasteryKey()) || '{}');
-      if (raw && typeof raw === 'object') {
-        Object.keys(raw).forEach((k) => { out[k] = Number(raw[k]) || 0; });
-      }
-    } catch (e) {}
-    try {
-      const core = window.ReaderEngine && window.ReaderEngine.core;
-      if (core) {
-        const profiles = core.loadProfiles();
-        const pid = core.getActiveProfileId(profiles);
-        const prof = profiles.find((p) => p.id === pid);
-        const map = prof && prof.findSeekMastery && prof.findSeekMastery[scene.id];
-        if (map && typeof map === 'object') {
-          Object.keys(map).forEach((k) => {
-            out[k] = Math.max(out[k] || 0, Number(map[k]) || 0);
-          });
-        }
-      }
-    } catch (e) {}
+  function mergeV2Objects(a, b) {
+    const out = {
+      scenes: {},
+      parentUnlockAll: Boolean((a && a.parentUnlockAll) || (b && b.parentUnlockAll))
+    };
+    const aSc = (a && a.scenes) || {};
+    const bSc = (b && b.scenes) || {};
+    new Set([...Object.keys(aSc), ...Object.keys(bSc)]).forEach((sid) => {
+      const sa = aSc[sid] || {};
+      const sb = bSc[sid] || {};
+      const wa = sa.words || {};
+      const wb = sb.words || {};
+      const words = {};
+      new Set([...Object.keys(wa), ...Object.keys(wb)]).forEach((wid) => {
+        const x = wa[wid] || {};
+        const y = wb[wid] || {};
+        const sA = Number(x.stars) || 0;
+        const sB = Number(y.stars) || 0;
+        const bestStars = Math.min(3, Math.max(sA, sB));
+        words[wid] = {
+          discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestStars > 0 ? 1 : 0),
+          stars: bestStars,
+          lastTurn: Math.max(Number(x.lastTurn) || 0, Number(y.lastTurn) || 0),
+          needsReview: sA !== sB ? false : Boolean(x.needsReview || y.needsReview)
+        };
+      });
+      out.scenes[sid] = {
+        turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+        words
+      };
+    });
     return out;
   }
 
-  function saveMastery(map) {
-    try { localStorage.setItem(getMasteryKey(), JSON.stringify(map)); } catch (e) {}
+  function loadV2State() {
+    let loc = null;
+    let prof = null;
+    try { loc = JSON.parse(localStorage.getItem(getV2LocalKey()) || 'null'); } catch (e) {}
     try {
       const core = window.ReaderEngine && window.ReaderEngine.core;
       if (core) {
         const profiles = core.loadProfiles();
         const pid = core.getActiveProfileId(profiles);
-        const idx = profiles.findIndex((p) => p.id === pid);
+        const p = profiles.find((x) => x.id === pid);
+        if (p && p.findSeekV2) prof = p.findSeekV2;
+      }
+    } catch (e) {}
+    return mergeV2Objects(loc, prof);
+  }
+
+  function saveV2State() {
+    try { localStorage.setItem(getV2LocalKey(), JSON.stringify(v2State)); } catch (e) {}
+    try {
+      const core = window.ReaderEngine && window.ReaderEngine.core;
+      if (core) {
+        const profiles = core.loadProfiles();
+        const pid = core.getActiveProfileId(profiles);
+        const idx = profiles.findIndex((x) => x.id === pid);
         if (idx >= 0) {
-          if (!profiles[idx].findSeekMastery || typeof profiles[idx].findSeekMastery !== 'object') {
-            profiles[idx].findSeekMastery = {};
-          }
-          profiles[idx].findSeekMastery[scene.id] = Object.assign({}, map);
+          profiles[idx].findSeekV2 = v2State;
           core.saveProfiles(profiles);
         }
       }
     } catch (e) {}
   }
 
+  let v2State = loadV2State();
+
+  function ensureSceneV2(sceneId) {
+    if (!v2State.scenes[sceneId]) v2State.scenes[sceneId] = { turnSeq: 0, words: {} };
+    return v2State.scenes[sceneId];
+  }
+
+  function ensureWordV2(sceneId, wordId) {
+    const sc = ensureSceneV2(sceneId);
+    if (!sc.words[wordId]) sc.words[wordId] = { discovered: 0, stars: 0, lastTurn: 0, needsReview: false };
+    return sc.words[wordId];
+  }
+
+  function getSceneStarsTotal(sc) {
+    const st = ensureSceneV2(sc.id);
+    let sum = 0;
+    sc.items.forEach((it) => {
+      if (it.exploreOnly) return;
+      const rec = st.words[it.id];
+      if (rec) sum += Math.min(3, Number(rec.stars) || 0);
+    });
+    return sum;
+  }
+
+  function getSceneMaxStars(sc) {
+    return sc.items.filter((it) => !it.exploreOnly).length * 3;
+  }
+
+  function getTotalWorldStars() {
+    return scenes.reduce((acc, sc) => acc + getSceneStarsTotal(sc), 0);
+  }
+
+  function updateStarPills() {
+    if (hubTotalStars) hubTotalStars.textContent = `⭐ ${getTotalWorldStars()}`;
+    if (sceneStarPill) sceneStarPill.textContent = `⭐ ${getSceneStarsTotal(scene)}`;
+  }
+
+  function loadDiscovered() {
+    const sc = ensureSceneV2(scene.id);
+    const set = new Set();
+    Object.keys(sc.words).forEach((wid) => {
+      const r = sc.words[wid];
+      if (r && (r.discovered > 0 || r.stars > 0)) set.add(wid);
+    });
+    return set;
+  }
+
+  function loadMastery() {
+    const sc = ensureSceneV2(scene.id);
+    const out = {};
+    Object.keys(sc.words).forEach((wid) => {
+      out[wid] = Math.min(3, Number(sc.words[wid].stars) || 0);
+    });
+    return out;
+  }
+
+  let discovered = loadDiscovered();
   let mastery = loadMastery();
 
   // ---------- Toast, Waves & Category Badges ----------
@@ -510,21 +545,43 @@
     return best;
   }
 
-  function markDiscovered(item, minLevel) {
+  // Ratchet Rule: stars NEVER go backward! newStars = 0 (discovered ☆), 1 (⭐), 2 (⭐⭐), 3 (⭐⭐⭐)
+  function recordWordProgress(item, newStars, advanceTurn, flaggedReview) {
+    const sc = ensureSceneV2(scene.id);
+    if (advanceTurn) sc.turnSeq += 1;
+    const rec = ensureWordV2(scene.id, item.id);
     let changed = false;
-    if (!discovered.has(item.id)) {
+
+    if (!rec.discovered) {
+      rec.discovered = 1;
       discovered.add(item.id);
-      saveDiscovered(discovered);
+      changed = true;
+    }
+    if (!item.exploreOnly && typeof newStars === 'number' && newStars > rec.stars) {
+      rec.stars = Math.min(3, newStars);
+      mastery[item.id] = rec.stars;
+      rec.needsReview = false;
+      changed = true;
+    } else if (flaggedReview) {
+      rec.needsReview = true;
+      changed = true;
+    }
+    if (advanceTurn) {
+      rec.lastTurn = sc.turnSeq;
+      changed = true;
+    }
+
+    if (changed) {
+      saveV2State();
       updateBookBadge();
-      changed = true;
+      updateStarPills();
+      checkUnlocks(false);
     }
-    const lvl = minLevel || 1;
-    if ((mastery[item.id] || 0) < lvl) {
-      mastery[item.id] = lvl;
-      saveMastery(mastery);
-      changed = true;
-    }
-    if (changed) checkUnlocks(false);
+  }
+
+  function markDiscovered(item, targetStars) {
+    // Explore / wrong-tap discovery passes undefined/0 -> 0 stars (☆ Discovered)
+    recordWordProgress(item, typeof targetStars === 'number' ? targetStars : 0, false, false);
   }
 
   function discoveredCount() {
@@ -862,7 +919,7 @@
       if (matched) {
         lockedTransition = true;
         score += 1;
-        markDiscovered(target, 3); // Mastered!
+        recordWordProgress(target, 3, true, false); // ⭐⭐⭐ Mastered via Speak!
         playCorrectSfx();
         if (speakHeardChip) {
           speakHeardChip.style.display = 'inline-flex';
@@ -1021,9 +1078,11 @@
 
   function renderPrompt() {
     const diff = DIFFS[diffIdx];
-    diffBtn.textContent = `🎚️ ${diff.label}`;
-    toggleEnBtn.textContent = showEn ? '🌐 EN: On' : '🌐 EN: Off';
-    toggleEnBtn.classList.toggle('active', showEn);
+    if (diffBtn) diffBtn.textContent = `🎚️ ${diff.label}`;
+    if (toggleEnBtn) {
+      toggleEnBtn.textContent = showEn ? '🌐 EN: On' : '🌐 EN: Off';
+      toggleEnBtn.classList.toggle('active', showEn);
+    }
 
     if (mode === 'explore') {
       promptBar.classList.add('explore');
@@ -1131,7 +1190,7 @@
     }
 
     if (mode === 'explore') {
-      markDiscovered(hit.item, 1);
+      markDiscovered(hit.item, 0);
       playExploreSfx();
       showItemBubble(hit, 'explore', '', 2600);
       speakHebrew(spokenWord(hit.item), 60);
@@ -1157,9 +1216,15 @@
     if (isCorrect) {
       lockedTransition = true;
       clearHint();
-      const lvl = wrongClicksOnCurrent === 0 ? 3 : 2;
-      markDiscovered(target, lvl);
-      markDiscovered(hit.item, lvl);
+      const sc = ensureSceneV2(scene.id);
+      const rec = ensureWordV2(scene.id, target.id);
+      let nextStars = rec.stars;
+      if (wrongClicksOnCurrent === 0) {
+        if (rec.stars === 0) nextStars = 1;
+        else if (rec.stars === 1 && (sc.turnSeq - (rec.lastTurn || 0)) >= SPACE_TURNS) nextStars = 2;
+      }
+      recordWordProgress(target, nextStars, true, wrongClicksOnCurrent > 0);
+      if (hit.item.id !== target.id) recordWordProgress(hit.item, nextStars, false, wrongClicksOnCurrent > 0);
       if (wrongClicksOnCurrent === 0) score += 1;
       playCorrectSfx();
       // Keep the bubble up until the spoken word finishes completely
@@ -1255,7 +1320,7 @@
       items.forEach((it) => {
         const isFound = discovered.has(it.id);
         const lvl = mastery[it.id] || 0;
-        const stars = lvl >= 3 ? '⭐⭐⭐' : (lvl === 2 ? '⭐⭐' : (lvl === 1 ? '⭐' : ''));
+        const stars = lvl >= 3 ? '⭐⭐⭐' : (lvl === 2 ? '⭐⭐' : (lvl === 1 ? '⭐' : (isFound ? '☆' : '')));
         const tile = document.createElement('button');
         tile.type = 'button';
         tile.className = 'book-tile ' + (lvl >= 3 ? 'mastered' : (isFound ? 'found' : 'locked'));
@@ -1318,21 +1383,28 @@
     const sw = stageScroll.clientWidth;
     const sh = stageScroll.clientHeight;
     if (!sw || !sh) return;
-    const natW = sceneImg.naturalWidth || scene.width || 16;
-    const natH = sceneImg.naturalHeight || scene.height || 9;
+    const natW = sceneImg.naturalWidth || scene.width || 2000;
+    const natH = sceneImg.naturalHeight || scene.height || 1125;
     const aspect = natW / natH;
     const stageAspect = sw / sh;
 
+    // Always preserve exact 16:9 aspect ratio (zero stretching!) and NEVER upscale past original natW x natH at 100%
     let bw;
     let bh;
-    if (stageAspect < 1.45) {
-      // Mobile / portrait / narrow screen: fill 100% of stage height (no shrinking!) and pan horizontally
-      bh = sh;
-      bw = sh * aspect;
+    if (stageAspect < 1.35) {
+      // Narrow / portrait mobile screen: fill stage height (up to natH) at true aspect ratio & pan horizontally
+      bh = Math.min(sh, natH);
+      bw = bh * aspect;
     } else {
-      // Desktop / landscape: fill full stage height & width edge-to-edge (capped only on ultra-wide 21:9+ monitors)
-      bh = sh;
-      bw = Math.min(sw, sh * 2.35);
+      // Desktop / landscape: contain inside stage without ever exceeding natW x natH
+      const maxW = Math.min(sw, natW);
+      const maxH = Math.min(sh, natH);
+      bw = maxW;
+      bh = bw / aspect;
+      if (bh > maxH) {
+        bh = maxH;
+        bw = bh * aspect;
+      }
     }
 
     cam.baseW = bw;
@@ -1583,15 +1655,19 @@
       exitToHub();
     };
   }
-  toggleEnBtn.onclick = () => {
-    showEn = !showEn;
-    renderPrompt();
-  };
-  diffBtn.onclick = () => {
-    diffIdx = (diffIdx + 1) % DIFFS.length;
-    renderPrompt();
-    if (mode === 'seek') speakCurrentTarget(80);
-  };
+  if (toggleEnBtn) {
+    toggleEnBtn.onclick = () => {
+      showEn = !showEn;
+      renderPrompt();
+    };
+  }
+  if (diffBtn) {
+    diffBtn.onclick = () => {
+      diffIdx = (diffIdx + 1) % DIFFS.length;
+      renderPrompt();
+      if (mode === 'seek') speakCurrentTarget(80);
+    };
+  }
   speakTargetBtn.onclick = () => {
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
@@ -1612,11 +1688,13 @@
 
   // ---------- Profile Bar ----------
   function switchToActiveProfile() {
+    v2State = loadV2State();
     discovered = loadDiscovered();
     mastery = loadMastery();
     activeWave = 0;
     checkUnlocks(true);
     updateBookBadge();
+    updateStarPills();
     renderProfileBar();
     renderHub();
     renderExploreDots();
@@ -1705,8 +1783,11 @@
     }
 
     hubSceneGrid.innerHTML = '';
+    updateStarPills();
     scenes.forEach((sc) => {
       const found = countDiscoveredForScene(sc);
+      const scStars = getSceneStarsTotal(sc);
+      const scMaxStars = getSceneMaxStars(sc);
       const card = document.createElement('div');
       card.className = 'hub-card';
       card.innerHTML = `
@@ -1718,7 +1799,7 @@
             <h3>${sc.icon} ${sc.titleEn}</h3>
             <span class="hub-card-he he">${sc.titleHe}</span>
           </div>
-          <div class="hub-card-meta">📒 ${found} / ${sc.items.length} words discovered</div>
+          <div class="hub-card-meta">⭐ ${scStars} / ${scMaxStars} stars · 📒 ${found} / ${sc.items.length} words</div>
           <button class="hub-play-btn" type="button">▶ Play Scene</button>
         </div>`;
       // Trigger directly inside click event so mobile browsers allow first spoken prompt
@@ -1763,6 +1844,7 @@
     checkUnlocks(true);
     renderScenePicker();
     updateBookBadge();
+    updateStarPills();
     renderCategories();
     runWhenImageReady(true);
 
@@ -1818,6 +1900,7 @@
     checkUnlocks(true);
     renderScenePicker();
     updateBookBadge();
+    updateStarPills();
     renderCategories();
     runWhenImageReady(true);
     if (mode === 'seek') startNewRound();
@@ -1849,12 +1932,14 @@
 
   // Refresh progress live whenever automatic cloud sync finishes merging new data
   window.addEventListener('lwg:synced', () => {
+    v2State = loadV2State();
     discovered = loadDiscovered();
     mastery = loadMastery();
     checkUnlocks(true);
     renderProfileBar();
     renderHub();
     updateBookBadge();
+    updateStarPills();
     renderExploreDots();
     renderPrompt();
   });
@@ -1867,6 +1952,7 @@
   renderScenePicker();
   checkUnlocks(true);
   updateBookBadge();
+  updateStarPills();
   renderCategories();
   renderHub();
 })();

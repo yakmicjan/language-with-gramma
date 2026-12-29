@@ -63,6 +63,20 @@ html, body {
   align-items: center;
   gap: 8px;
 }
+.hub-star-pill {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 0 11px;
+  height: 34px;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
 
 .hub-scroll {
   flex: 1 1 0;
@@ -328,7 +342,7 @@ html, body {
   min-height: 0;
   width: 100%;
   overflow: hidden;
-  background: #1e293b;
+  background: #f5ecd8;
   touch-action: none;
 }
 /* Drag cursor & touch capture ONLY activate when zoomed / overflowing */
