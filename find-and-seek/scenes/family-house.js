@@ -7,7 +7,7 @@ window.FIND_SEEK_SCENES = window.FIND_SEEK_SCENES || [];
 
 window.FIND_SEEK_SCENES.push({
   id: 'family-house',
-  worldUnlockStars: 35,
+  worldUnlockStars: 25,
   titleEn: 'Family Home',
   titleHe: 'הַבַּיִת',
   icon: '🏠',
@@ -18,8 +18,8 @@ window.FIND_SEEK_SCENES.push({
     { id: 'bedroom', labelEn: 'Bedroom', labelHe: 'חֶדֶר שֵׁנָה', icon: '🛏️', cats: ['bedroom'], unlockStars: 0, focus: [22, 44] },
     { id: 'bathroom', labelEn: 'Bathroom', labelHe: 'חֶדֶר אַמְבַּטְיָה', icon: '🛁', cats: ['bathroom'], unlockStars: 10, focus: [50, 44] },
     { id: 'playroom', labelEn: 'Playroom', labelHe: 'חֶדֶר מִשְׂחָקִים', icon: '🧸', cats: ['playroom'], unlockStars: 20, focus: [76, 44] },
-    { id: 'kitchen', labelEn: 'Kitchen', labelHe: 'מִטְבָּח', icon: '🍳', cats: ['kitchen'], unlockStars: 34, focus: [29, 78] },
-    { id: 'living', labelEn: 'Living & Entry', labelHe: 'סָלוֹן', icon: '🛋️', cats: ['living'], unlockStars: 50, focus: [70, 78] }
+    { id: 'kitchen', labelEn: 'Kitchen', labelHe: 'מִטְבָּח', icon: '🍳', cats: ['kitchen'], unlockStars: 30, focus: [29, 78] },
+    { id: 'living', labelEn: 'Living & Entry', labelHe: 'סָלוֹן', icon: '🛋️', cats: ['living'], unlockStars: 40, focus: [70, 78] }
   ],
   categories: [
     { id: 'all', labelEn: 'All', labelHe: 'הַכֹּל', icon: '✨' },

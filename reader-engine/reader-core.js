@@ -901,6 +901,66 @@
       };
     }
 
+    // Find & Seek v3 SRS mastery & honest 3-star progression (clean start + additive cross-device sync)
+    const locV3 = (loc.findSeekV3 && typeof loc.findSeekV3 === 'object') ? loc.findSeekV3 : null;
+    const incV3 = (inc.findSeekV3 && typeof inc.findSeekV3 === 'object') ? inc.findSeekV3 : null;
+    if (locV3 || incV3) {
+      const a3Scenes = (locV3 && locV3.scenes && typeof locV3.scenes === 'object') ? locV3.scenes : {};
+      const b3Scenes = (incV3 && incV3.scenes && typeof incV3.scenes === 'object') ? incV3.scenes : {};
+      const mergedV3Scenes = {};
+      unionStrings(Object.keys(a3Scenes), Object.keys(b3Scenes)).forEach((sid) => {
+        const sa = a3Scenes[sid] || {};
+        const sb = b3Scenes[sid] || {};
+        const wa = (sa.words && typeof sa.words === 'object') ? sa.words : {};
+        const wb = (sb.words && typeof sb.words === 'object') ? sb.words : {};
+        const wordsOut = {};
+        unionStrings(Object.keys(wa), Object.keys(wb)).forEach((wid) => {
+          const x = wa[wid] || {};
+          const y = wb[wid] || {};
+          const sA = Number(x.stars) || 0;
+          const sB = Number(y.stars) || 0;
+          const bestStars = Math.min(3, Math.max(sA, sB));
+          const bestNoEn = Math.max(
+            Number(x.noEnHits) || 0,
+            Number(y.noEnHits) || 0,
+            bestStars >= 2 ? 3 : (bestStars === 1 ? 1 : 0)
+          );
+          const bestIntro = Math.max(Number(x.introduced) || 0, Number(y.introduced) || 0, bestNoEn > 0 || bestStars > 0 ? 1 : 0);
+          wordsOut[wid] = {
+            discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestIntro),
+            introduced: bestIntro,
+            stars: bestStars,
+            noEnHits: bestNoEn,
+            lastTurn: Math.max(Number(x.lastTurn) || 0, Number(y.lastTurn) || 0),
+            dueTurn: Math.max(Number(x.dueTurn) || 0, Number(y.dueTurn) || 0),
+            needsReview: sA !== sB ? false : Boolean(x.needsReview || y.needsReview)
+          };
+        });
+        mergedV3Scenes[sid] = {
+          turnSeq: Math.max(Number(sa.turnSeq) || 0, Number(sb.turnSeq) || 0),
+          bestBlitz: Math.max(Number(sa.bestBlitz) || 0, Number(sb.bestBlitz) || 0),
+          bestStreak: Math.max(Number(sa.bestStreak) || 0, Number(sb.bestStreak) || 0),
+          words: wordsOut
+        };
+      });
+      const loc3Cues = (locV3 && locV3.cues && typeof locV3.cues === 'object') ? locV3.cues : {};
+      const inc3Cues = (incV3 && incV3.cues && typeof incV3.cues === 'object') ? incV3.cues : {};
+      const validMethods = ['speak', 'choice', 'type'];
+      const methodB = incV3 && validMethods.includes(incV3.masteryMethod) ? incV3.masteryMethod : '';
+      const methodA = locV3 && validMethods.includes(locV3.masteryMethod) ? locV3.masteryMethod : '';
+      merged.findSeekV3 = {
+        scenes: mergedV3Scenes,
+        parentUnlockAll: Boolean((locV3 && locV3.parentUnlockAll) || (incV3 && incV3.parentUnlockAll)),
+        masteryMethod: methodA || methodB || '',
+        guideSeen: Boolean((locV3 && locV3.guideSeen) || (incV3 && incV3.guideSeen)),
+        cues: {
+          hintCount: Math.max(Number(loc3Cues.hintCount) || 0, Number(inc3Cues.hintCount) || 0),
+          book5: Boolean(loc3Cues.book5 || inc3Cues.book5),
+          section2: Boolean(loc3Cues.section2 || inc3Cues.section2)
+        }
+      };
+    }
+
     return merged;
   }
 

@@ -113,11 +113,10 @@
 
       <!-- Right Sidebar Panel (Desktop) / Compact Bottom Tray (Phone) -->
       <aside class="control-panel" id="promptBar" aria-label="Game Controls">
-        <!-- Mode Buttons (3+2 grid on desktop, single compact row on phone) -->
+        <!-- Mode Buttons (2x2 grid on desktop, single compact 4-pill row on phone) -->
         <div class="modes-grid" role="tablist" aria-label="Game Mode">
           <button class="mode-btn active" id="modeSeekBtn" type="button">🎯 Find</button>
           <button class="mode-btn" id="modeExploreBtn" type="button">🧭 Explore</button>
-          <button class="mode-btn" id="modeSpeakBtn" type="button">🎤 Speak</button>
           <button class="mode-btn bonus" id="modeDetectiveBtn" type="button" title="Word Detective — Hebrew Clues">🕵️ Clues</button>
           <button class="mode-btn bonus" id="modeBlitzBtn" type="button" title="45-Second Speed Blitz">⚡ Blitz</button>
         </div>
@@ -144,7 +143,7 @@
           </div>
         </div>
 
-        <!-- Find Mode Actions -->
+        <!-- Find Mode Actions (Tap turns) -->
         <div class="panel-actions" id="promptRight">
           <div class="panel-stats">
             <span class="stat-chip round" id="roundChip">1/10</span>
@@ -152,19 +151,59 @@
           </div>
           <div class="panel-btns">
             <button class="action-btn hint" id="hintBtn" type="button">💡 Hint</button>
-            <button class="action-btn" id="newRoundBtn" type="button" title="New round">🔄 <span class="desktop-only">New</span></button>
+            <button class="action-btn testout" id="testOutBtn" type="button" title="Test words you already know for instant ⭐⭐⭐!">🎓 Test</button>
+            <button class="action-btn" id="newRoundBtn" type="button" title="New round">🔄</button>
           </div>
         </div>
 
-        <!-- Speak Mode Actions -->
+        <!-- 3rd-Star Mastery & Test-Out Spotlight Actions (Speak / Audio Choice / Type inside Find!) -->
         <div class="panel-actions speak-controls" id="speakControls" style="display:none;">
-          <div class="speak-status-row">
-            <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
+          <div class="mastery-top-row">
+            <span class="stat-chip round" id="masteryRoundChip">1/10 · ⭐⭐⭐</span>
+            <div class="mastery-method-tabs" role="tablist" aria-label="Answer method">
+              <button class="mm-tab active" id="mmTabSpeak" type="button" title="Speak Hebrew">🎤</button>
+              <button class="mm-tab" id="mmTabChoice" type="button" title="Audio Multiple Choice">🔊</button>
+              <button class="mm-tab" id="mmTabType" type="button" title="Type Hebrew Word">⌨️</button>
+            </div>
           </div>
-          <div class="panel-btns">
-            <button class="mic-btn" id="micBtn" type="button">🎤 Tap to Speak</button>
-            <button class="action-btn" id="speakRevealBtn" type="button" title="Hear answer">🔊</button>
-            <button class="action-btn" id="speakSkipBtn" type="button" title="Next word">⏭</button>
+
+          <!-- Input A: Speak -->
+          <div class="mastery-pane" id="masteryPaneSpeak">
+            <div class="speak-status-row">
+              <span class="stat-chip round" id="speakHeardChip" style="display:none;"></span>
+            </div>
+            <div class="panel-btns">
+              <button class="mic-btn" id="micBtn" type="button">🎤 Tap to Speak</button>
+            </div>
+          </div>
+
+          <!-- Input B: 4-Option Audio Multiple Choice -->
+          <div class="mastery-pane" id="masteryPaneChoice" style="display:none;">
+            <div class="mastery-choice-grid" id="masteryChoiceGrid"></div>
+            <button class="mic-btn" id="masterySubmitChoiceBtn" type="button" disabled>✓ Check Choice</button>
+          </div>
+
+          <!-- Input C: Type Hebrew Word (no letter tiles) -->
+          <div class="mastery-pane" id="masteryPaneType" style="display:none;">
+            <div class="mastery-type-row">
+              <input
+                type="text"
+                id="masteryTypeInput"
+                class="mastery-type-input he"
+                dir="rtl"
+                lang="he"
+                placeholder="הַקְלֵד בְּעִבְרִית…"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button class="mic-btn mastery-type-submit" id="masterySubmitTypeBtn" type="button">✓</button>
+            </div>
+          </div>
+
+          <div class="panel-btns mastery-bottom-btns">
+            <button class="action-btn" id="speakSkipBtn" type="button">🤷 Teach Me Later</button>
+            <button class="action-btn" id="exitTestOutBtn" type="button" style="display:none;">↩ Back to Find</button>
           </div>
         </div>
 
@@ -208,16 +247,25 @@
         <div class="opt-row">
           <button class="pill-btn active" id="mModeSeekBtn" type="button">🎯 Find</button>
           <button class="pill-btn" id="mModeExploreBtn" type="button">🧭 Explore</button>
-          <button class="pill-btn" id="mModeSpeakBtn" type="button">🎤 Speak</button>
           <button class="pill-btn" id="mModeDetectiveBtn" type="button">🕵️ Word Detective</button>
           <button class="pill-btn" id="mModeBlitzBtn" type="button">⚡ 45s Speed Blitz</button>
         </div>
         <div class="opt-row" style="margin-top:8px;">
+          <button class="pill-btn" id="mTestOutBtn" type="button">🎓 Test Out (Fast-Track ⭐⭐⭐)</button>
           <button class="pill-btn" id="mOpenBookBtn" type="button">📒 Word Book &amp; 🏆 Badges</button>
           <button class="pill-btn" id="mHelpBtn" type="button">❓ How to Play</button>
           <button class="pill-btn" id="mNewRoundBtn" type="button">🔄 New Round</button>
           <button class="pill-btn" id="mBackMapBtn" type="button">🗺️ World Map</button>
           <a class="pill-btn" href="../index.html" style="text-decoration:none;">🏠 Shaar HaLashon Home</a>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <h3>🌟 3rd-Star &amp; Test-Out Answer Mode</h3>
+        <div class="opt-row" id="masteryMethodRow">
+          <button class="pill-btn" data-mm="speak" type="button">🎤 Speak</button>
+          <button class="pill-btn" data-mm="choice" type="button">🔊 Audio Multiple Choice</button>
+          <button class="pill-btn" data-mm="type" type="button">⌨️ Type Word</button>
         </div>
       </div>
 
@@ -302,8 +350,8 @@
           <div class="guide-item">
             <span class="guide-ico">🎯</span>
             <div>
-              <strong>Find (Main Game)</strong>
-              <p>Listen to the prompt and tap the matching object to earn <strong>⭐ Stars</strong> and unlock new areas. Wrong taps still teach you what you clicked!</p>
+              <strong>Find (Smart Spaced Repetition)</strong>
+              <p>Introduces <strong>3–4 new words at a time</strong> with English, brings them back without English so you truly remember them, and spotlights objects for <strong>⭐⭐⭐ Mastery</strong>!</p>
             </div>
           </div>
           <div class="guide-item">
@@ -314,10 +362,10 @@
             </div>
           </div>
           <div class="guide-item">
-            <span class="guide-ico">🎤</span>
+            <span class="guide-ico">🕵️</span>
             <div>
-              <strong>Speak, 🕵️ Clues &amp; ⚡ Blitz</strong>
-              <p>Say the highlighted word or solve Hebrew riddles in <strong>🕵️ Clues</strong> to earn <strong>⭐⭐⭐ Mastery</strong>, or race the 45-second clock in <strong>⚡ Blitz</strong>!</p>
+              <strong>🕵️ Clues, ⚡ Blitz &amp; 🎓 Test Out</strong>
+              <p>Solve Hebrew riddles in <strong>🕵️ Clues</strong>, race the 45s clock in <strong>⚡ Blitz</strong>, or tap <strong>🎓 Test</strong> to jump straight to <strong>⭐⭐⭐</strong> on words you already know!</p>
             </div>
           </div>
         </div>
@@ -325,28 +373,28 @@
 
       <!-- Slide 2: Stars & Unlocking -->
       <div class="guide-slide" data-slide="1">
-        <h2>⭐ How Stars &amp; Unlocks Work</h2>
-        <p class="guide-lead">Every word can grow from a discovery into 3-star mastery:</p>
+        <h2>⭐ Honest Stars &amp; Unlocks</h2>
+        <p class="guide-lead">Every star proves real Hebrew memory — and stars never go backward:</p>
         <div class="guide-cards">
           <div class="guide-item">
-            <span class="guide-ico">☆</span>
+            <span class="guide-ico">⭐</span>
             <div>
-              <strong>Discovered → ⭐ → ⭐⭐ → ⭐⭐⭐</strong>
-              <p>Tapping an item adds it to your book (<strong>☆</strong>). Finding words without extra help earns <strong>⭐</strong> and <strong>⭐⭐</strong>, and speaking or solving Hebrew clues earns <strong>⭐⭐⭐</strong>!</p>
+              <strong>☆ Intro → ⭐ → ⭐⭐ → ⭐⭐⭐</strong>
+              <p>First exposure includes English (<strong>☆</strong>). Finding a word <em>without</em> English earns <strong>⭐</strong>, two more spaced recalls earn <strong>⭐⭐</strong>, and naming a spotlighted item (via <strong>🎤 Speak</strong>, <strong>🔊 Audio Choice</strong>, or <strong>⌨️ Type</strong>) earns <strong>⭐⭐⭐</strong>!</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="guide-ico">🎓</span>
+            <div>
+              <strong>Already Know Some Hebrew?</strong>
+              <p>Tap <strong>🎓 Test</strong> anytime to spotlight items in the current section — nail a word on your 1st try to jump straight to <strong>⭐⭐⭐</strong>, or tap <em>Teach Me Later</em> to learn it normally!</p>
             </div>
           </div>
           <div class="guide-item">
             <span class="guide-ico">🔓</span>
             <div>
-              <strong>Unlock New Sections &amp; Scenes</strong>
-              <p>You start in Section 1 (like <strong>🍎 Fruits &amp; Veggies</strong>). As your stars add up, locked sections (<strong>🔒 Bakery</strong>, <strong>🔒 Fridge</strong>…) and new scenes like <strong>🏠 Family Home</strong> open automatically!</p>
-            </div>
-          </div>
-          <div class="guide-item">
-            <span class="guide-ico">🎖️</span>
-            <div>
-              <strong>Stickers That Never Go Backward</strong>
-              <p>Once you earn a star, you keep it forever — and mastering <strong>10, 25, 50, and 100 ⭐⭐⭐</strong> words unlocks special Milestone Stickers.</p>
+              <strong>Unlock New Sections, Scenes &amp; Stickers</strong>
+              <p>Your stars open locked sections (<strong>🔒 Bakery at 10⭐</strong>, <strong>🔒 Fridge at 20⭐</strong>…), unlock <strong>🏠 Family Home (25⭐)</strong>, and earn <strong>🎖️ Milestone Stickers</strong>.</p>
             </div>
           </div>
         </div>

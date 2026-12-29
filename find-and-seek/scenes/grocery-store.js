@@ -17,10 +17,10 @@ window.FIND_SEEK_SCENES.push({
   height: 1125,
   sections: [
     { id: 'produce', labelEn: 'Fruits & Veggies', labelHe: 'פֵּרוֹת וִירָקוֹת', icon: '🍎', cats: ['produce'], unlockStars: 0, focus: [14, 65] },
-    { id: 'bakery', labelEn: 'Bakery', labelHe: 'מַאֲפִיָּה', icon: '🥐', cats: ['bakery'], unlockStars: 12, focus: [37, 45] },
-    { id: 'dairy', labelEn: 'Fridge', labelHe: 'מְקָרֵר', icon: '🥛', cats: ['dairy'], unlockStars: 24, focus: [56, 44] },
-    { id: 'pantry', labelEn: 'Pantry Shelves', labelHe: 'מַדָּפִים', icon: '🍯', cats: ['pantry'], unlockStars: 34, focus: [73, 44] },
-    { id: 'store', labelEn: 'Characters & Checkout', labelHe: 'חֲנוּת וְחַיּוֹת', icon: '🏪', cats: ['animals', 'store'], unlockStars: 46, focus: [84, 62] }
+    { id: 'bakery', labelEn: 'Bakery', labelHe: 'מַאֲפִיָּה', icon: '🥐', cats: ['bakery'], unlockStars: 10, focus: [37, 45] },
+    { id: 'dairy', labelEn: 'Fridge', labelHe: 'מְקָרֵר', icon: '🥛', cats: ['dairy'], unlockStars: 20, focus: [56, 44] },
+    { id: 'pantry', labelEn: 'Pantry Shelves', labelHe: 'מַדָּפִים', icon: '🍯', cats: ['pantry'], unlockStars: 30, focus: [73, 44] },
+    { id: 'store', labelEn: 'Characters & Checkout', labelHe: 'חֲנוּת וְחַיּוֹת', icon: '🏪', cats: ['animals', 'store'], unlockStars: 40, focus: [84, 62] }
   ],
   categories: [
     { id: 'all', labelEn: 'All', labelHe: 'הַכֹּל', icon: '✨' },

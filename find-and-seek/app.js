@@ -8,6 +8,14 @@
   const ROUND_LEN = 10;
   const DETECTIVE_LEN = 8;
   const BLITZ_SECONDS = 45;
+  const TESTOUT_MAX_LEN = 12;
+  const MAX_ACTIVE_LEARNING = 4;
+  const DUE_AFTER_INTRO = 2;
+  const DUE_AFTER_MISS = 2;
+  const DUE_AFTER_HIT1 = 4;
+  const DUE_AFTER_HIT2 = 7;
+  const DUE_FOR_STAR3 = 3;
+  const DUE_AFTER_MASTERED = 18;
 
   // ---------- Phase 5.4: Language Config Hook (Scalable for Future Language Packs) ----------
   const LANG_CONFIG = {
@@ -43,7 +51,6 @@
   const $ = (id) => document.getElementById(id);
   const modeSeekBtn = $('modeSeekBtn');
   const modeExploreBtn = $('modeExploreBtn');
-  const modeSpeakBtn = $('modeSpeakBtn');
   const modeDetectiveBtn = $('modeDetectiveBtn');
   const modeBlitzBtn = $('modeBlitzBtn');
   const bookBtn = $('bookBtn');
@@ -68,9 +75,23 @@
   const promptSub = $('promptSub');
   const promptRight = $('promptRight');
   const speakControls = $('speakControls');
+  const masteryRoundChip = $('masteryRoundChip');
+  const mmTabSpeak = $('mmTabSpeak');
+  const mmTabChoice = $('mmTabChoice');
+  const mmTabType = $('mmTabType');
+  const masteryPaneSpeak = $('masteryPaneSpeak');
+  const masteryPaneChoice = $('masteryPaneChoice');
+  const masteryPaneType = $('masteryPaneType');
+  const masteryChoiceGrid = $('masteryChoiceGrid');
+  const masterySubmitChoiceBtn = $('masterySubmitChoiceBtn');
+  const masteryTypeInput = $('masteryTypeInput');
+  const masterySubmitTypeBtn = $('masterySubmitTypeBtn');
+  const exitTestOutBtn = $('exitTestOutBtn');
+  const testOutBtn = $('testOutBtn');
+  const mTestOutBtn = $('mTestOutBtn');
+  const masteryMethodRow = $('masteryMethodRow');
   const speakHeardChip = $('speakHeardChip');
   const micBtn = $('micBtn');
-  const speakRevealBtn = $('speakRevealBtn');
   const speakSkipBtn = $('speakSkipBtn');
   const detectiveControls = $('detectiveControls');
   const detectiveRoundChip = $('detectiveRoundChip');
@@ -144,7 +165,6 @@
   const winMapBtn = $('winMapBtn');
   const mModeSeekBtn = $('mModeSeekBtn');
   const mModeExploreBtn = $('mModeExploreBtn');
-  const mModeSpeakBtn = $('mModeSpeakBtn');
   const mModeDetectiveBtn = $('mModeDetectiveBtn');
   const mModeBlitzBtn = $('mModeBlitzBtn');
   const mOpenBookBtn = $('mOpenBookBtn');
@@ -152,10 +172,16 @@
   const mBackMapBtn = $('mBackMapBtn');
 
   // ---------- State ----------
-  let mode = 'seek'; // 'seek' | 'explore' | 'speak' | 'detective' | 'blitz'
+  let mode = 'seek'; // 'seek' | 'explore' | 'detective' | 'blitz'
   let activeCats = new Set(); // empty = All unlocked categories
   let zoom = 1;
   let roundItems = [];
+  let currentFindItem = null;
+  let isTestOutRound = false;
+  let fastTrackedInRound = 0;
+  let spotlightsInRound = 0;
+  let selectedChoiceId = null;
+  let currentChoices = [];
   let detectiveClues = [];
   let usedEnOnCurrent = false;
   let blitzTimer = null;
@@ -165,10 +191,11 @@
   let blitzTarget = null;
   let blitzDeck = [];
   let currentIdx = 0;
+  let roundTotalTurns = ROUND_LEN;
   let score = 0;
   let wrongClicksOnCurrent = 0;
-  let hintStepOnCurrent = 0; // 0=none, 1=Hebrew shown, 2=English shown, 3=spotlight ring
-  let currentPromptStage = 'full'; // 'full' (☆->⭐) | 'hebrew' (⭐ warmup) | 'audio' (⭐->⭐⭐ / review)
+  let hintStepOnCurrent = 0; // 0=none, 2=English shown, 3=spotlight ring
+  let currentPromptStage = 'intro'; // 'intro' (with EN, 0⭐) | 'recall' (no EN -> ⭐/⭐⭐) | 'mastery3' (Spotlight -> ⭐⭐⭐)
   let totalWrongClicks = 0;
   let lockedTransition = false;
   let activeBubbleEl = null;
@@ -189,8 +216,12 @@
   let bookSceneId = null;
   let bookFilter = 'all'; // 'all' | 'found' | 'star1' | 'star3'
 
-  // ---------- Phase 4: Clean v2 Star Storage & Family Cloud Sync ----------
-  const SPACE_TURNS = 6;
+  // ---------- Clean v3 SRS Storage & Family Cloud Sync ----------
+  function getDefaultMasteryMethod() {
+    const hasSR = Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (hasSR && location.protocol !== 'file:') return 'speak';
+    return 'choice';
+  }
 
   function getActiveProfileId() {
     try {
@@ -204,15 +235,19 @@
   }
 
   function getV2LocalKey() {
-    return `lwg_findseek_v2_${getActiveProfileId()}`;
+    return `lwg_findseek_v3_${getActiveProfileId()}`;
   }
 
   function mergeV2Objects(a, b) {
     const aCues = (a && a.cues && typeof a.cues === 'object') ? a.cues : {};
     const bCues = (b && b.cues && typeof b.cues === 'object') ? b.cues : {};
+    const validMethods = ['speak', 'choice', 'type'];
+    const mA = a && validMethods.includes(a.masteryMethod) ? a.masteryMethod : '';
+    const mB = b && validMethods.includes(b.masteryMethod) ? b.masteryMethod : '';
     const out = {
       scenes: {},
       parentUnlockAll: Boolean((a && a.parentUnlockAll) || (b && b.parentUnlockAll)),
+      masteryMethod: mA || mB || '',
       guideSeen: Boolean((a && a.guideSeen) || (b && b.guideSeen)),
       cues: {
         hintCount: Math.max(Number(aCues.hintCount) || 0, Number(bCues.hintCount) || 0),
@@ -234,10 +269,19 @@
         const sA = Number(x.stars) || 0;
         const sB = Number(y.stars) || 0;
         const bestStars = Math.min(3, Math.max(sA, sB));
+        const bestNoEn = Math.max(
+          Number(x.noEnHits) || 0,
+          Number(y.noEnHits) || 0,
+          bestStars >= 2 ? 3 : (bestStars === 1 ? 1 : 0)
+        );
+        const bestIntro = Math.max(Number(x.introduced) || 0, Number(y.introduced) || 0, bestNoEn > 0 || bestStars > 0 ? 1 : 0);
         words[wid] = {
-          discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestStars > 0 ? 1 : 0),
+          discovered: Math.max(Number(x.discovered) || 0, Number(y.discovered) || 0, bestIntro),
+          introduced: bestIntro,
           stars: bestStars,
+          noEnHits: bestNoEn,
           lastTurn: Math.max(Number(x.lastTurn) || 0, Number(y.lastTurn) || 0),
+          dueTurn: Math.max(Number(x.dueTurn) || 0, Number(y.dueTurn) || 0),
           needsReview: sA !== sB ? false : Boolean(x.needsReview || y.needsReview)
         };
       });
@@ -261,7 +305,7 @@
         const profiles = core.loadProfiles();
         const pid = core.getActiveProfileId(profiles);
         const p = profiles.find((x) => x.id === pid);
-        if (p && p.findSeekV2) prof = p.findSeekV2;
+        if (p && p.findSeekV3) prof = p.findSeekV3;
       }
     } catch (e) {}
     return mergeV2Objects(loc, prof);
@@ -276,7 +320,7 @@
         const pid = core.getActiveProfileId(profiles);
         const idx = profiles.findIndex((x) => x.id === pid);
         if (idx >= 0) {
-          profiles[idx].findSeekV2 = v2State;
+          profiles[idx].findSeekV3 = v2State;
           core.saveProfiles(profiles);
         }
       }
@@ -285,6 +329,23 @@
 
   let v2State = loadV2State();
 
+  function getMasteryMethod() {
+    const m = v2State && v2State.masteryMethod;
+    if (m === 'speak' || m === 'choice' || m === 'type') return m;
+    return getDefaultMasteryMethod();
+  }
+
+  function setMasteryMethod(nextMethod) {
+    if (nextMethod !== 'speak' && nextMethod !== 'choice' && nextMethod !== 'type') return;
+    stopListening();
+    v2State.masteryMethod = nextMethod;
+    saveV2State();
+    renderMasteryMethodUI();
+    if (mode === 'seek' && currentPromptStage === 'mastery3') {
+      renderMasteryChallengeInputs();
+    }
+  }
+
   function ensureSceneV2(sceneId) {
     if (!v2State.scenes[sceneId]) v2State.scenes[sceneId] = { turnSeq: 0, bestBlitz: 0, bestStreak: 0, words: {} };
     return v2State.scenes[sceneId];
@@ -292,7 +353,17 @@
 
   function ensureWordV2(sceneId, wordId) {
     const sc = ensureSceneV2(sceneId);
-    if (!sc.words[wordId]) sc.words[wordId] = { discovered: 0, stars: 0, lastTurn: 0, needsReview: false };
+    if (!sc.words[wordId]) {
+      sc.words[wordId] = {
+        discovered: 0,
+        introduced: 0,
+        stars: 0,
+        noEnHits: 0,
+        lastTurn: 0,
+        dueTurn: 0,
+        needsReview: false
+      };
+    }
     return sc.words[wordId];
   }
 
@@ -692,6 +763,31 @@
       };
       sectionChipsBar.appendChild(btn);
     });
+
+    if (mode === 'seek') {
+      const unmastered = getUnlockedPool().filter((it) => (mastery[it.id] || 0) < 3);
+      if (unmastered.length > 0) {
+        const testChip = document.createElement('button');
+        testChip.type = 'button';
+        testChip.className = 'sec-jump-chip testout' + (isTestOutRound ? ' active' : '');
+        testChip.title = 'Already know some words? Test straight to ⭐⭐⭐!';
+        testChip.textContent = isTestOutRound ? '🎓 Testing Out…' : '🎓 Test Out';
+        testChip.onclick = () => startTestOutRound();
+        sectionChipsBar.appendChild(testChip);
+      }
+    }
+  }
+
+  function renderMasteryMethodUI() {
+    const cur = getMasteryMethod();
+    if (masteryMethodRow) {
+      masteryMethodRow.querySelectorAll('[data-mm]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mm === cur);
+      });
+    }
+    if (mmTabSpeak) mmTabSpeak.classList.toggle('active', cur === 'speak');
+    if (mmTabChoice) mmTabChoice.classList.toggle('active', cur === 'choice');
+    if (mmTabType) mmTabType.classList.toggle('active', cur === 'type');
   }
 
   function renderSectionsUI() {
@@ -708,6 +804,8 @@
       parentUnlockToggle.checked = Boolean(v2State.parentUnlockAll);
     }
 
+    renderMasteryMethodUI();
+
     if (sectionsList) {
       sectionsList.innerHTML = '';
       allSecs.forEach((sec, idx) => {
@@ -715,6 +813,7 @@
         const catSet = new Set(sec.cats || [sec.id]);
         const secItems = scene.items.filter((it) => !it.exploreOnly && catSet.has(it.cat));
         const earnedStars = secItems.reduce((acc, it) => acc + (mastery[it.id] || 0), 0);
+        const unmasteredInSec = secItems.filter((it) => (mastery[it.id] || 0) < 3).length;
         const maxStars = secItems.length * 3;
         const rem = Math.max(0, (Number(sec.unlockStars) || 0) - scStars);
 
@@ -728,9 +827,29 @@
               <div class="sec-sub">${unlocked ? `${secItems.length} words · ⭐ ${earnedStars}/${maxStars}` : `Unlocks at ⭐ ${sec.unlockStars} in ${scene.titleEn}`}</div>
             </div>
           </div>
-          <span class="sec-badge" style="color:${unlocked ? '#059669' : '#64748b'};">
-            ${unlocked ? '✓ Open' : `${rem} ⭐ left`}
-          </span>`;
+          <div style="display:flex;align-items:center;gap:6px;">
+            ${unlocked && unmasteredInSec > 0
+              ? `<button type="button" class="book-pill sec-test-btn" style="border-color:#d97706;background:#fffbeb;color:#78350f;">🎓 Test</button>`
+              : ''}
+            <span class="sec-badge" style="color:${unlocked ? '#059669' : '#64748b'};">
+              ${unlocked ? (unmasteredInSec === 0 ? '👑 Mastered' : '✓ Open') : `${rem} ⭐ left`}
+            </span>
+          </div>`;
+        const tBtn = row.querySelector('.sec-test-btn');
+        if (tBtn) {
+          tBtn.onclick = () => {
+            if (menuModal) menuModal.classList.remove('on');
+            if (hubView && hubView.classList.contains('active')) {
+              enterSceneFromHub(scene, 'seek');
+            }
+            activeCats.clear();
+            (sec.cats || [sec.id]).forEach((c) => activeCats.add(c));
+            renderCategories();
+            mode = 'seek';
+            syncModeButtons();
+            startTestOutRound();
+          };
+        }
         sectionsList.appendChild(row);
       });
     }
@@ -1046,22 +1165,34 @@
     return best;
   }
 
-  // Ratchet Rule: stars NEVER go backward! newStars = 0 (discovered ☆), 1 (⭐), 2 (⭐⭐), 3 (⭐⭐⭐)
-  function recordWordProgress(item, newStars, advanceTurn, flaggedReview) {
+  // Ratchet Rule: stars NEVER go backward! newStars = 0 (☆), 1 (⭐), 2 (⭐⭐), 3 (⭐⭐⭐)
+  function recordWordProgress(item, newStars, advanceTurn, flaggedReview, srsOpts) {
     const sc = ensureSceneV2(scene.id);
     if (advanceTurn) sc.turnSeq += 1;
     const rec = ensureWordV2(scene.id, item.id);
     let changed = Boolean(advanceTurn);
+    const opts = srsOpts || {};
 
     if (!rec.discovered) {
       rec.discovered = 1;
       discovered.add(item.id);
       changed = true;
     }
+    if (opts.markIntroduced && !rec.introduced) {
+      rec.introduced = 1;
+      changed = true;
+    }
+    if (typeof opts.noEnHits === 'number' && opts.noEnHits > (Number(rec.noEnHits) || 0)) {
+      rec.noEnHits = opts.noEnHits;
+      changed = true;
+    }
     const promoted = !item.exploreOnly && typeof newStars === 'number' && newStars > rec.stars;
     if (promoted) {
       rec.stars = Math.min(3, newStars);
       mastery[item.id] = rec.stars;
+      if (rec.stars >= 2 && (rec.noEnHits || 0) < 3) rec.noEnHits = 3;
+      else if (rec.stars >= 1 && (rec.noEnHits || 0) < 1) rec.noEnHits = 1;
+      rec.introduced = 1;
       rec.needsReview = false;
       rec.lastTurn = sc.turnSeq;
       changed = true;
@@ -1069,7 +1200,15 @@
       rec.needsReview = true;
       changed = true;
     }
-    if (advanceTurn && !rec.lastTurn) {
+    if (typeof opts.clearReview === 'boolean' && opts.clearReview && rec.needsReview) {
+      rec.needsReview = false;
+      changed = true;
+    }
+    if (typeof opts.dueOffset === 'number') {
+      rec.dueTurn = sc.turnSeq + opts.dueOffset;
+      rec.lastTurn = sc.turnSeq;
+      changed = true;
+    } else if (advanceTurn && !rec.lastTurn) {
       rec.lastTurn = sc.turnSeq;
       changed = true;
     }
@@ -1269,7 +1408,7 @@
     }
   }
 
-  // ---------- Game Flow (Section-by-Section Curriculum + ~20% Low-Frequency Mastered Retention) ----------
+  // ---------- Smart Working-Set Spaced Repetition + 3rd-Star Spotlight & Section Test Out ----------
   function getUnlockedPool() {
     const unlockedCats = getUnlockedCatSet(scene);
     let base = scene.items.filter((it) => !it.exploreOnly && unlockedCats.has(it.cat));
@@ -1280,51 +1419,91 @@
     return base.length ? base : scene.items.filter((it) => !it.exploreOnly);
   }
 
-  function dealSectionRound() {
+  function pickNextSrsTurn(lastId) {
     const pool = getUnlockedPool();
+    if (!pool.length) return null;
     const scState = ensureSceneV2(scene.id);
+    const nowTurn = scState.turnSeq;
     const unlockedSecs = getUnlockedSections(scene);
     const newestSec = unlockedSecs[unlockedSecs.length - 1];
     const newestCats = new Set(newestSec ? (newestSec.cats || [newestSec.id]) : []);
 
-    const activeLearning = [];
-    const mastered = [];
+    const avoidLast = (arr) => {
+      if (arr.length <= 1 || !lastId) return arr;
+      const diff = arr.filter((it) => it.id !== lastId);
+      return diff.length ? diff : arr;
+    };
+
+    const unintroduced = [];
+    const activeLearning = []; // introduced >= 1 && stars < 2
+    const twoStarPool = [];    // stars === 2 (waiting for ⭐⭐⭐ spotlight)
+    const masteredPool = [];   // stars >= 3
+
     pool.forEach((it) => {
       const rec = ensureWordV2(scene.id, it.id);
-      if (rec.stars >= 2) mastered.push(it);
-      else activeLearning.push(it);
+      if (rec.stars >= 3) masteredPool.push(it);
+      else if (rec.stars === 2) twoStarPool.push(it);
+      else if (rec.introduced >= 1 || rec.stars === 1) activeLearning.push(it);
+      else unintroduced.push(it);
     });
 
-    // Prioritize: (1) needsReview, (2) spaced ⭐ ready for ⭐⭐, (3) newest unlocked section
-    const prioritized = activeLearning.slice().sort((a, b) => {
+    // 1. Due active-learning words (no-English recall -> ⭐ on hit 1, ⭐⭐ on hit 3)
+    const dueLearning = avoidLast(
+      activeLearning.filter((it) => {
+        const r = ensureWordV2(scene.id, it.id);
+        return nowTurn >= (Number(r.dueTurn) || 0);
+      })
+    ).sort((a, b) => {
       const ra = ensureWordV2(scene.id, a.id);
       const rb = ensureWordV2(scene.id, b.id);
-      const pa = (ra.needsReview ? 4 : 0) + (ra.stars === 1 && (scState.turnSeq - (ra.lastTurn || 0)) >= SPACE_TURNS ? 2 : 0) + (newestCats.has(a.cat) ? 1 : 0);
-      const pb = (rb.needsReview ? 4 : 0) + (rb.stars === 1 && (scState.turnSeq - (rb.lastTurn || 0)) >= SPACE_TURNS ? 2 : 0) + (newestCats.has(b.cat) ? 1 : 0);
-      if (pb !== pa) return pb - pa;
-      return Math.random() - 0.5;
+      if (Boolean(rb.needsReview) !== Boolean(ra.needsReview)) return rb.needsReview ? 1 : -1;
+      const overA = nowTurn - (Number(ra.dueTurn) || 0);
+      const overB = nowTurn - (Number(rb.dueTurn) || 0);
+      return overB - overA;
     });
 
-    const targetLen = Math.min(ROUND_LEN, pool.length);
-    // ~20% low-frequency review of already-mastered words from earlier sections
-    const reviewSlots = mastered.length
-      ? Math.min(2, mastered.length, Math.max(0, targetLen - Math.min(8, prioritized.length)))
-      : 0;
-    const activeSlots = Math.min(prioritized.length, targetLen - reviewSlots);
-    const chosen = [
-      ...prioritized.slice(0, activeSlots),
-      ...shuffle(mastered).slice(0, targetLen - activeSlots)
-    ];
-    return shuffle(chosen);
-  }
+    if (dueLearning.length > 0) {
+      return { item: dueLearning[0], stage: 'recall' };
+    }
 
-  function getSpeakPool() {
-    const base = getUnlockedPool();
-    // Prefer words already at ⭐ or ⭐⭐ in unlocked sections so kids speak words they've practiced
-    const practiced = base.filter((it) => (mastery[it.id] || 0) >= 1 && (mastery[it.id] || 0) < 3);
-    if (practiced.length >= 3) return practiced;
-    const seen = base.filter((it) => discovered.has(it.id));
-    return seen.length >= 3 ? seen : base;
+    // 2. Due ⭐⭐ words ready for 3rd-Star Spotlight Challenge inside Find (cap ~3 per round unless only ⭐⭐+ remain)
+    const dueStar3 = avoidLast(
+      twoStarPool.filter((it) => nowTurn >= (Number(ensureWordV2(scene.id, it.id).dueTurn) || 0))
+    );
+    const onlyTwoStarLeft = activeLearning.length === 0 && unintroduced.length === 0;
+    if (dueStar3.length > 0 && (spotlightsInRound < 3 || onlyTwoStarLeft)) {
+      const picked = shuffle(dueStar3)[0];
+      spotlightsInRound += 1;
+      return { item: picked, stage: 'mastery3' };
+    }
+
+    // 3. Introduce a new word (WITH English -> 0 ⭐) ONLY when working set has room (< 4 active learning words!)
+    if (unintroduced.length > 0 && activeLearning.length < MAX_ACTIVE_LEARNING) {
+      const fromNewest = avoidLast(unintroduced.filter((it) => newestCats.has(it.cat)));
+      const candidates = fromNewest.length ? fromNewest : avoidLast(unintroduced);
+      return { item: shuffle(candidates)[0], stage: 'intro' };
+    }
+
+    // 4. Working set is full (4 words) or no new words left — pick soonest-due active learning word (not lastId!)
+    if (activeLearning.length > 0) {
+      const soonest = avoidLast(activeLearning).slice().sort((a, b) => {
+        const da = Number(ensureWordV2(scene.id, a.id).dueTurn) || 0;
+        const db = Number(ensureWordV2(scene.id, b.id).dueTurn) || 0;
+        return da - db;
+      });
+      return { item: soonest[0], stage: 'recall' };
+    }
+
+    // 5. Any remaining ⭐⭐ word for 3rd-Star Spotlight
+    if (twoStarPool.length > 0) {
+      const candidates = avoidLast(twoStarPool);
+      spotlightsInRound += 1;
+      return { item: shuffle(candidates)[0], stage: 'mastery3' };
+    }
+
+    // 6. All words in pool are ⭐⭐⭐! Deal a light no-English confidence review
+    const revCandidates = avoidLast(masteredPool);
+    return { item: shuffle(revCandidates)[0], stage: 'recall' };
   }
 
   function stopBlitzTimer() {
@@ -1334,25 +1513,9 @@
     }
   }
 
-  function startSpeakRound() {
-    stopBlitzTimer();
-    stopListening();
-    stopActiveAudio();
-    clearFeedback();
-    clearHint();
-    clearSpeakSpotlight();
-    lockedTransition = false;
-    roundItems = shuffle(getSpeakPool()).slice(0, ROUND_LEN);
-    currentIdx = 0;
-    score = 0;
-    if (speakHeardChip) speakHeardChip.style.display = 'none';
-    renderPrompt();
-    showSpeakSpotlight();
-  }
-
   function showSpeakSpotlight() {
     clearSpeakSpotlight();
-    if (mode !== 'speak') return;
+    if (mode !== 'seek' || currentPromptStage !== 'mastery3') return;
     const t = currentTarget();
     if (!t) return;
     const [x, y, w, h] = getPrimaryBox(t);
@@ -1366,6 +1529,220 @@
     fxLayer.appendChild(ring);
     activeSpeakEl = ring;
     if (isCameraPannable()) panCameraToPercent(x + w / 2, y + h / 2, true);
+  }
+
+  function doesTypedHebrewMatch(typed, item) {
+    const raw = normHebrewSpeech(typed);
+    if (!raw) return false;
+    const accepted = getAcceptedHebrewForms(item);
+    if (accepted.has(raw)) return true;
+    if (raw.startsWith('ה') && raw.length > 2 && accepted.has(raw.slice(1))) return true;
+    return false;
+  }
+
+  function buildMasteryChoices(target) {
+    const targetBare = stripNikud(target.he).trim();
+    const seenBare = new Set([targetBare]);
+    const distractors = [];
+    const tryAddPool = (arr) => {
+      shuffle(arr).forEach((it) => {
+        if (distractors.length >= 3 || it.id === target.id || it.exploreOnly) return;
+        const bare = stripNikud(it.he).trim();
+        if (seenBare.has(bare)) return;
+        seenBare.add(bare);
+        distractors.push(it);
+      });
+    };
+    tryAddPool(scene.items.filter((it) => it.cat === target.cat));
+    tryAddPool(getUnlockedPool());
+    tryAddPool(scene.items);
+    return shuffle([target, ...distractors]);
+  }
+
+  function advanceFindOrTestOutTurn() {
+    clearFeedback();
+    clearSpeakSpotlight();
+    lockedTransition = false;
+    currentIdx += 1;
+    if (currentIdx >= roundTotalTurns) {
+      showWinModal();
+      return;
+    }
+    prepareCurrentTurn();
+    renderPrompt();
+    maybeShowBook5Cue();
+    if (currentPromptStage === 'mastery3') {
+      showSpeakSpotlight();
+    } else {
+      speakCurrentTarget(120);
+    }
+  }
+
+  function skipOrTeachMasteryTurn() {
+    if (mode !== 'seek' || currentPromptStage !== 'mastery3' || lockedTransition) return;
+    const target = currentTarget();
+    if (!target) return;
+    ensureAudio();
+    stopListening();
+    lockedTransition = true;
+
+    if (isTestOutRound) {
+      // Leave unintroduced words untouched so normal Find teaches them properly with English!
+      const sc = ensureSceneV2(scene.id);
+      sc.turnSeq += 1;
+      saveV2State();
+      showItemBubble({ item: target, box: getPrimaryBox(target) }, 'explore', 'נִלְמַד בַּמִּשְׂחָק!', 0);
+      setPanelMsg(`Saved for lessons: ${target.he} (${target.en})`, '');
+    } else {
+      recordWordProgress(target, undefined, true, true, { dueOffset: 5 });
+      showItemBubble({ item: target, box: getPrimaryBox(target) }, 'explore', '', 0);
+      setPanelMsg(`${target.he} (${target.en}) — we'll try again later!`, '');
+    }
+
+    let done = false;
+    const next = () => {
+      if (done) return;
+      done = true;
+      setTimeout(advanceFindOrTestOutTurn, 620);
+    };
+    speakHebrew(spokenWord(target), 120, next, target.id);
+  }
+
+  function evaluateMasterySubmission(matched, heardOrTypedLabel, allowSecondMicTry) {
+    if (lockedTransition) return;
+    const target = currentTarget();
+    if (!target) return;
+
+    if (matched) {
+      lockedTransition = true;
+      const firstTry = wrongClicksOnCurrent === 0;
+      if (firstTry) {
+        score += 1;
+        if (isTestOutRound) fastTrackedInRound += 1;
+        recordWordProgress(target, 3, true, false, {
+          markIntroduced: true,
+          noEnHits: 3,
+          clearReview: true,
+          dueOffset: DUE_AFTER_MASTERED
+        });
+      } else {
+        recordWordProgress(target, undefined, true, false, { dueOffset: DUE_FOR_STAR3 + 2 });
+      }
+      playCorrectSfx();
+      const badge = firstTry
+        ? (isTestOutRound ? '🎓 ⭐⭐⭐!' : '⭐⭐⭐ מְצוּיָן!')
+        : activeLang.correctLabel;
+      showItemBubble({ item: target, box: getPrimaryBox(target) }, 'correct', badge, 0);
+      setPanelMsg(
+        firstTry
+          ? `⭐⭐⭐ Mastered! ${target.he} (${target.en})`
+          : `✓ ${target.he} (${target.en})`,
+        'good'
+      );
+      let done = false;
+      const next = () => {
+        if (done) return;
+        done = true;
+        setTimeout(advanceFindOrTestOutTurn, 580);
+      };
+      speakHebrew(spokenWord(target), 200, next, target.id);
+      return;
+    }
+
+    wrongClicksOnCurrent += 1;
+    totalWrongClicks += 1;
+    playWrongSfx();
+
+    if (allowSecondMicTry && !isTestOutRound && wrongClicksOnCurrent < 2) {
+      if (speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = heardOrTypedLabel
+          ? `Heard: "${heardOrTypedLabel}" — try once more!`
+          : 'Try saying it one more time!';
+      }
+      return;
+    }
+
+    // Teach answer without subtracting stars, then advance
+    lockedTransition = true;
+    if (isTestOutRound) {
+      const sc = ensureSceneV2(scene.id);
+      sc.turnSeq += 1;
+      saveV2State();
+      setPanelMsg(`Answer: ${target.he} (${target.en}) — saved for Find lessons!`, 'bad');
+    } else {
+      recordWordProgress(target, undefined, true, true, { dueOffset: 5 });
+      setPanelMsg(`Answer: ${target.he} (${target.en}) — keeps ⭐⭐, we'll retry soon!`, 'bad');
+    }
+    showItemBubble({ item: target, box: getPrimaryBox(target) }, 'wrong', activeLang.wrongLabel, 0);
+
+    let done = false;
+    const next = () => {
+      if (done) return;
+      done = true;
+      setTimeout(advanceFindOrTestOutTurn, 680);
+    };
+    speakHebrew(spokenWord(target), 220, next, target.id);
+  }
+
+  function renderMasteryChallengeInputs() {
+    const t = currentTarget();
+    if (!t) return;
+    const method = getMasteryMethod();
+    renderMasteryMethodUI();
+
+    if (masteryRoundChip) {
+      masteryRoundChip.textContent = isTestOutRound
+        ? `🎓 ${currentIdx + 1}/${roundTotalTurns} · ⭐⭐⭐`
+        : `${currentIdx + 1}/${roundTotalTurns} · 🌟 ⭐⭐⭐`;
+    }
+    if (exitTestOutBtn) {
+      exitTestOutBtn.style.display = isTestOutRound ? 'inline-block' : 'none';
+    }
+    if (speakSkipBtn) {
+      speakSkipBtn.textContent = isTestOutRound ? '🤷 Teach Me Later' : '🔊 Show & Next';
+    }
+
+    if (masteryPaneSpeak) masteryPaneSpeak.style.display = method === 'speak' ? 'flex' : 'none';
+    if (masteryPaneChoice) masteryPaneChoice.style.display = method === 'choice' ? 'flex' : 'none';
+    if (masteryPaneType) masteryPaneType.style.display = method === 'type' ? 'flex' : 'none';
+
+    if (method === 'speak') {
+      if (speakHeardChip && !isListening) speakHeardChip.style.display = 'none';
+    } else if (method === 'choice') {
+      if (!currentChoices.length || !currentChoices.some((c) => c.id === t.id)) {
+        currentChoices = buildMasteryChoices(t);
+        selectedChoiceId = null;
+      }
+      if (masteryChoiceGrid) {
+        masteryChoiceGrid.innerHTML = '';
+        currentChoices.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mchoice-btn' + (selectedChoiceId === opt.id ? ' selected' : '');
+          btn.innerHTML = `<span class="mc-spk">🔊</span><span class="he">${opt.he}</span>`;
+          btn.onclick = () => {
+            if (lockedTransition) return;
+            ensureAudio();
+            selectedChoiceId = opt.id;
+            masteryChoiceGrid.querySelectorAll('.mchoice-btn').forEach((el, idx) => {
+              el.classList.toggle('selected', currentChoices[idx] && currentChoices[idx].id === opt.id);
+            });
+            if (masterySubmitChoiceBtn) masterySubmitChoiceBtn.disabled = false;
+            speakHebrew(spokenWord(opt), 0, undefined, opt.id);
+          };
+          masteryChoiceGrid.appendChild(btn);
+        });
+      }
+      if (masterySubmitChoiceBtn) masterySubmitChoiceBtn.disabled = !selectedChoiceId;
+    } else if (method === 'type') {
+      if (masteryTypeInput) {
+        masteryTypeInput.value = '';
+        setTimeout(() => {
+          try { masteryTypeInput.focus(); } catch (e) {}
+        }, 50);
+      }
+    }
   }
 
   async function probeMicForAudioCapture() {
@@ -1395,27 +1772,26 @@
   }
 
   function startMicListening() {
-    if (mode !== 'speak' || lockedTransition) return;
+    if (mode !== 'seek' || currentPromptStage !== 'mastery3' || lockedTransition) return;
     ensureAudio();
     if (location.protocol === 'file:') {
-      showToast('Mic needs the live GitHub Pages site (https://) or localhost — browsers block saving mic permission on file://');
+      showToast('Mic needs https:// or localhost — tap 🔊 above to use Audio Multiple Choice!');
       if (speakHeardChip) {
         speakHeardChip.style.display = 'inline-flex';
-        speakHeardChip.textContent = 'Open the https:// site to use the mic!';
+        speakHeardChip.textContent = 'No mic on file:// — tap 🔊 or ⌨️ tab!';
       }
       return;
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      showToast('Voice recognition needs Chrome, Edge, or Safari with microphone access.');
+      showToast('Voice recognition unavailable here — tap 🔊 for Audio Multiple Choice!');
       if (speakHeardChip) {
         speakHeardChip.style.display = 'inline-flex';
-        speakHeardChip.textContent = 'No mic support — tap Hear It!';
+        speakHeardChip.textContent = 'No mic support — tap 🔊 or ⌨️ tab!';
       }
       return;
     }
     if (isListening) {
-      // Finalize and process what was spoken (do NOT abort!)
       const r = recognition;
       if (micBtn) micBtn.textContent = '⏳ Checking…';
       if (speakHeardChip) {
@@ -1432,7 +1808,6 @@
     const target = currentTarget();
     if (!target) return;
 
-    // Cancel any active TTS/audio so it does not compete with the microphone
     stopActiveAudio();
 
     recognition = new SR();
@@ -1456,41 +1831,11 @@
       stopListening(true);
       const bestHeard = alts[0] || '';
       const matched = alts.some((alt) => doesTranscriptMatch(alt, target));
-
-      if (matched) {
-        lockedTransition = true;
-        score += 1;
-        recordWordProgress(target, 3, true, false); // ⭐⭐⭐ Mastered via Speak!
-        playCorrectSfx();
-        if (speakHeardChip) {
-          speakHeardChip.style.display = 'inline-flex';
-          speakHeardChip.textContent = `✓ "${bestHeard}"`;
-        }
-        showItemBubble({ item: target, box: getPrimaryBox(target) }, 'correct', activeLang.excellentLabel, 0);
-        let done = false;
-        const next = () => {
-          if (done) return;
-          done = true;
-          setTimeout(() => {
-            clearFeedback();
-            lockedTransition = false;
-            currentIdx += 1;
-            if (currentIdx >= roundItems.length) showWinModal();
-            else {
-              if (speakHeardChip) speakHeardChip.style.display = 'none';
-              renderPrompt();
-              showSpeakSpotlight();
-            }
-          }, 550);
-        };
-        speakHebrew(spokenWord(target), 200, next, target.id);
-      } else {
-        playWrongSfx();
-        if (speakHeardChip) {
-          speakHeardChip.style.display = 'inline-flex';
-          speakHeardChip.textContent = bestHeard ? `Heard: "${bestHeard}" — try again!` : 'Try again!';
-        }
+      if (matched && speakHeardChip) {
+        speakHeardChip.style.display = 'inline-flex';
+        speakHeardChip.textContent = `✓ "${bestHeard}"`;
       }
+      evaluateMasterySubmission(matched, bestHeard, true);
     };
 
     recognition.onresult = (event) => {
@@ -1531,22 +1876,22 @@
       if (err === 'aborted' && gotResult) return;
       speakHeardChip.style.display = 'inline-flex';
       if (err === 'not-allowed' || err === 'permission-denied') {
-        speakHeardChip.textContent = 'Allow microphone permission in browser settings';
+        speakHeardChip.textContent = 'Mic blocked — tap 🔊 or ⌨️ tab above!';
       } else if (err === 'service-not-allowed') {
-        speakHeardChip.textContent = 'Speech service blocked by browser — try Chrome';
+        speakHeardChip.textContent = 'Speech service blocked — tap 🔊 or ⌨️!';
       } else if (err === 'language-not-supported') {
-        speakHeardChip.textContent = 'Hebrew speech not supported here — try Chrome';
+        speakHeardChip.textContent = 'Hebrew mic unsupported — tap 🔊 or ⌨️!';
       } else if (err === 'audio-capture') {
         speakHeardChip.textContent = 'Checking microphone…';
         probeMicForAudioCapture();
       } else if (err === 'network') {
-        speakHeardChip.textContent = 'Speech service unreachable (check internet / try Chrome)';
+        speakHeardChip.textContent = 'Speech service offline — tap 🔊 or ⌨️!';
       } else if (err === 'no-speech') {
         speakHeardChip.textContent = 'No speech heard — tap & say the word clearly!';
       } else if (err === 'aborted') {
         speakHeardChip.textContent = 'Mic stopped — tap to try again';
       } else {
-        speakHeardChip.textContent = `Mic error (${err}) — try again`;
+        speakHeardChip.textContent = `Mic error (${err}) — try again or tap 🔊`;
       }
     };
 
@@ -1564,28 +1909,76 @@
       stopListening(true);
       if (speakHeardChip) {
         speakHeardChip.style.display = 'inline-flex';
-        speakHeardChip.textContent = 'Mic could not start — try again!';
+        speakHeardChip.textContent = 'Mic could not start — try 🔊 Choice!';
       }
     }
   }
 
-  // ---------- Phase 6: Per-Word Adaptive Disappearing Hints (☆ -> ⭐ -> ⭐⭐) ----------
-  function computePromptStage(item) {
-    if (!item) return 'full';
-    const sc = ensureSceneV2(scene.id);
-    const rec = ensureWordV2(scene.id, item.id);
-    if (rec.stars === 0) return 'full';
-    if (rec.stars === 1) {
-      const spaced = (sc.turnSeq - (rec.lastTurn || 0)) >= SPACE_TURNS;
-      return spaced ? 'audio' : 'hebrew';
-    }
-    return 'audio'; // ⭐⭐ / ⭐⭐⭐ retention review -> Pure Audio
-  }
-
   function prepareCurrentTurn() {
+    stopListening();
     wrongClicksOnCurrent = 0;
     hintStepOnCurrent = 0;
-    currentPromptStage = computePromptStage(currentTarget());
+    selectedChoiceId = null;
+    currentChoices = [];
+
+    if (isTestOutRound) {
+      currentFindItem = roundItems[currentIdx] || null;
+      currentPromptStage = 'mastery3';
+      return;
+    }
+
+    const prevId = currentFindItem ? currentFindItem.id : null;
+    const picked = pickNextSrsTurn(prevId);
+    if (!picked) {
+      currentFindItem = null;
+      currentPromptStage = 'intro';
+      return;
+    }
+    currentFindItem = picked.item;
+    currentPromptStage = picked.stage;
+  }
+
+  function startTestOutRound() {
+    ensureAudio();
+    hideCoachTip();
+    stopBlitzTimer();
+    stopListening();
+    stopActiveAudio();
+    clearFeedback();
+    clearHint();
+    clearSpeakSpotlight();
+    lockedTransition = false;
+
+    const unlockedSecs = getUnlockedSections(scene);
+    const newestSec = unlockedSecs[unlockedSecs.length - 1];
+    const newestCats = new Set(newestSec ? (newestSec.cats || [newestSec.id]) : []);
+    const candidates = getUnlockedPool().filter((it) => (mastery[it.id] || 0) < 3);
+    if (!candidates.length) {
+      showToast('👑 Every unlocked word here is already ⭐⭐⭐ Mastered!');
+      playCorrectSfx();
+      return;
+    }
+
+    // Prefer newest unlocked section's unmastered words first
+    const sorted = shuffle(candidates).sort((a, b) => {
+      const na = newestCats.has(a.cat) ? 1 : 0;
+      const nb = newestCats.has(b.cat) ? 1 : 0;
+      return nb - na;
+    });
+
+    mode = 'seek';
+    isTestOutRound = true;
+    fastTrackedInRound = 0;
+    spotlightsInRound = 0;
+    roundItems = sorted.slice(0, Math.min(TESTOUT_MAX_LEN, sorted.length));
+    roundTotalTurns = roundItems.length;
+    currentIdx = 0;
+    score = 0;
+    totalWrongClicks = 0;
+    syncModeButtons();
+    prepareCurrentTurn();
+    renderPrompt();
+    showSpeakSpotlight();
   }
 
   // ---------- Phase 8: Word Detective (🕵️ Hebrew Clues) & Speed Blitz (⚡ 45s) ----------
@@ -1803,7 +2196,6 @@
 
   function restartCurrentModeRound() {
     if (mode === 'seek') startNewRound();
-    else if (mode === 'speak') startSpeakRound();
     else if (mode === 'detective') {
       if (canEnterDetective(false)) startDetectiveRound();
       else {
@@ -1817,23 +2209,31 @@
 
   function startNewRound() {
     stopBlitzTimer();
+    stopListening();
     stopActiveAudio();
     clearFeedback();
     clearHint();
+    clearSpeakSpotlight();
     lockedTransition = false;
-    roundItems = dealSectionRound();
+    isTestOutRound = false;
+    fastTrackedInRound = 0;
+    spotlightsInRound = 0;
+    roundItems = [];
+    currentFindItem = null;
+    roundTotalTurns = ROUND_LEN;
     currentIdx = 0;
     score = 0;
     totalWrongClicks = 0;
     prepareCurrentTurn();
     renderPrompt();
-    if (mode === 'seek' && roundItems[0]) {
-      speakCurrentTarget(180);
+    if (mode === 'seek' && currentTarget()) {
+      if (currentPromptStage === 'mastery3') showSpeakSpotlight();
+      else speakCurrentTarget(180);
     }
   }
 
   function currentTarget() {
-    return roundItems[currentIdx] || null;
+    return currentFindItem || roundItems[currentIdx] || null;
   }
 
   function spokenWord(item) {
@@ -1848,7 +2248,11 @@
   function speakCurrentTarget(delayMs) {
     const t = currentTarget();
     if (!t) return;
-    if (currentPromptStage === 'full') {
+    if (currentPromptStage === 'mastery3') {
+      speakHebrew(activeLang.whatIsThis, delayMs, () => {
+        speakEnglish(t.en, 180);
+      }, 'what_is_this');
+    } else if (currentPromptStage === 'intro') {
       speakHebrew(spokenPrompt(t), delayMs, () => {
         speakEnglish(t.en, 220);
       }, `prompt_${t.id}`);
@@ -1866,6 +2270,7 @@
     promptBar.classList.remove('explore', 'speak');
 
     if (mode === 'explore') {
+      clearSpeakSpotlight();
       promptBar.classList.add('explore');
       if (exploreControls) exploreControls.style.display = 'flex';
       if (toggleFoundDotsBtn) {
@@ -1886,20 +2291,8 @@
       return;
     }
 
-    if (mode === 'speak') {
-      promptBar.classList.add('speak');
-      if (speakControls) speakControls.style.display = 'flex';
-      const t = currentTarget();
-      if (!t) return;
-      promptHe.innerHTML = `${activeLang.whatIsThis} <span class="target-word">${currentIdx + 1}/${roundItems.length}</span>`;
-      promptSub.textContent = t.en;
-      setPanelMsg('Look at the ring and say the Hebrew word', '');
-      renderSectionChipsBar();
-      renderExploreDots();
-      return;
-    }
-
     if (mode === 'detective') {
+      clearSpeakSpotlight();
       if (detectiveControls) detectiveControls.style.display = 'flex';
       const c = currentClue();
       if (!c) return;
@@ -1917,6 +2310,7 @@
     }
 
     if (mode === 'blitz') {
+      clearSpeakSpotlight();
       if (blitzControls) blitzControls.style.display = 'flex';
       updateBlitzHud();
       if (blitzTarget) {
@@ -1930,38 +2324,62 @@
       return;
     }
 
-    promptRight.style.display = 'flex';
+    // ---------- Unified 🎯 Find Mode (Intro -> Spaced No-English Recalls -> 3rd-Star Spotlight & 🎓 Test Out) ----------
     const t = currentTarget();
     if (!t) return;
 
-    const curStars = mastery[t.id] || 0;
-    const showHeText = currentPromptStage !== 'audio' || hintStepOnCurrent >= 1;
-    const showEnText = currentPromptStage === 'full' || hintStepOnCurrent >= 2;
-
-    const stageTag = currentPromptStage === 'full'
-      ? '☆→⭐'
-      : (currentPromptStage === 'hebrew' ? '⭐' : (curStars === 1 ? '🎧→⭐⭐' : '🎧⭐⭐'));
-    roundChip.textContent = `${currentIdx + 1}/${roundItems.length} · ${stageTag}`;
-    scoreChip.textContent = `⭐ ${score}`;
-
-    if (!showHeText) {
-      promptHe.innerHTML = `🎧 <span class="target-word">${activeLang.listenPrompt}</span>`;
-    } else {
-      promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${t.def || t.he}</span>`;
+    if (currentPromptStage === 'mastery3') {
+      promptBar.classList.add('speak');
+      if (speakControls) speakControls.style.display = 'flex';
+      promptHe.innerHTML = `${isTestOutRound ? '🎓' : '🌟'} ${activeLang.whatIsThis}`;
+      promptSub.textContent = `${t.en} — name it in Hebrew for ⭐⭐⭐!`;
+      renderMasteryChallengeInputs();
+      setPanelMsg(
+        isTestOutRound
+          ? 'Already know it? Answer on 1st try for instant ⭐⭐⭐!'
+          : '3rd-Star Spotlight! Answer in Hebrew to earn ⭐⭐⭐',
+        ''
+      );
+      renderSectionChipsBar();
+      renderExploreDots();
+      return;
     }
 
+    clearSpeakSpotlight();
+    promptRight.style.display = 'flex';
+    const rec = ensureWordV2(scene.id, t.id);
+    const curStars = rec.stars || 0;
+    const hits = Number(rec.noEnHits) || 0;
+    const showEnText = currentPromptStage === 'intro' || hintStepOnCurrent >= 2;
+
+    let stageTag = '☆ New';
+    if (currentPromptStage !== 'intro') {
+      if (curStars === 0) stageTag = '☆→⭐';
+      else if (curStars === 1) stageTag = hits >= 2 ? '⭐ 2/3→⭐⭐' : '⭐ 1/3→⭐⭐';
+      else stageTag = '⭐⭐ Review';
+    }
+    roundChip.textContent = `${currentIdx + 1}/${roundTotalTurns} · ${stageTag}`;
+    scoreChip.textContent = `✓ ${score}`;
+
+    // Always display vocalized Hebrew word on tap turns!
+    promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${t.def || t.he}</span>`;
+
     if (showEnText) {
-      promptSub.textContent = t.en;
-    } else if (!showHeText) {
-      promptSub.textContent = 'Listen & find it (tap 💡 for hint)';
+      promptSub.textContent = currentPromptStage === 'intro'
+        ? `${t.en} · Meet this word!`
+        : t.en;
     } else {
-      promptSub.textContent = 'No English hint — find it!';
+      promptSub.textContent = curStars === 0
+        ? 'Remember without English to earn ⭐!'
+        : `No English — ${hits >= 2 ? '1 more time' : '2 more times'} for ⭐⭐!`;
     }
 
     if (hintBtn) {
-      if (!showHeText) hintBtn.textContent = '💡 Hebrew';
-      else if (!showEnText) hintBtn.textContent = '💡 English';
-      else hintBtn.textContent = '💡 Hint';
+      hintBtn.textContent = showEnText ? '💡 Spot' : '💡 English';
+    }
+    if (testOutBtn) {
+      const hasUnmastered = getUnlockedPool().some((it) => (mastery[it.id] || 0) < 3);
+      testOutBtn.style.display = hasUnmastered ? 'inline-block' : 'none';
     }
 
     setPanelMsg('', '');
@@ -1970,25 +2388,15 @@
   }
 
   function showHint() {
-    if (mode !== 'seek' || lockedTransition) return;
+    if (mode !== 'seek' || currentPromptStage === 'mastery3' || lockedTransition) return;
     hideCoachTip();
     const t = currentTarget();
     if (!t) return;
     ensureAudio();
 
-    const showHeText = currentPromptStage !== 'audio' || hintStepOnCurrent >= 1;
-    const showEnText = currentPromptStage === 'full' || hintStepOnCurrent >= 2;
+    const showEnText = currentPromptStage === 'intro' || hintStepOnCurrent >= 2;
 
-    // Step 1: On Pure Audio prompts, reveal the Hebrew text first without spoiling location
-    if (!showHeText) {
-      hintStepOnCurrent = 1;
-      renderPrompt();
-      setPanelMsg('💡 Hebrew revealed — tap 💡 again for English', '');
-      speakHebrew(spokenPrompt(t), 0, undefined, `prompt_${t.id}`);
-      return;
-    }
-
-    // Step 2: When Hebrew is visible without English, reveal + speak English meaning
+    // Step 1: When practicing without English, reveal + speak English meaning
     if (!showEnText) {
       hintStepOnCurrent = 2;
       renderPrompt();
@@ -1997,7 +2405,7 @@
       return;
     }
 
-    // Step 3: Spotlight ring on the picture + camera pan + audio replay
+    // Step 2: Spotlight ring on the picture + camera pan + audio replay
     hintStepOnCurrent = 3;
     clearHint();
     const [x, y, w, h] = getPrimaryBox(t);
@@ -2019,19 +2427,31 @@
   }
 
   function showWinModal() {
-    const maxScore = mode === 'detective' ? detectiveClues.length : roundItems.length;
+    const maxScore = mode === 'detective' ? detectiveClues.length : roundTotalTurns;
     const pct = maxScore > 0 ? score / maxScore : 0;
     if (winTitle) {
-      winTitle.textContent = mode === 'detective'
-        ? '🕵️ כָּל הַכָּבוֹד! Case Solved!'
-        : 'כָּל הַכָּבוֹד! Great Job!';
+      if (mode === 'detective') winTitle.textContent = '🕵️ כָּל הַכָּבוֹד! Case Solved!';
+      else if (isTestOutRound) winTitle.textContent = `🎓 Fast-Tracked ${fastTrackedInRound} Word${fastTrackedInRound === 1 ? '' : 's'}!`;
+      else winTitle.textContent = 'כָּל הַכָּבוֹד! Great Job!';
     }
-    winStars.textContent = pct >= 0.9 ? '⭐⭐⭐' : (pct >= 0.6 ? '⭐⭐' : '⭐');
-    winStats.innerHTML = `
-      <span class="stat-chip score">${mode === 'detective' ? 'Hebrew Clues' : 'Clean 1st-try'}: ${score} / ${maxScore}</span>
-      <span class="stat-chip round">Scene Stars: ⭐ ${getSceneStarsTotal(scene)}</span>
-      <span class="stat-chip">Extra taps: ${totalWrongClicks}</span>
-    `;
+    winStars.textContent = isTestOutRound
+      ? (fastTrackedInRound > 0 ? '🎓⭐⭐⭐' : '👍')
+      : (pct >= 0.9 ? '⭐⭐⭐' : (pct >= 0.6 ? '⭐⭐' : '⭐'));
+    winStats.innerHTML = isTestOutRound
+      ? `
+        <span class="stat-chip score">Instant ⭐⭐⭐: ${fastTrackedInRound} / ${maxScore}</span>
+        <span class="stat-chip round">Scene Stars: ⭐ ${getSceneStarsTotal(scene)}</span>
+      `
+      : `
+        <span class="stat-chip score">${mode === 'detective' ? 'Hebrew Clues' : 'Clean Turns'}: ${score} / ${maxScore}</span>
+        <span class="stat-chip round">Scene Stars: ⭐ ${getSceneStarsTotal(scene)}</span>
+        <span class="stat-chip">Extra taps: ${totalWrongClicks}</span>
+      `;
+    if (winAgainBtn) {
+      winAgainBtn.textContent = isTestOutRound
+        ? '🎯 Learn Remaining Words'
+        : '🎯 Play Another Round';
+    }
     winModal.classList.add('on');
     playCorrectSfx();
     speakHebrew(activeLang.greatJob, 250, undefined, 'great_job');
@@ -2069,13 +2489,6 @@
       setPanelMsg(`${wasNew ? '✨ New word!' : '✓ Found'} · ${discoveredCount()}/${scene.items.length} explored`, wasNew ? 'good' : '');
       renderSectionChipsBar();
       renderExploreDots();
-      return;
-    }
-
-    if (mode === 'speak') {
-      playExploreSfx();
-      showItemBubble(hit, 'explore', '', 2000);
-      speakHebrew(spokenWord(hit.item), 60, undefined, hit.item.id);
       return;
     }
 
@@ -2185,6 +2598,12 @@
     }
 
     // Seek & Find Mode
+    if (currentPromptStage === 'mastery3') {
+      // During a 3rd-Star / Test-Out spotlight, don't spoil the Hebrew word by tapping the canvas!
+      setPanelMsg('🌟 Look at the spotlight ring and answer on the panel!', '');
+      return;
+    }
+
     const target = currentTarget();
     if (!target) return;
 
@@ -2196,63 +2615,83 @@
       lockedTransition = true;
       clearHint();
       const rec = ensureWordV2(scene.id, target.id);
-      const prevStars = rec.stars;
+      const prevStars = rec.stars || 0;
+      const prevHits = Number(rec.noEnHits) || 0;
       const cleanFirstTry = wrongClicksOnCurrent === 0 && hintStepOnCurrent === 0;
+
       let nextStars = prevStars;
-      if (cleanFirstTry) {
-        if (prevStars === 0) nextStars = 1;
-        else if (prevStars === 1 && currentPromptStage === 'audio') nextStars = 2;
+      let nextHits = prevHits;
+      let dueOffset = DUE_AFTER_MISS;
+      let bubbleBadge = activeLang.correctLabel;
+      let statusLine = `✓ ${hit.item.he} (${hit.item.en})`;
+
+      if (currentPromptStage === 'intro') {
+        // Intro has English -> 0 stars awarded! Re-queued 2 turns later WITHOUT English for ⭐!
+        dueOffset = cleanFirstTry ? DUE_AFTER_INTRO : DUE_AFTER_MISS;
+        bubbleBadge = '✨ לָמַדְנוּ!';
+        statusLine = `☆ Learned ${hit.item.he} (${hit.item.en}) — remember it soon for ⭐!`;
+      } else if (cleanFirstTry) {
+        // Recall WITHOUT English!
+        nextHits = Math.min(3, prevHits + 1);
+        if (nextHits === 1) {
+          nextStars = Math.max(prevStars, 1);
+          dueOffset = DUE_AFTER_HIT1;
+        } else if (nextHits === 2) {
+          nextStars = Math.max(prevStars, 1);
+          dueOffset = DUE_AFTER_HIT2;
+        } else {
+          nextStars = Math.max(prevStars, 2);
+          dueOffset = prevStars >= 3 ? DUE_AFTER_MASTERED : DUE_FOR_STAR3;
+        }
+        const earnedStar = !target.exploreOnly && nextStars > prevStars;
+        if (earnedStar && nextStars === 1) {
+          bubbleBadge = '⭐ נָכוֹן!';
+          statusLine = `⭐ 1st Star! Remembered ${hit.item.he} without English!`;
+        } else if (earnedStar && nextStars === 2) {
+          bubbleBadge = '⭐⭐ נָכוֹן!';
+          statusLine = `⭐⭐ 2nd Star! ${hit.item.he} is ready for 3rd-Star Mastery!`;
+        } else if (nextStars === 1 && nextHits === 2) {
+          bubbleBadge = '✓ נָכוֹן! (2/3)';
+          statusLine = `✓ ${hit.item.he} — 1 more recall without English for ⭐⭐!`;
+        }
+      } else {
+        // Needed a hint or missed once -> keep existing stars (ratchet rule!) and re-ask in 2 turns
+        dueOffset = DUE_AFTER_MISS;
       }
-      const earnedStar = !target.exploreOnly && nextStars > prevStars;
-      recordWordProgress(target, nextStars, true, !cleanFirstTry);
-      if (hit.item.id !== target.id) recordWordProgress(hit.item, nextStars, false, !cleanFirstTry);
+
+      const srsOpts = {
+        markIntroduced: true,
+        noEnHits: nextHits,
+        clearReview: cleanFirstTry,
+        dueOffset
+      };
+      recordWordProgress(target, nextStars, true, !cleanFirstTry && currentPromptStage !== 'intro', srsOpts);
+      if (hit.item.id !== target.id) {
+        recordWordProgress(hit.item, nextStars, false, !cleanFirstTry && currentPromptStage !== 'intro', srsOpts);
+      }
       if (cleanFirstTry) score += 1;
       playCorrectSfx();
 
-      const bubbleBadge = earnedStar
-        ? (nextStars === 2 ? '⭐⭐ נָכוֹן!' : '⭐ נָכוֹן!')
-        : activeLang.correctLabel;
-      // Keep the bubble up until the spoken word finishes completely
       showItemBubble(hit, 'correct', bubbleBadge, 0);
-      setPanelMsg(
-        earnedStar
-          ? `${nextStars === 2 ? '⭐⭐ Understood!' : '⭐ Recognized!'} ${hit.item.he} (${hit.item.en})`
-          : `✓ ${hit.item.he} (${hit.item.en})`,
-        'good'
-      );
+      setPanelMsg(statusLine, 'good');
 
       let advanced = false;
       const advance = () => {
         if (advanced) return;
         advanced = true;
-        setTimeout(() => {
-          clearFeedback();
-          lockedTransition = false;
-          currentIdx += 1;
-          if (currentIdx >= roundItems.length) {
-            showWinModal();
-          } else {
-            prepareCurrentTurn();
-            renderPrompt();
-            maybeShowBook5Cue();
-            speakCurrentTarget(120);
-          }
-        }, 550);
+        setTimeout(advanceFindOrTestOutTurn, 550);
       };
 
       speakHebrew(spokenWord(hit.item), 260, advance, hit.item.id);
     } else {
       wrongClicksOnCurrent += 1;
       totalWrongClicks += 1;
-      markDiscovered(hit.item); // Incidental learning counts too!
+      markDiscovered(hit.item);
       playWrongSfx();
       showItemBubble(hit, 'wrong', activeLang.wrongLabel, 1900);
 
-      // Progressive scaffolding on miss (never subtracts existing stars!)
-      if (currentPromptStage === 'audio' && hintStepOnCurrent < 1) {
-        hintStepOnCurrent = 1;
-        renderPrompt();
-      } else if (wrongClicksOnCurrent >= 2 && currentPromptStage !== 'full' && hintStepOnCurrent < 2) {
+      // After 2 misses on a no-English recall turn, auto-reveal English to prevent frustration
+      if (wrongClicksOnCurrent >= 2 && currentPromptStage !== 'intro' && hintStepOnCurrent < 2) {
         hintStepOnCurrent = 2;
         renderPrompt();
       }
@@ -2745,12 +3184,10 @@
     hideCoachTip();
     if (modeSeekBtn) modeSeekBtn.classList.toggle('active', mode === 'seek');
     if (modeExploreBtn) modeExploreBtn.classList.toggle('active', mode === 'explore');
-    if (modeSpeakBtn) modeSpeakBtn.classList.toggle('active', mode === 'speak');
     if (modeDetectiveBtn) modeDetectiveBtn.classList.toggle('active', mode === 'detective');
     if (modeBlitzBtn) modeBlitzBtn.classList.toggle('active', mode === 'blitz');
     if (mModeSeekBtn) mModeSeekBtn.classList.toggle('active', mode === 'seek');
     if (mModeExploreBtn) mModeExploreBtn.classList.toggle('active', mode === 'explore');
-    if (mModeSpeakBtn) mModeSpeakBtn.classList.toggle('active', mode === 'speak');
     if (mModeDetectiveBtn) mModeDetectiveBtn.classList.toggle('active', mode === 'detective');
     if (mModeBlitzBtn) mModeBlitzBtn.classList.toggle('active', mode === 'blitz');
   }
@@ -2773,20 +3210,13 @@
     stopListening();
     stopActiveAudio();
     clearSpeakSpotlight();
+    isTestOutRound = false;
     mode = 'explore';
     syncModeButtons();
     clearHint();
     clearFeedback();
     renderPrompt();
   };
-  if (modeSpeakBtn) {
-    modeSpeakBtn.onclick = () => {
-      stopBlitzTimer();
-      mode = 'speak';
-      syncModeButtons();
-      startSpeakRound();
-    };
-  }
   if (modeDetectiveBtn) {
     modeDetectiveBtn.onclick = () => {
       ensureAudio();
@@ -2794,6 +3224,7 @@
       stopBlitzTimer();
       stopListening();
       clearSpeakSpotlight();
+      isTestOutRound = false;
       mode = 'detective';
       syncModeButtons();
       startDetectiveRound();
@@ -2805,10 +3236,77 @@
       stopBlitzTimer();
       stopListening();
       clearSpeakSpotlight();
+      isTestOutRound = false;
       mode = 'blitz';
       syncModeButtons();
       startBlitzRound();
     };
+  }
+  if (testOutBtn) testOutBtn.onclick = startTestOutRound;
+  if (mTestOutBtn) {
+    mTestOutBtn.onclick = () => {
+      if (menuModal) menuModal.classList.remove('on');
+      if (hubView && hubView.classList.contains('active')) {
+        enterSceneFromHub(scene, 'seek');
+      }
+      startTestOutRound();
+    };
+  }
+  if (exitTestOutBtn) {
+    exitTestOutBtn.onclick = () => {
+      startNewRound();
+    };
+  }
+  if (mmTabSpeak) mmTabSpeak.onclick = () => setMasteryMethod('speak');
+  if (mmTabChoice) mmTabChoice.onclick = () => setMasteryMethod('choice');
+  if (mmTabType) mmTabType.onclick = () => setMasteryMethod('type');
+  if (masteryMethodRow) {
+    masteryMethodRow.querySelectorAll('[data-mm]').forEach((btn) => {
+      btn.onclick = () => setMasteryMethod(btn.dataset.mm);
+    });
+  }
+  if (masterySubmitChoiceBtn) {
+    masterySubmitChoiceBtn.onclick = () => {
+      if (mode !== 'seek' || currentPromptStage !== 'mastery3' || lockedTransition || !selectedChoiceId) return;
+      const t = currentTarget();
+      if (!t) return;
+      ensureAudio();
+      const chosen = currentChoices.find((c) => c.id === selectedChoiceId);
+      const matched = Boolean(
+        chosen && (chosen.id === t.id || stripNikud(chosen.he).trim() === stripNikud(t.he).trim())
+      );
+      if (masteryChoiceGrid) {
+        masteryChoiceGrid.querySelectorAll('.mchoice-btn').forEach((el, idx) => {
+          const opt = currentChoices[idx];
+          if (!opt) return;
+          if (opt.id === t.id) el.classList.add('right');
+          else if (opt.id === selectedChoiceId && !matched) el.classList.add('wrong');
+        });
+      }
+      evaluateMasterySubmission(matched, chosen ? chosen.he : '', false);
+    };
+  }
+  const submitTypedMastery = () => {
+    if (mode !== 'seek' || currentPromptStage !== 'mastery3' || lockedTransition || !masteryTypeInput) return;
+    const val = masteryTypeInput.value.trim();
+    if (!val) {
+      setPanelMsg('Type the Hebrew word first (or switch to 🎤 / 🔊)!', 'bad');
+      return;
+    }
+    const t = currentTarget();
+    if (!t) return;
+    ensureAudio();
+    const matched = doesTypedHebrewMatch(val, t);
+    evaluateMasterySubmission(matched, val, false);
+  };
+  if (masterySubmitTypeBtn) masterySubmitTypeBtn.onclick = submitTypedMastery;
+  if (masteryTypeInput) {
+    masteryTypeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitTypedMastery();
+      }
+    });
   }
   if (detectiveEnBtn) {
     detectiveEnBtn.onclick = () => {
@@ -2830,28 +3328,7 @@
     };
   }
   if (micBtn) micBtn.onclick = startMicListening;
-  if (speakRevealBtn) {
-    speakRevealBtn.onclick = () => {
-      const t = currentTarget();
-      if (!t) return;
-      ensureAudio();
-      showItemBubble({ item: t, box: getPrimaryBox(t) }, 'explore', '', 2200);
-      speakHebrew(spokenWord(t), 40, undefined, t.id);
-    };
-  }
-  if (speakSkipBtn) {
-    speakSkipBtn.onclick = () => {
-      stopListening();
-      clearFeedback();
-      currentIdx += 1;
-      if (currentIdx >= roundItems.length) showWinModal();
-      else {
-        if (speakHeardChip) speakHeardChip.style.display = 'none';
-        renderPrompt();
-        showSpeakSpotlight();
-      }
-    };
-  }
+  if (speakSkipBtn) speakSkipBtn.onclick = skipOrTeachMasteryTurn;
   if (badgesBtn) badgesBtn.onclick = openBookModal;
   const openMenu = () => {
     hideCoachTip();
@@ -2933,13 +3410,6 @@
       else modeExploreBtn.click();
     };
   }
-  if (mModeSpeakBtn) {
-    mModeSpeakBtn.onclick = () => {
-      if (menuModal) menuModal.classList.remove('on');
-      if (hubView && hubView.classList.contains('active')) enterSceneFromHub(scene, 'speak');
-      else if (modeSpeakBtn) modeSpeakBtn.click();
-    };
-  }
   if (mModeDetectiveBtn) {
     mModeDetectiveBtn.onclick = () => {
       if (menuModal) menuModal.classList.remove('on');
@@ -2986,7 +3456,6 @@
     if (mode === 'seek') speakCurrentTarget(0);
     else if (mode === 'detective') speakCurrentClue(0);
     else if (mode === 'blitz' && blitzTarget) speakHebrew(spokenPrompt(blitzTarget), 0, undefined, `prompt_${blitzTarget.id}`);
-    else if (mode === 'speak') speakHebrew(activeLang.whatIsThis, 0, undefined, 'what_is_this');
     else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0, undefined, lastExploredItem.id);
     else speakHebrew(activeLang.explorePrompt, 0, undefined, 'explore_prompt');
   };
@@ -3000,8 +3469,7 @@
   winModal.onclick = (e) => { if (e.target === winModal) winModal.classList.remove('on'); };
   winAgainBtn.onclick = () => {
     winModal.classList.remove('on');
-    if (mode === 'speak') startSpeakRound();
-    else if (mode === 'detective') startDetectiveRound();
+    if (mode === 'detective') startDetectiveRound();
     else if (mode === 'blitz') startBlitzRound();
     else startNewRound();
   };
@@ -3210,7 +3678,6 @@
 
     // Start round synchronously inside user's tap gesture!
     if (mode === 'seek') startNewRound();
-    else if (mode === 'speak') startSpeakRound();
     else if (mode === 'detective') startDetectiveRound();
     else if (mode === 'blitz') startBlitzRound();
     else {
@@ -3297,9 +3764,6 @@
     renderHub();
     updateBookBadge();
     updateStarPills();
-    if (mode === 'seek' && !lockedTransition && hintStepOnCurrent === 0 && wrongClicksOnCurrent === 0) {
-      currentPromptStage = computePromptStage(currentTarget());
-    }
     renderExploreDots();
     renderPrompt();
   });
