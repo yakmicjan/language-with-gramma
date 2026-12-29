@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shaar HaLashon — Lexical Engine Inspector (GUI Workbench)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #e2ddd2;
+      --navy: #1d3557;
+      --gold: #b07d2b;
+      --he-bg: #ecfdf5;
+      --he-fg: #065f46;
+      --arc-bg: #eef2ff;
+      --arc-fg: #3730a3;
+      --est-bg: #fef3c7;
+      --est-fg: #92400e;
+      --imp-bg: #f1f5f9;
+      --imp-fg: #475569;
+      --err-bg: #fee2e2;
+      --err-fg: #991b1b;
+      --font-he: 'Frank Ruhl Libre', 'Times New Roman', serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 20px; }
+    header small { display: block; opacity: 0.8; font-size: 13px; }
+    header nav a {
+      color: #fef3c7;
+      text-decoration: none;
+      font-size: 13px;
+      margin-left: 14px;
+      font-weight: 600;
+    }
+    header nav a:hover { text-decoration: underline; }
+    main { max-width: 1040px; margin: 22px auto; padding: 0 18px 60px; }
+    .panel {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.04);
+      margin-bottom: 18px;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    #queryInput {
+      flex: 1 1 320px;
+      font-family: var(--font-he);
+      font-size: 24px;
+      padding: 10px 14px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      direction: rtl;
+      text-align: right;
+    }
+    #queryInput:focus { outline: none; border-color: var(--navy); }
+    .btn {
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.secondary { background: #e2e8f0; color: var(--ink); }
+    .ctx-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .ctx-row select, .ctx-row input {
+      padding: 5px 8px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .preset-chip {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .preset-chip:hover { background: #eef2ff; border-color: #818cf8; }
+    .preset-chip .he { font-family: var(--font-he); font-size: 16px; font-weight: 700; }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .phrase-banner {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+    .phrase-banner h3 { margin: 0 0 6px; font-size: 14px; color: #92400e; }
+    .word-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .word-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .word-surface {
+      font-family: var(--font-he);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--navy);
+      direction: rtl;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.tier { background: #1e293b; color: #fff; }
+    .pill.verified { background: var(--he-bg); color: var(--he-fg); }
+    .pill.estimated, .pill.multiple { background: var(--est-bg); color: var(--est-fg); }
+    .pill.imported { background: var(--imp-bg); color: var(--imp-fg); }
+    .pill.unresolved { background: var(--err-bg); color: var(--err-fg); }
+    .pill.hebrew { background: var(--he-bg); color: var(--he-fg); border: 1px solid #a7f3d0; }
+    .pill.aramaic { background: var(--arc-bg); color: var(--arc-fg); border: 1px solid #c7d2fe; }
+    .pill.sec { background: #f3e8ff; color: #6b21a8; }
+    .norm-row {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: Consolas, monospace;
+      margin-bottom: 10px;
+    }
+    .cand {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fcfcfd;
+    }
+    .cand.aramaic { border-left: 4px solid #4f46e5; }
+    .cand.hebrew { border-left: 4px solid #10b981; }
+    .cand.imported { border-left: 4px solid #94a3b8; }
+    .cand-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .cand-head {
+      font-family: var(--font-he);
+      font-size: 24px;
+      font-weight: 700;
+      direction: rtl;
+    }
+    .cand-id {
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .sense-list { margin: 6px 0 6px 18px; padding: 0; }
+    .sense-list li { margin-bottom: 3px; font-size: 14px; }
+    .sense-list li.preferred { font-weight: 700; color: #065f46; }
+    .meta-line { font-size: 13px; color: #334155; margin-top: 5px; }
+    .rich-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+    details.raw-json { margin-top: 8px; font-size: 12px; }
+    details.raw-json pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🔍 Shaar HaLashon — Lexical Engine Inspector</h1>
+      <small>Test any Hebrew or Aramaic word or passage directly against the live 7-tier Adult Lexical Engine</small>
+    </div>
+    <nav>
+      <a href="../../adult-seforim/index.html">🏛️ Beit Midrash</a>
+      <a href="golden-tests.html">✅ Golden Tests</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="input-row">
+        <input id="queryInput" type="text" placeholder="הַקְלֵד מִלָּה אוֹ פָּסוּק בְּעִבְרִית אוֹ בַּאֲרָמִית…" value="בַּר" />
+        <button id="analyzeBtn" class="btn" type="button">Analyze</button>
+        <button id="clearBtn" class="btn secondary" type="button">Clear</button>
+      </div>
+
+      <div class="ctx-row">
+        <label><strong>Passage Context:</strong>
+          <select id="ctxPreset">
+            <option value="">None (general lookup)</option>
+            <option value="talmud-torah|2|5">Talmud Torah 2:6 (בִּנְיָן בָּרִיא)</option>
+            <option value="talmud-torah|2|0">Talmud Torah 2:1 (בְּהֶבֶל פִּיהֶם)</option>
+            <option value="talmud-torah|1|6">Talmud Torah 1:7 (בְּשָׂכָר)</option>
+            <option value="birkat-hamazon|1|0">Birkat HaMazon 1 (בְּחֵן)</option>
+            <option value="birkat-hamazon|1|2">Birkat HaMazon 3 (צִיּוֹן)</option>
+            <option value="mesillat-yesharim|1|0">Mesillat Yesharim 1:1 (הָעֲבוֹדָה)</option>
+          </select>
+        </label>
+        <label>Book: <input id="ctxBook" type="text" size="14" placeholder="talmud-torah" /></label>
+        <label>Ch: <input id="ctxCh" type="number" style="width:60px" placeholder="2" /></label>
+        <label>Hal/Sec (1-based): <input id="ctxHal" type="number" style="width:60px" placeholder="6" /></label>
+      </div>
+
+      <div class="presets" id="presetsWrap"></div>
+      <div class="stats-bar" id="statsBar">Loading lexicon…</div>
+    </section>
+
+    <div id="output"></div>
+  </main>
+
+  <script src="../lexical-engine.js"></script>
+  <script src="../lexicon-adult-core.js"></script>
+  <script src="../lexicon-adult-3a.js"></script>
+  <script src="../lexicon-adult-3b.js"></script>
+  <script src="../lexicon-adult-3b2.js"></script>
+  <script src="../lexicon-adult-imported.js"></script>
+  <script>
+    (function () {
+      const { lexical, adultCore, adultImported } = window.ReaderEngine;
+      const engine = lexical.create({
+        profile: 'adult',
+        roots: adultCore.roots,
+        lexemes: adultCore.lexemes,
+        abbreviations: adultCore.abbreviations,
+        phrases: adultCore.phrases,
+        contextRules: adultCore.contextRules,
+        migrations: adultCore.migrations,
+        imported: adultImported
+      });
+
+      // Stats bar
+      const lexList = Object.values(adultCore.lexemes || {});
+      const heCount = lexList.filter((l) => (l.language || 'hebrew') === 'hebrew').length;
+      const arcCount = lexList.filter((l) => l.language === 'aramaic').length;
+      const impAll = Object.values(adultImported || {});
+      const impActive = impAll.filter((x) => !x.superseded).length;
+      document.getElementById('statsBar').innerHTML =
+        `<span><strong>Reviewed Lexemes:</strong> ${lexList.length} (${heCount} Hebrew, ${arcCount} Aramaic)</span>` +
+        `<span><strong>Roots:</strong> ${Object.keys(adultCore.roots || {}).length}</span>` +
+        `<span><strong>Phrases:</strong> ${Object.keys(adultCore.phrases || {}).length}</span>` +
+        `<span><strong>Abbreviations:</strong> ${Object.keys(adultCore.abbreviations || {}).length}</span>` +
+        `<span><strong>Context Rules:</strong> ${(adultCore.contextRules || []).length}</span>` +
+        `<span><strong>Active Imported Fallback:</strong> ${impActive} / ${impAll.length}</span>`;
+
+      const PRESETS = [
+        { label: 'Heb + Aram', q: 'בַּר' },
+        { label: 'Heb + Aram', q: 'מָר' },
+        { label: 'Aramaic clitic', q: 'דִּשְׁמַיָּא' },
+        { label: 'Aram. guard', q: 'דְּבַת' },
+        { label: 'Aramaic', q: 'מַאי לֵית הָכָא' },
+        { label: 'TT 2:6', q: 'בִּנְיָן בָּרִיא עַל גַּבֵּי הַנָּהָר', ctx: 'talmud-torah|2|5' },
+        { label: 'Homographs', q: 'שָׂכָר שֵׁכָר שכר' },
+        { label: 'Clitics', q: 'וּמִתַּלְמִידַי' },
+        { label: 'Abbrev', q: 'לְהָרַמְבַּ״ם וְכוּ׳ ה׳' },
+        { label: 'Maqaf', q: 'עַל־פִּי' },
+        { label: 'Bug fixes', q: 'בְּנָהּ צִיּוֹן בְּחֵן הַמְּצֻוֶּה הַמִּקְדָּשׁ צִדְקוֹ' },
+        { label: 'Tier 4 guard', q: 'שבת' }
+      ];
+
+      const presetsWrap = document.getElementById('presetsWrap');
+      PRESETS.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-chip';
+        b.innerHTML = `<span class="he" dir="rtl">${p.q}</span> · ${p.label}`;
+        b.addEventListener('click', () => {
+          document.getElementById('queryInput').value = p.q;
+          document.getElementById('ctxPreset').value = p.ctx || '';
+          applyPresetCtx();
+          runInspect();
+        });
+        presetsWrap.appendChild(b);
+      });
+
+      function applyPresetCtx() {
+        const val = document.getElementById('ctxPreset').value;
+        if (!val) {
+          document.getElementById('ctxBook').value = '';
+          document.getElementById('ctxCh').value = '';
+          document.getElementById('ctxHal').value = '';
+        } else {
+          const [book, ch, halIdx] = val.split('|');
+          document.getElementById('ctxBook').value = book;
+          document.getElementById('ctxCh').value = ch;
+          document.getElementById('ctxHal').value = String(Number(halIdx) + 1);
+        }
+      }
+      document.getElementById('ctxPreset').addEventListener('change', () => { applyPresetCtx(); runInspect(); });
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function getContext() {
+        const bookId = document.getElementById('ctxBook').value.trim();
+        if (!bookId) return null;
+        const ch = document.getElementById('ctxCh').value.trim();
+        const hal = document.getElementById('ctxHal').value.trim();
+        return {
+          bookId,
+          chapter: ch ? Number(ch) : null,
+          halachahIdx: hal ? Number(hal) - 1 : null,
+          occurrence: 1
+        };
+      }
+
+      function renderCandidate(c, idx, res) {
+        const t = engine.resolveTarget(c.targetId, c.senseId);
+        if (!t) return '';
+        const lang = t.language || c.language || 'hebrew';
+        const isImp = t.kind === 'imported';
+        const cls = isImp ? 'imported' : (lang === 'aramaic' ? 'aramaic' : 'hebrew');
+        const langLabel = lang === 'aramaic' ? 'Aramaic · אֲרָמִית' : 'Hebrew · עִבְרִית';
+
+        let html = `<div class="cand ${cls}">`;
+        html += `<div class="cand-top">`;
+        html += `<strong>#${idx + 1}</strong>`;
+        html += `<span class="cand-head">${esc(t.headword)}</span>`;
+        html += `<span class="pill ${lang}">${langLabel}</span>`;
+        if (t.partOfSpeech) html += `<span class="pill imported">${esc(t.partOfSpeech)}${t.binyan ? ' · ' + esc(t.binyan) : ''}</span>`;
+        if (c.isSecondarySplit) html += `<span class="pill sec">secondary alt. split</span>`;
+        html += `<span class="cand-id">${esc(t.id)}</span>`;
+        html += `</div>`;
+
+        if (c.clitics && c.clitics.length) {
+          const bd = c.clitics.map((x) => `<span dir="rtl" style="font-family:var(--font-he);font-size:17px">${esc(x.form)}</span> (${esc(x.label)})`).join(' + ');
+          html += `<div class="meta-line"><strong>Clitics:</strong> ${bd} + <span dir="rtl" style="font-family:var(--font-he);font-size:17px">${esc(t.headword)}</span></div>`;
+        }
+        if (c.grammar) html += `<div class="meta-line"><strong>Grammar:</strong> ${esc(c.grammar)}</div>`;
+        if (c.contextNote) html += `<div class="meta-line" style="color:#065f46"><strong>★ Passage Note:</strong> ${esc(c.contextNote)}</div>`;
+        if (t.expansion) html += `<div class="meta-line"><strong>Expansion:</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:17px">${esc(t.expansion)}</span></div>`;
+
+        if (t.senses && t.senses.length) {
+          html += `<ul class="sense-list">`;
+          t.senses.forEach((s) => {
+            const isPref = c.senseId && s.id === c.senseId;
+            html += `<li class="${isPref ? 'preferred' : ''}">${isPref ? '★ ' : ''}${esc(s.gloss)}${s.explanation ? ' — <span style="color:#64748b;font-weight:400">' + esc(s.explanation) + '</span>' : ''}</li>`;
+          });
+          html += `</ul>`;
+        } else {
+          html += `<div class="meta-line">${esc(t.tooltipGloss)}</div>`;
+        }
+
+        if (t.root) {
+          const fam = engine.getRootMembers(t.root.id).map((m) => m.headword.vocalized).join(' · ');
+          html += `<div class="meta-line"><strong>Root (שׁוֹרֶשׁ):</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:17px">${esc(t.root.display)}</span> (${esc(t.root.id)}) — ${esc(t.root.explanation)}</div>`;
+          if (fam) html += `<div class="meta-line"><strong>Root Family:</strong> <span dir="rtl" style="font-family:var(--font-he);font-size:16px">${esc(fam)}</span></div>`;
+        } else if (t.kind === 'lexeme') {
+          html += `<div class="meta-line" style="color:#64748b"><strong>Root:</strong> none (<code>rootId: null</code>)</div>`;
+        }
+
+        if (t.rich && t.rich.core) {
+          html += `<div class="rich-box">`;
+          html += `<div><strong>Core:</strong> ${esc(t.rich.core)}</div>`;
+          if (t.rich.biblical) html += `<div style="margin-top:3px"><strong>Classical Context:</strong> ${esc(t.rich.biblical)}</div>`;
+          if (t.rich.daily && t.rich.daily.length) html += `<div style="margin-top:3px"><strong>Examples:</strong> ${t.rich.daily.map(esc).join(' &nbsp;|&nbsp; ')}</div>`;
+          html += `</div>`;
+        }
+
+        html += `</div>`;
+        return html;
+      }
+
+      function runInspect() {
+        const text = document.getElementById('queryInput').value.trim();
+        const out = document.getElementById('output');
+        if (!text) { out.innerHTML = ''; return; }
+        const ctx = getContext();
+        const tokens = text.split(/\s+/).filter(Boolean);
+        let html = '';
+
+        // 1. Phrase detection across the input
+        if (tokens.length >= 2) {
+          const phrases = engine.analyzePhrases(tokens, ctx);
+          if (phrases.length) {
+            html += `<div class="phrase-banner"><h3>Matched Curated Phrases (${phrases.length})</h3>`;
+            phrases.forEach((ph) => {
+              html += `<div>• <span dir="rtl" style="font-family:var(--font-he);font-size:20px;font-weight:700">${esc(ph.text)}</span> — <strong>${esc(ph.meaning)}</strong> <span class="cand-id">${esc(ph.phraseId)}</span></div>`;
+            });
+            html += `</div>`;
+          }
+        }
+
+        // 2. Per-token analysis
+        const occCounter = Object.create(null);
+        const structuredResults = [];
+        tokens.forEach((tok) => {
+          const ck = lexical.normalizeConsonantal(tok);
+          occCounter[ck] = (occCounter[ck] || 0) + 1;
+          const tokCtx = ctx ? Object.assign({}, ctx, { occurrence: occCounter[ck] }) : null;
+          const res = engine.analyzeWord(tok, tokCtx);
+          structuredResults.push(res);
+
+          const vk = lexical.normalizeVocalized(tok);
+          const maqaf = lexical.splitMaqaf(tok);
+          html += `<div class="word-card">`;
+          html += `<div class="word-hdr">`;
+          html += `<span class="word-surface">${esc(res.observedForm)}</span>`;
+          html += `<div class="pills">`;
+          if (res.tier) html += `<span class="pill tier">Tier ${res.tier}</span>`;
+          html += `<span class="pill ${esc(res.confidence)}">${esc(res.confidence)}</span>`;
+          html += `<span class="pill imported">${esc(res.analysis)}</span>`;
+          html += `<span class="pill imported">${esc(res.surfaceMatch)}</span>`;
+          html += `</div></div>`;
+
+          html += `<div class="norm-row">vocalKey: ${esc(vk)} &nbsp;|&nbsp; consKey: ${esc(ck)}${maqaf.length > 1 ? ' &nbsp;|&nbsp; maqafParts: [' + maqaf.map(esc).join(', ') + ']' : ''}</div>`;
+
+          if (!res.candidates.length) {
+            html += `<div class="cand" style="border-left:4px solid #ef4444;background:#fff5f5"><strong>Unresolved:</strong> No confident match in Hebrew or Aramaic lexicons (correctness over guessing — no invented root).</div>`;
+          } else {
+            res.candidates.forEach((c, idx) => { html += renderCandidate(c, idx, res); });
+          }
+
+          html += `<details class="raw-json"><summary>Raw Engine JSON</summary><pre>${esc(JSON.stringify(res, null, 2))}</pre></details>`;
+          html += `</div>`;
+        });
+
+        out.innerHTML = html;
+        window.__INSPECTOR_OUTPUT__ = { tokens, results: structuredResults };
+      }
+
+      document.getElementById('analyzeBtn').addEventListener('click', runInspect);
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        document.getElementById('queryInput').value = '';
+        document.getElementById('output').innerHTML = '';
+        document.getElementById('queryInput').focus();
+      });
+      document.getElementById('queryInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runInspect();
+      });
+
+      // Support URL params ?q=...&book=...&ch=...&hal=...
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('q')) document.getElementById('queryInput').value = sp.get('q');
+      if (sp.get('book')) document.getElementById('ctxBook').value = sp.get('book');
+      if (sp.get('ch')) document.getElementById('ctxCh').value = sp.get('ch');
+      if (sp.get('hal')) document.getElementById('ctxHal').value = sp.get('hal');
+      runInspect();
+    })();
+  </script>
+</body>
+</html>
