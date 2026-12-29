@@ -41,7 +41,7 @@ const sandbox = { window: {}, console };
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 
-['lexical-engine.js', 'lexicon-adult-core.js', 'lexicon-adult-3a.js', 'lexicon-adult-imported.js'].forEach((f) => {
+['lexical-engine.js', 'lexicon-adult-core.js', 'lexicon-adult-3a.js', 'lexicon-adult-3b.js', 'lexicon-adult-imported.js'].forEach((f) => {
   const code = fs.readFileSync(path.join(reDir, f), 'utf8');
   vm.runInContext(code, sandbox, { filename: f });
 });
@@ -167,6 +167,7 @@ if ($nodeCmd) {
 <script src="$fileBase/lexical-engine.js"></script>
 <script src="$fileBase/lexicon-adult-core.js"></script>
 <script src="$fileBase/lexicon-adult-3a.js"></script>
+<script src="$fileBase/lexicon-adult-3b.js"></script>
 <script src="$fileBase/lexicon-adult-imported.js"></script>
 </head><body><pre id="out"></pre><script>
 const input = $jsonPayload;
