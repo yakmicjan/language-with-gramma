@@ -6,19 +6,34 @@
   if (!scene) return;
 
   const ROUND_LEN = 10;
-  const DIFFS = [
-    { id: 'easy', label: 'Easy' },
-    { id: 'medium', label: 'Medium' },
-    { id: 'hard', label: 'Hard (Audio)' }
-  ];
+
+  // ---------- Phase 5.4: Language Config Hook (Scalable for Future Language Packs) ----------
+  const LANG_CONFIG = {
+    he: {
+      id: 'he',
+      ttsLang: 'he-IL',
+      srLang: 'he-IL',
+      voiceRe: /^he|^iw/i,
+      dir: 'rtl',
+      audioDir: 'audio/he',
+      findPrefix: 'מְצָא אֶת',
+      listenPrompt: 'הַקְשֵׁב וּמְצָא!',
+      whatIsThis: 'מַה זֶּה?',
+      explorePrompt: 'לְחַץ עַל כָּל דָּבָר בַּתְּמוּנָה',
+      greatJob: 'כָּל הַכָּבוֹד!',
+      correctLabel: '✓ נָכוֹן!',
+      excellentLabel: '✓ מְצוּיָן!',
+      wrongLabel: 'לֹא, זֶה...',
+      newLabel: '✨ חָדָשׁ!'
+    }
+  };
+  const activeLang = LANG_CONFIG.he;
 
   // ---------- Elements ----------
   const $ = (id) => document.getElementById(id);
   const modeSeekBtn = $('modeSeekBtn');
   const modeExploreBtn = $('modeExploreBtn');
   const modeSpeakBtn = $('modeSpeakBtn');
-  const toggleEnBtn = $('toggleEnBtn');
-  const diffBtn = $('diffBtn');
   const bookBtn = $('bookBtn');
   const bookCount = $('bookCount');
   const badgesBtn = $('badgesBtn');
@@ -95,14 +110,14 @@
 
   // ---------- State ----------
   let mode = 'seek'; // 'seek' | 'explore' | 'speak'
-  let showEn = true;
-  let diffIdx = 1; // 0=easy, 1=medium, 2=hard
   let activeCats = new Set(); // empty = All unlocked categories
   let zoom = 1;
   let roundItems = [];
   let currentIdx = 0;
   let score = 0;
   let wrongClicksOnCurrent = 0;
+  let hintStepOnCurrent = 0; // 0=none, 1=Hebrew shown, 2=English shown, 3=spotlight ring
+  let currentPromptStage = 'full'; // 'full' (☆->⭐) | 'hebrew' (⭐ warmup) | 'audio' (⭐->⭐⭐ / review)
   let totalWrongClicks = 0;
   let lockedTransition = false;
   let activeBubbleEl = null;
@@ -562,30 +577,86 @@
     return String(str || '').replace(/[\u0591-\u05C7]/g, '');
   }
 
-  function speakHebrew(text, delayMs, onDone) {
+  let activeClipAudio = null;
+  function stopActiveAudio() {
+    if (activeClipAudio) {
+      try {
+        activeClipAudio.onended = null;
+        activeClipAudio.onerror = null;
+        activeClipAudio.pause();
+        activeClipAudio.currentTime = 0;
+      } catch (e) {}
+      activeClipAudio = null;
+    }
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (e) {}
+  }
+
+  // Phase 5.4: Static .mp3 first (when FIND_SEEK_AUDIO_MANIFEST is populated),
+  // falling back to FULL vocalized (nikud + ktiv male) TTS so vowels are read accurately!
+  function speakHebrew(text, delayMs, onDone, clipKey) {
     let finished = false;
     const finish = () => {
       if (finished) return;
       finished = true;
       if (typeof onDone === 'function') onDone();
     };
-    if (!('speechSynthesis' in window) || !text) {
-      if (onDone) setTimeout(finish, 900);
-      return;
-    }
-    const run = () => {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-      const u = new SpeechSynthesisUtterance(stripNikud(text));
-      u.lang = 'he-IL';
-      const heVoice = voices.find((v) => /^he|^iw/i.test(v.lang));
-      if (heVoice) u.voice = heVoice;
+
+    const manifest = window.FIND_SEEK_AUDIO_MANIFEST && window.FIND_SEEK_AUDIO_MANIFEST[activeLang.id];
+    const mp3File = (clipKey && manifest && manifest[clipKey])
+      ? (typeof manifest[clipKey] === 'string' ? manifest[clipKey] : `${activeLang.audioDir}/${clipKey}.mp3`)
+      : null;
+
+    const runTts = () => {
+      if (!('speechSynthesis' in window) || !text) {
+        if (onDone) setTimeout(finish, 900);
+        return;
+      }
+      stopActiveAudio();
+      // IMPORTANT: Do NOT strip nikud! Passing full vocalized ktiv-male Hebrew
+      // gives he-IL neural TTS the exact holam, shuruk, segol, kamatz & patach vowels.
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = activeLang.ttsLang;
+      const langVoice = voices.find((v) => activeLang.voiceRe.test(v.lang));
+      if (langVoice) u.voice = langVoice;
       u.rate = 0.92;
-      // Fallback timer in case a browser never fires onend
       const fallback = setTimeout(finish, 4200);
       u.onend = () => { clearTimeout(fallback); finish(); };
       u.onerror = () => { clearTimeout(fallback); finish(); };
       try { window.speechSynthesis.speak(u); } catch (e) { clearTimeout(fallback); finish(); }
     };
+
+    const run = () => {
+      if (mp3File) {
+        stopActiveAudio();
+        try {
+          const audio = new Audio(mp3File);
+          activeClipAudio = audio;
+          const sp = window.LWGSpeech && typeof window.LWGSpeech.getSpeed === 'function' ? window.LWGSpeech.getSpeed() : 1;
+          audio.playbackRate = sp || 1;
+          const fallback = setTimeout(() => {
+            if (activeClipAudio === audio) activeClipAudio = null;
+            finish();
+          }, 4500);
+          audio.onended = () => {
+            clearTimeout(fallback);
+            if (activeClipAudio === audio) activeClipAudio = null;
+            finish();
+          };
+          audio.onerror = () => {
+            clearTimeout(fallback);
+            if (activeClipAudio === audio) activeClipAudio = null;
+            runTts();
+          };
+          const p = audio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => runTts());
+          return;
+        } catch (e) {}
+      }
+      runTts();
+    };
+
     if (delayMs) setTimeout(run, delayMs);
     else run();
   }
@@ -662,23 +733,25 @@
     const sc = ensureSceneV2(scene.id);
     if (advanceTurn) sc.turnSeq += 1;
     const rec = ensureWordV2(scene.id, item.id);
-    let changed = false;
+    let changed = Boolean(advanceTurn);
 
     if (!rec.discovered) {
       rec.discovered = 1;
       discovered.add(item.id);
       changed = true;
     }
-    if (!item.exploreOnly && typeof newStars === 'number' && newStars > rec.stars) {
+    const promoted = !item.exploreOnly && typeof newStars === 'number' && newStars > rec.stars;
+    if (promoted) {
       rec.stars = Math.min(3, newStars);
       mastery[item.id] = rec.stars;
       rec.needsReview = false;
+      rec.lastTurn = sc.turnSeq;
       changed = true;
     } else if (flaggedReview) {
       rec.needsReview = true;
       changed = true;
     }
-    if (advanceTurn) {
+    if (advanceTurn && !rec.lastTurn) {
       rec.lastTurn = sc.turnSeq;
       changed = true;
     }
@@ -1029,11 +1102,11 @@
     const target = currentTarget();
     if (!target) return;
 
-    // Cancel any active TTS so it does not compete with the microphone
-    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    // Cancel any active TTS/audio so it does not compete with the microphone
+    stopActiveAudio();
 
     recognition = new SR();
-    recognition.lang = 'he-IL';
+    recognition.lang = activeLang.srLang;
     recognition.interimResults = true;
     recognition.maxAlternatives = 5;
 
@@ -1063,7 +1136,7 @@
           speakHeardChip.style.display = 'inline-flex';
           speakHeardChip.textContent = `✓ "${bestHeard}"`;
         }
-        showItemBubble({ item: target, box: getPrimaryBox(target) }, 'correct', '✓ מְצוּיָן!', 0);
+        showItemBubble({ item: target, box: getPrimaryBox(target) }, 'correct', activeLang.excellentLabel, 0);
         let done = false;
         const next = () => {
           if (done) return;
@@ -1080,7 +1153,7 @@
             }
           }, 550);
         };
-        speakHebrew(spokenWord(target), 200, next);
+        speakHebrew(spokenWord(target), 200, next, target.id);
       } else {
         playWrongSfx();
         if (speakHeardChip) {
@@ -1166,6 +1239,25 @@
     }
   }
 
+  // ---------- Phase 6: Per-Word Adaptive Disappearing Hints (☆ -> ⭐ -> ⭐⭐) ----------
+  function computePromptStage(item) {
+    if (!item) return 'full';
+    const sc = ensureSceneV2(scene.id);
+    const rec = ensureWordV2(scene.id, item.id);
+    if (rec.stars === 0) return 'full';
+    if (rec.stars === 1) {
+      const spaced = (sc.turnSeq - (rec.lastTurn || 0)) >= SPACE_TURNS;
+      return spaced ? 'audio' : 'hebrew';
+    }
+    return 'audio'; // ⭐⭐ / ⭐⭐⭐ retention review -> Pure Audio
+  }
+
+  function prepareCurrentTurn() {
+    wrongClicksOnCurrent = 0;
+    hintStepOnCurrent = 0;
+    currentPromptStage = computePromptStage(currentTarget());
+  }
+
   function startNewRound() {
     clearFeedback();
     clearHint();
@@ -1173,8 +1265,8 @@
     roundItems = dealSectionRound();
     currentIdx = 0;
     score = 0;
-    wrongClicksOnCurrent = 0;
     totalWrongClicks = 0;
+    prepareCurrentTurn();
     renderPrompt();
     if (mode === 'seek' && roundItems[0]) {
       speakCurrentTarget(180);
@@ -1186,40 +1278,27 @@
   }
 
   function spokenWord(item) {
-    return item.speak || stripNikud(item.he);
+    return item.speak || item.he;
   }
 
   function spokenPrompt(item) {
-    if (item.speakDef) return `מצא את ${item.speakDef}`;
-    if (item.id === 'oil') return 'מצא את שמן הזית';
-    // Avoid prepending "ה" to the first word of a 2-word construct phrase (e.g. תפוח אדמה)
-    const isMulti = String(item.he || '').trim().includes(' ');
-    if (isMulti) return `מצא את ${stripNikud(item.def || item.he)}`;
-    const base = item.speak ? `ה${item.speak}` : stripNikud(item.def || item.he);
-    return `מצא את ${base}`;
+    const defForm = item.speakDef || item.def || item.speak || item.he;
+    return `${activeLang.findPrefix} ${defForm}`;
   }
 
   function speakCurrentTarget(delayMs) {
     const t = currentTarget();
     if (!t) return;
-    const isEasy = DIFFS[diffIdx].id === 'easy';
-    if (isEasy) {
+    if (currentPromptStage === 'full') {
       speakHebrew(spokenPrompt(t), delayMs, () => {
         speakEnglish(t.en, 220);
-      });
+      }, `prompt_${t.id}`);
     } else {
-      speakHebrew(spokenPrompt(t), delayMs);
+      speakHebrew(spokenPrompt(t), delayMs, undefined, `prompt_${t.id}`);
     }
   }
 
   function renderPrompt() {
-    const diff = DIFFS[diffIdx];
-    if (diffBtn) diffBtn.textContent = `🎚️ ${diff.label}`;
-    if (toggleEnBtn) {
-      toggleEnBtn.textContent = showEn ? '🌐 EN: On' : '🌐 EN: Off';
-      toggleEnBtn.classList.toggle('active', showEn);
-    }
-
     if (mode === 'explore') {
       promptBar.classList.add('explore');
       promptBar.classList.remove('speak');
@@ -1253,8 +1332,8 @@
       if (speakControls) speakControls.style.display = 'flex';
       const t = currentTarget();
       if (!t) return;
-      promptHe.innerHTML = `מַה זֶּה? <span class="target-word">${currentIdx + 1}/${roundItems.length}</span>`;
-      promptSub.textContent = showEn ? t.en : '';
+      promptHe.innerHTML = `${activeLang.whatIsThis} <span class="target-word">${currentIdx + 1}/${roundItems.length}</span>`;
+      promptSub.textContent = t.en;
       setPanelMsg('Look at the ring and say the Hebrew word', '');
       renderSectionChipsBar();
       renderExploreDots();
@@ -1268,19 +1347,36 @@
     const t = currentTarget();
     if (!t) return;
 
-    roundChip.textContent = `${currentIdx + 1}/${roundItems.length}`;
+    const curStars = mastery[t.id] || 0;
+    const showHeText = currentPromptStage !== 'audio' || hintStepOnCurrent >= 1;
+    const showEnText = currentPromptStage === 'full' || hintStepOnCurrent >= 2;
+
+    const stageTag = currentPromptStage === 'full'
+      ? '☆→⭐'
+      : (currentPromptStage === 'hebrew' ? '⭐' : (curStars === 1 ? '🎧→⭐⭐' : '🎧⭐⭐'));
+    roundChip.textContent = `${currentIdx + 1}/${roundItems.length} · ${stageTag}`;
     scoreChip.textContent = `⭐ ${score}`;
 
-    if (diff.id === 'hard') {
-      promptHe.innerHTML = '🎧 <span class="target-word">הַקְשֵׁב וּמְצָא!</span>';
-      promptSub.textContent = 'Listen and find it';
-    } else if (diff.id === 'easy') {
-      promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
-      promptSub.textContent = t.en;
+    if (!showHeText) {
+      promptHe.innerHTML = `🎧 <span class="target-word">${activeLang.listenPrompt}</span>`;
     } else {
-      promptHe.innerHTML = `מְצָא אֶת <span class="target-word">${t.def || t.he}</span>`;
-      promptSub.textContent = showEn ? t.en : '';
+      promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${t.def || t.he}</span>`;
     }
+
+    if (showEnText) {
+      promptSub.textContent = t.en;
+    } else if (!showHeText) {
+      promptSub.textContent = 'Listen & find it (tap 💡 for hint)';
+    } else {
+      promptSub.textContent = 'No English hint — find it!';
+    }
+
+    if (hintBtn) {
+      if (!showHeText) hintBtn.textContent = '💡 Hebrew';
+      else if (!showEnText) hintBtn.textContent = '💡 English';
+      else hintBtn.textContent = '💡 Hint';
+    }
+
     setPanelMsg('', '');
     renderSectionChipsBar();
     renderExploreDots();
@@ -1290,6 +1386,31 @@
     if (mode !== 'seek') return;
     const t = currentTarget();
     if (!t) return;
+    ensureAudio();
+
+    const showHeText = currentPromptStage !== 'audio' || hintStepOnCurrent >= 1;
+    const showEnText = currentPromptStage === 'full' || hintStepOnCurrent >= 2;
+
+    // Step 1: On Pure Audio prompts, reveal the Hebrew text first without spoiling location
+    if (!showHeText) {
+      hintStepOnCurrent = 1;
+      renderPrompt();
+      setPanelMsg('💡 Hebrew revealed — tap 💡 again for English', '');
+      speakHebrew(spokenPrompt(t), 0, undefined, `prompt_${t.id}`);
+      return;
+    }
+
+    // Step 2: When Hebrew is visible without English, reveal + speak English meaning
+    if (!showEnText) {
+      hintStepOnCurrent = 2;
+      renderPrompt();
+      setPanelMsg(`💡 Meaning: ${t.en} — tap 💡 again to spotlight`, '');
+      speakEnglish(t.en, 0);
+      return;
+    }
+
+    // Step 3: Spotlight ring on the picture + camera pan + audio replay
+    hintStepOnCurrent = 3;
     clearHint();
     const [x, y, w, h] = getPrimaryBox(t);
     const pad = 0.8;
@@ -1302,7 +1423,6 @@
     fxLayer.appendChild(ring);
     activeHintEl = ring;
 
-    // Smoothly pan the hinted item into view when zoomed / pannable
     if (isCameraPannable()) {
       panCameraToPercent(x + w / 2, y + h / 2, true);
     }
@@ -1315,13 +1435,13 @@
     const pct = maxScore > 0 ? score / maxScore : 0;
     winStars.textContent = pct >= 0.9 ? '⭐⭐⭐' : (pct >= 0.6 ? '⭐⭐' : '⭐');
     winStats.innerHTML = `
-      <span class="stat-chip score">Score: ${score} / ${maxScore}</span>
-      <span class="stat-chip round">Word Book: ${discoveredCount()} / ${scene.items.length}</span>
+      <span class="stat-chip score">Clean 1st-try: ${score} / ${maxScore}</span>
+      <span class="stat-chip round">Scene Stars: ⭐ ${getSceneStarsTotal(scene)}</span>
       <span class="stat-chip">Extra taps: ${totalWrongClicks}</span>
     `;
     winModal.classList.add('on');
     playCorrectSfx();
-    speakHebrew('כל הכבוד!', 250);
+    speakHebrew(activeLang.greatJob, 250, undefined, 'great_job');
   }
 
   // ---------- Scene Click Handler ----------
@@ -1349,8 +1469,8 @@
       lastExploredItem = hit.item;
       markDiscovered(hit.item, 0);
       playExploreSfx();
-      showItemBubble(hit, 'explore', wasNew ? '✨ חָדָשׁ!' : '', 2600);
-      speakHebrew(spokenWord(hit.item), 60);
+      showItemBubble(hit, 'explore', wasNew ? activeLang.newLabel : '', 2600);
+      speakHebrew(spokenWord(hit.item), 60, undefined, hit.item.id);
       promptHe.textContent = hit.item.he;
       promptSub.textContent = hit.item.en;
       setPanelMsg(`${wasNew ? '✨ New word!' : '✓ Found'} · ${discoveredCount()}/${scene.items.length} explored`, wasNew ? 'good' : '');
@@ -1362,7 +1482,7 @@
     if (mode === 'speak') {
       playExploreSfx();
       showItemBubble(hit, 'explore', '', 2000);
-      speakHebrew(spokenWord(hit.item), 60);
+      speakHebrew(spokenWord(hit.item), 60, undefined, hit.item.id);
       return;
     }
 
@@ -1376,20 +1496,31 @@
     if (isCorrect) {
       lockedTransition = true;
       clearHint();
-      const sc = ensureSceneV2(scene.id);
       const rec = ensureWordV2(scene.id, target.id);
-      let nextStars = rec.stars;
-      if (wrongClicksOnCurrent === 0) {
-        if (rec.stars === 0) nextStars = 1;
-        else if (rec.stars === 1 && (sc.turnSeq - (rec.lastTurn || 0)) >= SPACE_TURNS) nextStars = 2;
+      const prevStars = rec.stars;
+      const cleanFirstTry = wrongClicksOnCurrent === 0 && hintStepOnCurrent === 0;
+      let nextStars = prevStars;
+      if (cleanFirstTry) {
+        if (prevStars === 0) nextStars = 1;
+        else if (prevStars === 1 && currentPromptStage === 'audio') nextStars = 2;
       }
-      recordWordProgress(target, nextStars, true, wrongClicksOnCurrent > 0);
-      if (hit.item.id !== target.id) recordWordProgress(hit.item, nextStars, false, wrongClicksOnCurrent > 0);
-      if (wrongClicksOnCurrent === 0) score += 1;
+      const earnedStar = !target.exploreOnly && nextStars > prevStars;
+      recordWordProgress(target, nextStars, true, !cleanFirstTry);
+      if (hit.item.id !== target.id) recordWordProgress(hit.item, nextStars, false, !cleanFirstTry);
+      if (cleanFirstTry) score += 1;
       playCorrectSfx();
+
+      const bubbleBadge = earnedStar
+        ? (nextStars === 2 ? '⭐⭐ נָכוֹן!' : '⭐ נָכוֹן!')
+        : activeLang.correctLabel;
       // Keep the bubble up until the spoken word finishes completely
-      showItemBubble(hit, 'correct', '✓ נָכוֹן!', 0);
-      setPanelMsg(`✓ ${hit.item.he} (${hit.item.en})`, 'good');
+      showItemBubble(hit, 'correct', bubbleBadge, 0);
+      setPanelMsg(
+        earnedStar
+          ? `${nextStars === 2 ? '⭐⭐ Understood!' : '⭐ Recognized!'} ${hit.item.he} (${hit.item.en})`
+          : `✓ ${hit.item.he} (${hit.item.en})`,
+        'good'
+      );
 
       let advanced = false;
       const advance = () => {
@@ -1399,26 +1530,36 @@
           clearFeedback();
           lockedTransition = false;
           currentIdx += 1;
-          wrongClicksOnCurrent = 0;
           if (currentIdx >= roundItems.length) {
             showWinModal();
           } else {
+            prepareCurrentTurn();
             renderPrompt();
             speakCurrentTarget(120);
           }
         }, 550);
       };
 
-      speakHebrew(spokenWord(hit.item), 260, advance);
+      speakHebrew(spokenWord(hit.item), 260, advance, hit.item.id);
     } else {
       wrongClicksOnCurrent += 1;
       totalWrongClicks += 1;
       markDiscovered(hit.item); // Incidental learning counts too!
       playWrongSfx();
-      showItemBubble(hit, 'wrong', 'לֹא, זֶה...', 1900);
+      showItemBubble(hit, 'wrong', activeLang.wrongLabel, 1900);
+
+      // Progressive scaffolding on miss (never subtracts existing stars!)
+      if (currentPromptStage === 'audio' && hintStepOnCurrent < 1) {
+        hintStepOnCurrent = 1;
+        renderPrompt();
+      } else if (wrongClicksOnCurrent >= 2 && currentPromptStage !== 'full' && hintStepOnCurrent < 2) {
+        hintStepOnCurrent = 2;
+        renderPrompt();
+      }
+
       setPanelMsg(`That is ${hit.item.he} (${hit.item.en}) — try again!`, 'bad');
       renderSectionChipsBar();
-      speakHebrew(spokenWord(hit.item), 220);
+      speakHebrew(spokenWord(hit.item), 220, undefined, hit.item.id);
     }
   });
 
@@ -1504,9 +1645,11 @@
         tile.innerHTML = isFound
           ? `<div class="book-he he">${it.he}</div><div class="book-en">${it.en}</div><div class="book-stars">${stars}</div>`
           : `<div class="book-he">?</div><div class="book-en">Not found yet</div>`;
+        tile.disabled = !isFound;
         tile.onclick = () => {
+          if (!isFound) return;
           ensureAudio();
-          speakHebrew(spokenWord(it), 0);
+          speakHebrew(spokenWord(it), 0, undefined, it.id);
         };
         grid.appendChild(tile);
       });
@@ -1763,7 +1906,7 @@
       if (!t) return;
       ensureAudio();
       showItemBubble({ item: t, box: getPrimaryBox(t) }, 'explore', '', 2200);
-      speakHebrew(spokenWord(t), 40);
+      speakHebrew(spokenWord(t), 40, undefined, t.id);
     };
   }
   if (speakSkipBtn) {
@@ -1850,19 +1993,6 @@
       exitToHub();
     };
   }
-  if (toggleEnBtn) {
-    toggleEnBtn.onclick = () => {
-      showEn = !showEn;
-      renderPrompt();
-    };
-  }
-  if (diffBtn) {
-    diffBtn.onclick = () => {
-      diffIdx = (diffIdx + 1) % DIFFS.length;
-      renderPrompt();
-      if (mode === 'seek') speakCurrentTarget(80);
-    };
-  }
   if (toggleFoundDotsBtn) {
     toggleFoundDotsBtn.onclick = () => {
       showExploreFound = !showExploreFound;
@@ -1874,9 +2004,9 @@
   speakTargetBtn.onclick = () => {
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
-    else if (mode === 'speak') speakHebrew('מה זה', 0);
-    else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0);
-    else speakHebrew('לחץ על כל דבר בתמונה', 0);
+    else if (mode === 'speak') speakHebrew(activeLang.whatIsThis, 0, undefined, 'what_is_this');
+    else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0, undefined, lastExploredItem.id);
+    else speakHebrew(activeLang.explorePrompt, 0, undefined, 'explore_prompt');
   };
   hintBtn.onclick = showHint;
   newRoundBtn.onclick = startNewRound;
@@ -1900,6 +2030,16 @@
     updateStarPills();
     renderProfileBar();
     renderHub();
+    if (gameView && gameView.classList.contains('active')) {
+      if (mode === 'seek') {
+        startNewRound();
+        return;
+      }
+      if (mode === 'speak') {
+        startSpeakRound();
+        return;
+      }
+    }
     renderExploreDots();
     renderPrompt();
   }
@@ -2096,7 +2236,7 @@
     clearFeedback();
     clearHint();
     clearSpeakSpotlight();
-    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    stopActiveAudio();
     if (gameView) gameView.classList.remove('active');
     if (hubView) hubView.classList.add('active');
     renderHub();
@@ -2165,6 +2305,9 @@
     renderHub();
     updateBookBadge();
     updateStarPills();
+    if (mode === 'seek' && !lockedTransition && hintStepOnCurrent === 0 && wrongClicksOnCurrent === 0) {
+      currentPromptStage = computePromptStage(currentTarget());
+    }
     renderExploreDots();
     renderPrompt();
   });
