@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recording Studio — Find &amp; Seek</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2dcd2;
+      --brand: #0f766e;
+      --brand-dark: #0b5d56;
+      --brand-soft: #e6f5f3;
+      --rec: #dc2626;
+      --rec-soft: #fee2e2;
+      --ok: #16a34a;
+      --ok-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, -apple-system, sans-serif; }
+    .he { font-family: 'Frank Ruhl Libre', serif; direction: rtl; unicode-bidi: isolate; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .back-link {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 18px; font-weight: 800;
+    }
+    .back-link:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.1; }
+    .brand .sub { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-stat {
+      background: var(--brand-soft); color: var(--brand-dark);
+      border: 1px solid #b8e3de; border-radius: 999px;
+      padding: 6px 12px; font-size: 13px; font-weight: 800;
+    }
+    .btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 8px 14px; font-family: inherit;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-dark); border-color: var(--brand-dark); }
+    .btn-rec { background: var(--rec); border-color: var(--rec); color: #fff; }
+    .btn-rec:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-ok:hover:not(:disabled) { background: #15803d; border-color: #15803d; }
+    .btn-danger { color: var(--rec); border-color: #fecaca; background: #fff; }
+    .btn-danger:hover:not(:disabled) { background: var(--rec-soft); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+
+    /* Progress banner */
+    .progress-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 18px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .progress-track { height: 10px; background: #ede8e0; border-radius: 999px; overflow: hidden; flex: 1; min-width: 180px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brand), #14b8a6); width: 0%; transition: width 0.25s ease; }
+    .mini-stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 800; color: var(--muted); }
+    .mini-stats span { background: #f8f6f2; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+    /* Studio Recorder Deck */
+    .deck {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      padding: 20px; box-shadow: var(--shadow);
+      display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: center;
+    }
+    @media (max-width: 720px) {
+      .deck { grid-template-columns: 1fr; text-align: center; }
+      .deck-preview { margin: 0 auto; }
+      .deck-meta, .deck-controls, .deck-nav { justify-content: center; }
+    }
+    .deck-preview {
+      width: 200px; height: 160px; border-radius: 16px;
+      border: 1px solid var(--line); background: #f1ede6;
+      overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .deck-preview canvas { width: 100%; height: 100%; display: block; }
+    .deck-preview .fallback-ico { font-size: 56px; }
+    .status-badge {
+      position: absolute; top: 8px; left: 8px;
+      border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 900;
+      background: rgba(255,255,255,0.92); color: var(--muted); border: 1px solid var(--line);
+    }
+    .status-badge.done { background: var(--ok-soft); color: #166534; border-color: #86efac; }
+    .status-badge.live { background: var(--rec); color: #fff; border-color: var(--rec); animation: pulse 1s infinite; }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .deck-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .deck-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em;
+      border-radius: 999px; padding: 3px 9px; background: #f1ede6; color: #475569;
+    }
+    .tag.word { background: #dbeafe; color: #1e40af; }
+    .tag.prompt { background: #ede9fe; color: #5b21b6; }
+    .tag.clue { background: #fef3c7; color: #92400e; }
+    .tag.phrase { background: #dcfce7; color: #166534; }
+    .filename-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; background: #f1f5f9; border: 1px solid #e2e8f0;
+      color: #334155; padding: 2px 8px; border-radius: 8px;
+    }
+    .deck-he { font-size: 38px; font-weight: 900; line-height: 1.2; color: #0f172a; margin: 2px 0 0; }
+    .deck-he.long { font-size: 27px; }
+    .deck-en { font-size: 17px; font-weight: 800; color: var(--muted); }
+    .deck-note { font-size: 12px; color: var(--warn); font-weight: 700; }
+
+    /* Live Meter */
+    .meter-row { display: flex; align-items: center; gap: 10px; }
+    .meter-bar { flex: 1; height: 10px; background: #f1ede6; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+    .meter-fill { height: 100%; width: 0%; background: var(--brand); transition: width 0.05s linear; }
+    .meter-fill.hot { background: var(--rec); }
+    .rec-timer { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 800; min-width: 52px; color: var(--muted); }
+    .rec-timer.live { color: var(--rec); }
+
+    .deck-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .deck-controls .big-btn { padding: 11px 18px; font-size: 14px; border-radius: 14px; }
+    .deck-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-top: 6px; border-top: 1px dashed var(--line); }
+    .shortcuts { font-size: 12px; color: var(--muted); font-weight: 700; }
+    kbd {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-bottom-width: 2px;
+      border-radius: 6px; padding: 1px 6px; font-size: 11px; font-family: inherit; font-weight: 900;
+    }
+
+    /* Filter bar */
+    .filters-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--ink);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .chip:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .search-input {
+      border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px;
+      font-family: inherit; font-size: 13px; font-weight: 700; min-width: 190px; flex: 1;
+    }
+    select.filter-select {
+      border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
+      font-family: inherit; font-size: 13px; font-weight: 700; background: #fff;
+    }
+
+    /* Checklist */
+    .list-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .item-row {
+      display: grid; grid-template-columns: 36px 52px 1fr auto; gap: 12px; align-items: center;
+      padding: 10px 16px; border-bottom: 1px solid #f1ede6; cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row:hover { background: #faf8f4; }
+    .item-row.active { background: var(--brand-soft); box-shadow: inset 4px 0 0 var(--brand); }
+    .dot-status {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900; color: #fff;
+    }
+    .dot-status.done { background: var(--ok); border-color: var(--ok); }
+    .row-thumb {
+      width: 52px; height: 42px; border-radius: 9px; background: #f1ede6;
+      border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .row-thumb canvas { width: 100%; height: 100%; display: block; }
+    .row-main { min-width: 0; }
+    .row-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .row-he { font-size: 20px; font-weight: 900; color: #0f172a; }
+    .row-en { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .row-sub { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .row-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line);
+      background: #fff; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .empty-state { padding: 36px 20px; text-align: center; color: var(--muted); font-weight: 800; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 22px; max-width: 640px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+    .modal h2 { margin: 0 0 6px; font-size: 21px; font-weight: 900; }
+    .modal p { margin: 6px 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .manifest-box {
+      width: 100%; height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; border: 1px solid var(--line); border-radius: 12px;
+      padding: 10px; background: #f8fafc; color: #0f172a; margin-top: 10px;
+    }
+    .export-opts {
+      display: grid; gap: 10px; margin: 14px 0; padding: 12px 14px;
+      background: #faf8f4; border: 1px solid var(--line); border-radius: 14px;
+      font-size: 13px; font-weight: 700;
+    }
+    .export-opts label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .code-box {
+      font-family: ui-monospace, monospace; font-size: 12px;
+      background: #0f172a; color: #e2e8f0; padding: 10px 12px;
+      border-radius: 10px; overflow-x: auto; margin-top: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Format warning */
+    .banner-warn {
+      background: var(--warn-soft); color: #92400e; border: 1px solid #fcd34d;
+      border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-link" href="index.html" title="Back to Find &amp; Seek">←</a>
+      <div>
+        <h1>🎙️ Recording Studio</h1>
+        <div class="sub">Private tool · Auto-reads grocery-store.js &amp; family-house.js · Saves locally</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill-stat" id="topCountPill">0 / 0 recorded</span>
+      <select class="filter-select" id="formatSelect" title="Recording format">
+        <option value="wav">WAV 16kHz (universal, iOS-safe)</option>
+        <option value="native">WebM/MP4 (smallest)</option>
+      </select>
+      <button class="btn btn-primary" id="openExportBtn" type="button">📦 Export .ZIP &amp; Manifest</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="banner-warn" id="micBanner"></div>
+
+    <!-- Progress Summary -->
+    <section class="progress-card">
+      <div class="progress-row">
+        <strong style="font-size:14px;" id="progressTitle">Overall Progress</strong>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <strong style="font-size:14px; color:var(--brand-dark);" id="progressPct">0%</strong>
+      </div>
+      <div class="mini-stats" id="miniStats"></div>
+    </section>
+
+    <!-- Studio Recorder Deck -->
+    <section class="deck" aria-label="Active recording deck">
+      <div class="deck-preview" id="deckPreview">
+        <canvas id="deckCanvas" width="400" height="320" style="display:none;"></canvas>
+        <span class="fallback-ico" id="deckFallbackIco">🎤</span>
+        <span class="status-badge" id="deckStatusBadge">Pending</span>
+      </div>
+
+      <div class="deck-body">
+        <div class="deck-meta">
+          <span class="tag word" id="deckTypeTag">WORD</span>
+          <span class="tag" id="deckSectionTag">Produce</span>
+          <span class="filename-pill" id="deckFilename">strawberry.wav</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:800;" id="deckDuration"></span>
+        </div>
+
+        <div class="deck-he he" lang="he" id="deckHe">תּוּת</div>
+        <div class="deck-en" id="deckEn">Strawberry</div>
+        <div class="deck-note" id="deckNote" style="display:none;"></div>
+
+        <div class="meter-row">
+          <div class="meter-bar"><div class="meter-fill" id="meterFill"></div></div>
+          <span class="rec-timer" id="recTimer">0:00.0</span>
+        </div>
+
+        <div class="deck-controls">
+          <button class="btn btn-rec big-btn" id="recBtn" type="button">🎤 Record</button>
+          <button class="btn big-btn" id="playBtn" type="button" disabled>▶ Preview</button>
+          <button class="btn" id="ttsBtn" type="button" title="Hear browser TTS reference">🔊 Reference</button>
+          <button class="btn btn-danger" id="delBtn" type="button" disabled title="Delete this recording">🗑 Delete</button>
+        </div>
+
+        <div class="deck-nav">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="prevBtn" type="button">← Prev</button>
+            <button class="btn btn-ok" id="nextBtn" type="button">Next →</button>
+            <button class="btn" id="nextUnrecBtn" type="button">⏭ Next Unrecorded</button>
+          </div>
+          <div class="shortcuts">
+            <kbd>Space</kbd> Record/Stop · <kbd>P</kbd> Preview · <kbd>Enter</kbd> Next
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="filters-card">
+      <div class="filter-row" id="typeTabs">
+        <button class="chip active" data-type="word" type="button">🍎 Words</button>
+        <button class="chip" data-type="clue" type="button">🕵️ Clues</button>
+        <button class="chip" data-type="phrase" type="button">💬 Phrases</button>
+        <button class="chip" data-type="all" type="button">All</button>
+      </div>
+      <div class="filter-row">
+        <select class="filter-select" id="sceneFilter">
+          <option value="all">All Scenes</option>
+        </select>
+        <select class="filter-select" id="sectionFilter">
+          <option value="all">All Sections</option>
+        </select>
+        <select class="filter-select" id="statusFilter">
+          <option value="all">All Status</option>
+          <option value="unrecorded">Unrecorded Only</option>
+          <option value="recorded">Recorded Only</option>
+        </select>
+        <input class="search-input" id="searchInput" type="search" placeholder="Search Hebrew, English, or id…" />
+      </div>
+    </section>
+
+    <!-- Checklist -->
+    <section class="list-card" id="checklist"></section>
+  </main>
+
+  <!-- Export Modal -->
+  <div class="modal-bg" id="exportModal" role="dialog" aria-modal="true" aria-label="Export recordings">
+    <div class="modal">
+      <h2>📦 Export Audio Pack</h2>
+      <p id="exportSummary">Ready to export your recorded clips into a drop-in pack for <code>find-and-seek/audio/he/</code>.</p>
+
+      <div class="export-opts">
+        <label>
+          <input type="radio" name="exportScope" value="all" checked />
+          <span>Export <strong>all recorded clips</strong> (<span id="scopeAllCnt">0</span>)</span>
+        </label>
+        <label>
+          <input type="radio" name="exportScope" value="filtered" />
+          <span>Export only <strong>current filter's recorded clips</strong> (<span id="scopeFilteredCnt">0</span>)</span>
+        </label>
+        <label>
+          <input type="checkbox" id="manifestMp3Toggle" />
+          <span>Use <code>.mp3</code> paths in <code>audio-manifest.js</code> (if you convert WAV/WebM → MP3 with ffmpeg)</span>
+        </label>
+      </div>
+
+      <strong style="font-size:13px;">Generated <code>audio-manifest.js</code> preview</strong>
+      <textarea class="manifest-box" id="manifestPreview" readonly></textarea>
+
+      <div style="margin-top:12px;">
+        <strong style="font-size:13px;">Quick install steps</strong>
+        <p>1. Unzip and drop the clips into <code>find-and-seek/audio/he/</code> and <code>audio-manifest.js</code> into <code>find-and-seek/</code>.</p>
+        <p>2. In <code>find-and-seek/index.html</code>, add this line right before <code>&lt;script src="app.js"&gt;&lt;/script&gt;</code>:</p>
+        <div class="code-box">&lt;script src="audio-manifest.js"&gt;&lt;/script&gt;</div>
+        <p style="margin-top:8px;">Optional: convert WAV/WebM to tiny MP3s with ffmpeg inside <code>find-and-seek/audio/he/</code>:</p>
+        <div class="code-box">for f in *.wav; do ffmpeg -y -i "$f" -codec:a libmp3lame -qscale:a 4 "${f%.wav}.mp3"; done</div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="clearAllBtn" type="button" style="margin-right:auto;">🗑 Clear Saved Clips</button>
+        <button class="btn" id="copyManifestBtn" type="button">📋 Copy Manifest</button>
+        <button class="btn" id="downloadManifestBtn" type="button">📄 Manifest Only</button>
+        <button class="btn btn-primary" id="downloadZipBtn" type="button">⬇ Download .ZIP</button>
+        <button class="btn" id="closeExportBtn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Load actual scene data automatically -->
+  <script src="scenes/grocery-store.js"></script>
+  <script src="scenes/family-house.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- 1. Build Deduplicated Clip Catalog from Scenes ----------
+      const scenes = window.FIND_SEEK_SCENES || [];
+      const sceneImages = {}; // sceneId -> HTMLImageElement
+
+      function loadSceneImages() {
+        scenes.forEach((sc) => {
+          const img = new Image();
+          img.onload = () => {
+            sceneImages[sc.id] = img;
+            renderDeckPreview();
+            renderChecklist();
+          };
+          img.src = sc.image;
+        });
+      }
+
+      function buildCatalog() {
+        const byKey = new Map();
+        const sectionLabelMap = new Map();
+
+        function addOrMerge(entry) {
+          if (byKey.has(entry.key)) {
+            const existing = byKey.get(entry.key);
+            if (!existing.sceneIds.includes(entry.sceneId)) {
+              existing.sceneIds.push(entry.sceneId);
+              existing.alsoIn.push(entry.sceneTitle);
+            }
+            return;
+          }
+          byKey.set(entry.key, Object.assign({}, entry, {
+            sceneIds: [entry.sceneId],
+            alsoIn: []
+          }));
+        }
+
+        // Words & Prompts
+        scenes.forEach((sc) => {
+          const catMap = {};
+          (sc.categories || []).forEach((c) => { catMap[c.id] = c; });
+          (sc.items || []).forEach((it) => {
+            const cat = catMap[it.cat] || { labelEn: it.cat, icon: sc.icon || '📌' };
+            const secKey = `${sc.id}:${it.cat}`;
+            sectionLabelMap.set(secKey, { key: secKey, sceneId: sc.id, label: `${sc.icon} ${cat.icon} ${cat.labelEn}` });
+            const box = it.box || (Array.isArray(it.boxes) && it.boxes[0]) || null;
+
+            addOrMerge({
+              key: it.id,
+              type: 'word',
+              he: it.he,
+              speakHe: it.speak || it.he,
+              en: it.en,
+              sceneId: sc.id,
+              sceneTitle: sc.titleEn,
+              sectionKey: secKey,
+              sectionLabel: `${cat.icon} ${cat.labelEn}`,
+              icon: cat.icon || sc.icon || '📌',
+              box,
+              note: it.speak && it.speak !== it.he ? `Spoken hint: ${it.speak}` : ''
+            });
+          });
+        });
+
+        // Clues
+        scenes.forEach((sc) => {
+          const itemMap = {};
+          (sc.items || []).forEach((it) => { itemMap[it.id] = it; });
+          (sc.clues || []).forEach((cl) => {
+            const firstItem = (cl.validIds || []).map((id) => itemMap[id]).find(Boolean);
+            const box = firstItem ? (firstItem.box || (firstItem.boxes && firstItem.boxes[0]) || null) : null;
+            const secKey = `${sc.id}:clues`;
+            sectionLabelMap.set(secKey, { key: secKey, sceneId: sc.id, label: `${sc.icon} 🕵️ Clues` });
+            addOrMerge({
+              key: `clue_${cl.id}`,
+              type: 'clue',
+              he: cl.he,
+              speakHe: cl.speakHe || cl.he,
+              en: cl.en,
+              sceneId: sc.id,
+              sceneTitle: sc.titleEn,
+              sectionKey: secKey,
+              sectionLabel: `🕵️ ${sc.titleEn} Clues`,
+              icon: '🕵️',
+              box,
+              note: cl.speakHe && cl.speakHe !== cl.he ? `Spoken hint: ${cl.speakHe}` : ''
+            });
+          });
+        });
+
+        // System phrases used by app.js
+        const phrases = [
+          { key: 'what_is_this', he: 'מַה זֶּה?', en: 'What is this? (3rd-star mastery prompt)', icon: '❓' },
+          { key: 'great_job', he: 'כָּל הַכָּבוֹד!', en: 'Great job! (round win celebration)', icon: '🎉' },
+          { key: 'explore_prompt', he: 'לְחַץ עַל כָּל דָּבָר בַּתְּמוּנָה', en: 'Tap anything in the picture (Explore mode)', icon: '🧭' }
+        ];
+        sectionLabelMap.set('system:phrases', { key: 'system:phrases', sceneId: 'system', label: '💬 System Phrases' });
+        phrases.forEach((p) => {
+          addOrMerge({
+            key: p.key,
+            type: 'phrase',
+            he: p.he,
+            speakHe: p.he,
+            en: p.en,
+            sceneId: 'system',
+            sceneTitle: 'Phrases',
+            sectionKey: 'system:phrases',
+            sectionLabel: '💬 System Phrases',
+            icon: p.icon,
+            box: null,
+            note: ''
+          });
+        });
+
+        return { items: Array.from(byKey.values()), sections: Array.from(sectionLabelMap.values()) };
+      }
+
+      const catalog = buildCatalog();
+      const allItems = catalog.items;
+
+      // ---------- 2. IndexedDB Persistence ----------
+      const DB_NAME = 'lwg_record_studio_v1';
+      const STORE = 'clips';
+      let db = null;
+      const clips = new Map(); // key -> { key, blob, ext, mime, duration, updatedAt }
+
+      function openDb() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const d = req.result;
+            if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE, { keyPath: 'key' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      function loadAllClips() {
+        return new Promise((resolve) => {
+          if (!db) return resolve();
+          const tx = db.transaction(STORE, 'readonly');
+          const req = tx.objectStore(STORE).getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach((rec) => clips.set(rec.key, rec));
+            resolve();
+          };
+          req.onerror = () => resolve();
+        });
+      }
+
+      function saveClip(rec) {
+        clips.set(rec.key, rec);
+        if (!db) return Promise.resolve();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).put(rec);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      function deleteClip(key) {
+        clips.delete(key);
+        if (!db) return Promise.resolve();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).delete(key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      function clearAllClips() {
+        clips.clear();
+        if (!db) return Promise.resolve();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE, 'readwrite');
+          tx.objectStore(STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      // ---------- 3. State & DOM ----------
+      const $ = (id) => document.getElementById(id);
+      let activeType = 'word';
+      let activeScene = 'all';
+      let activeSection = 'all';
+      let activeStatus = 'all';
+      let searchQuery = '';
+      let filteredItems = [];
+      let selectedKey = allItems[0] ? allItems[0].key : null;
+      let activeAudio = null;
+      let activeAudioUrl = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      function fmtDur(sec) {
+        if (!sec || !isFinite(sec)) return '0:00.0';
+        const m = Math.floor(sec / 60);
+        const s = sec - m * 60;
+        return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+      }
+
+      function preferredExt(item) {
+        const rec = clips.get(item.key);
+        if (rec) return rec.ext;
+        return $('formatSelect').value === 'wav' ? 'wav' : getNativeExt();
+      }
+
+      function getNativeMime() {
+        const prefs = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+        if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+        return prefs.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      }
+
+      function getNativeExt() {
+        const m = getNativeMime();
+        if (m.includes('mp4')) return 'm4a';
+        if (m.includes('ogg')) return 'ogg';
+        return 'webm';
+      }
+
+      // ---------- 4. Populate Scene / Section Filters ----------
+      function initFilters() {
+        const sf = $('sceneFilter');
+        scenes.forEach((sc) => {
+          const opt = document.createElement('option');
+          opt.value = sc.id;
+          opt.textContent = `${sc.icon} ${sc.titleEn}`;
+          sf.appendChild(opt);
+        });
+        const phOpt = document.createElement('option');
+        phOpt.value = 'system';
+        phOpt.textContent = '💬 System Phrases';
+        sf.appendChild(phOpt);
+        populateSectionFilter();
+      }
+
+      function populateSectionFilter() {
+        const secEl = $('sectionFilter');
+        const prev = secEl.value;
+        secEl.innerHTML = '<option value="all">All Sections</option>';
+        catalog.sections
+          .filter((s) => activeScene === 'all' || s.sceneId === activeScene)
+          .forEach((s) => {
+            const opt = document.createElement('option');
+            opt.value = s.key;
+            opt.textContent = s.label;
+            secEl.appendChild(opt);
+          });
+        if (Array.from(secEl.options).some((o) => o.value === prev)) secEl.value = prev;
+        else { secEl.value = 'all'; activeSection = 'all'; }
+      }
+
+      function computeFiltered() {
+        const q = searchQuery.trim().toLowerCase();
+        filteredItems = allItems.filter((it) => {
+          if (activeType !== 'all' && it.type !== activeType) return false;
+          if (activeScene !== 'all' && !it.sceneIds.includes(activeScene)) return false;
+          if (activeSection !== 'all' && it.sectionKey !== activeSection) return false;
+          const isDone = clips.has(it.key);
+          if (activeStatus === 'recorded' && !isDone) return false;
+          if (activeStatus === 'unrecorded' && isDone) return false;
+          if (q) {
+            const hay = `${it.key} ${it.en} ${it.he} ${it.sectionLabel}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+        if (!filteredItems.some((it) => it.key === selectedKey)) {
+          selectedKey = filteredItems[0] ? filteredItems[0].key : null;
+        }
+      }
+
+      function selectedItem() {
+        return allItems.find((it) => it.key === selectedKey) || null;
+      }
+
+      // ---------- 5. Cropped Scene Thumbnail Helper ----------
+      function drawCropToCanvas(canvas, sceneId, box) {
+        const img = sceneImages[sceneId];
+        if (!img || !box) return false;
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        ctx.clearRect(0, 0, cw, ch);
+
+        const [bx, by, bw, bh] = box;
+        const padX = Math.max(bw * 0.28, 1.5);
+        const padY = Math.max(bh * 0.28, 1.5);
+        const sxPct = Math.max(0, bx - padX);
+        const syPct = Math.max(0, by - padY);
+        const exPct = Math.min(100, bx + bw + padX);
+        const eyPct = Math.min(100, by + bh + padY);
+
+        const sx = (sxPct / 100) * img.naturalWidth;
+        const sy = (syPct / 100) * img.naturalHeight;
+        const sw = Math.max(1, ((exPct - sxPct) / 100) * img.naturalWidth);
+        const sh = Math.max(1, ((eyPct - syPct) / 100) * img.naturalHeight);
+
+        const scale = Math.min(cw / sw, ch / sh);
+        const dw = sw * scale;
+        const dh = sh * scale;
+        ctx.fillStyle = '#f1ede6';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, sx, sy, sw, sh, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        return true;
+      }
+
+      // ---------- 6. Render UI ----------
+      function renderProgress() {
+        const total = allItems.length;
+        const done = allItems.filter((it) => clips.has(it.key)).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        $('topCountPill').textContent = `${done} / ${total} recorded`;
+        $('progressFill').style.width = `${pct}%`;
+        $('progressPct').textContent = `${pct}%`;
+
+        const counts = { word: [0,0], clue: [0,0], phrase: [0,0] };
+        allItems.forEach((it) => {
+          counts[it.type][1] += 1;
+          if (clips.has(it.key)) counts[it.type][0] += 1;
+        });
+        $('miniStats').innerHTML = `
+          <span>🍎 Words: ${counts.word[0]}/${counts.word[1]}</span>
+          <span>🕵️ Clues: ${counts.clue[0]}/${counts.clue[1]}</span>
+          <span>💬 Phrases: ${counts.phrase[0]}/${counts.phrase[1]}</span>
+        `;
+      }
+
+      function renderDeckPreview() {
+        const item = selectedItem();
+        const canvas = $('deckCanvas');
+        const ico = $('deckFallbackIco');
+        const badge = $('deckStatusBadge');
+        if (!item) {
+          canvas.style.display = 'none';
+          ico.style.display = 'inline';
+          ico.textContent = '✨';
+          badge.className = 'status-badge';
+          badge.textContent = 'None';
+          return;
+        }
+        const ok = item.box && drawCropToCanvas(canvas, item.sceneId, item.box);
+        canvas.style.display = ok ? 'block' : 'none';
+        ico.style.display = ok ? 'none' : 'inline';
+        ico.textContent = item.icon || '🎤';
+
+        if (isRecording) {
+          badge.className = 'status-badge live';
+          badge.textContent = '● REC';
+        } else if (clips.has(item.key)) {
+          badge.className = 'status-badge done';
+          badge.textContent = '✓ Saved';
+        } else {
+          badge.className = 'status-badge';
+          badge.textContent = 'Pending';
+        }
+      }
+
+      function renderDeck() {
+        const item = selectedItem();
+        if (!item) {
+          $('deckHe').textContent = 'All caught up!';
+          $('deckEn').textContent = 'No items match this filter.';
+          $('deckFilename').textContent = '—';
+          $('deckNote').style.display = 'none';
+          $('deckDuration').textContent = '';
+          $('recBtn').disabled = true;
+          $('playBtn').disabled = true;
+          $('delBtn').disabled = true;
+          $('ttsBtn').disabled = true;
+          renderDeckPreview();
+          return;
+        }
+        const rec = clips.get(item.key);
+        const typeTag = $('deckTypeTag');
+        typeTag.className = `tag ${item.type}`;
+        typeTag.textContent = item.type.toUpperCase();
+        $('deckSectionTag').textContent = item.alsoIn.length
+          ? `${item.sectionLabel} (+ ${item.alsoIn.join(', ')})`
+          : item.sectionLabel;
+        $('deckFilename').textContent = `${item.key}.${preferredExt(item)}`;
+        $('deckDuration').textContent = rec ? fmtDur(rec.duration) : '';
+        const heEl = $('deckHe');
+        heEl.textContent = item.he;
+        heEl.className = 'deck-he he' + (item.he.length > 22 ? ' long' : '');
+        $('deckEn').textContent = item.en;
+        const noteEl = $('deckNote');
+        if (item.note) {
+          noteEl.textContent = item.note;
+          noteEl.style.display = 'block';
+        } else {
+          noteEl.style.display = 'none';
+        }
+
+        $('recBtn').disabled = false;
+        $('recBtn').textContent = isRecording ? '■ Stop Recording' : (rec ? '↺ Re-record' : '🎤 Record');
+        $('playBtn').disabled = !rec || isRecording;
+        $('delBtn').disabled = !rec || isRecording;
+        $('ttsBtn').disabled = isRecording;
+
+        const idx = filteredItems.findIndex((x) => x.key === item.key);
+        $('prevBtn').disabled = idx <= 0 || isRecording;
+        $('nextBtn').disabled = idx < 0 || idx >= filteredItems.length - 1 || isRecording;
+        renderDeckPreview();
+      }
+
+      function renderChecklist() {
+        const list = $('checklist');
+        list.innerHTML = '';
+        if (!filteredItems.length) {
+          list.innerHTML = '<div class="empty-state">No items match your current filters.</div>';
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        filteredItems.forEach((it) => {
+          const rec = clips.get(it.key);
+          const row = document.createElement('div');
+          row.className = 'item-row' + (it.key === selectedKey ? ' active' : '');
+          row.dataset.key = it.key;
+
+          const dot = document.createElement('div');
+          dot.className = 'dot-status' + (rec ? ' done' : '');
+          dot.textContent = rec ? '✓' : '';
+
+          const thumb = document.createElement('div');
+          thumb.className = 'row-thumb';
+          if (it.box && sceneImages[it.sceneId]) {
+            const c = document.createElement('canvas');
+            c.width = 104; c.height = 84;
+            drawCropToCanvas(c, it.sceneId, it.box);
+            thumb.appendChild(c);
+          } else {
+            thumb.textContent = it.icon || '🎤';
+          }
+
+          const main = document.createElement('div');
+          main.className = 'row-main';
+          const ext = rec ? rec.ext : preferredExt(it);
+          main.innerHTML = `
+            <div class="row-top">
+              <span class="row-he he" lang="he">${it.he}</span>
+              <span class="row-en">${it.en}</span>
+            </div>
+            <div class="row-sub">
+              <span>${it.sectionLabel}</span>
+              <span>·</span>
+              <code>${it.key}.${ext}</code>
+              ${rec ? `<span>· ${fmtDur(rec.duration)}</span>` : ''}
+            </div>
+          `;
+
+          const actions = document.createElement('div');
+          actions.className = 'row-actions';
+          if (rec) {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'icon-btn';
+            pBtn.title = 'Preview recording';
+            pBtn.textContent = '▶';
+            pBtn.onclick = (e) => {
+              e.stopPropagation();
+              playClip(it.key);
+            };
+            actions.appendChild(pBtn);
+          }
+
+          row.onclick = () => {
+            if (isRecording) return;
+            selectedKey = it.key;
+            renderDeck();
+            renderChecklist();
+          };
+
+          row.appendChild(dot);
+          row.appendChild(thumb);
+          row.appendChild(main);
+          row.appendChild(actions);
+          frag.appendChild(row);
+        });
+        list.appendChild(frag);
+      }
+
+      function refreshAll() {
+        computeFiltered();
+        renderProgress();
+        renderDeck();
+        renderChecklist();
+      }
+
+      function scrollActiveRowIntoView() {
+        const el = $('checklist').querySelector(`.item-row[data-key="${selectedKey}"]`);
+        if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      // ---------- 7. Recording Engine (WAV 16kHz Mono OR Native WebM/MP4) ----------
+      let isRecording = false;
+      let micStream = null;
+      let audioCtx = null;
+      let analyser = null;
+      let meterRaf = null;
+      let timerInt = null;
+      let recStartTime = 0;
+
+      // Native MediaRecorder state
+      let mediaRecorder = null;
+      let recChunks = [];
+
+      // WAV PCM state
+      let wavSource = null;
+      let wavProcessor = null;
+      let wavBuffers = [];
+      let wavInputRate = 48000;
+
+      function stopAudioPlayback() {
+        if (activeAudio) {
+          try { activeAudio.pause(); } catch (e) {}
+          activeAudio = null;
+        }
+        if (activeAudioUrl) {
+          URL.revokeObjectURL(activeAudioUrl);
+          activeAudioUrl = null;
+        }
+      }
+
+      function playClip(key) {
+        const rec = clips.get(key);
+        if (!rec) return;
+        stopAudioPlayback();
+        activeAudioUrl = URL.createObjectURL(rec.blob);
+        activeAudio = new Audio(activeAudioUrl);
+        activeAudio.onended = () => stopAudioPlayback();
+        activeAudio.play().catch(() => showToast('Could not play audio preview.'));
+      }
+
+      function speakReference(item) {
+        if (!item || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(item.speakHe || item.he);
+        u.lang = 'he-IL';
+        const voices = window.speechSynthesis.getVoices();
+        const heVoice = voices.find((v) => /^he|^iw/i.test(v.lang));
+        if (heVoice) u.voice = heVoice;
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      }
+
+      async function ensureMic() {
+        if (micStream && micStream.active) return micStream;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          const b = $('micBanner');
+          b.style.display = 'block';
+          b.textContent = 'Microphone access requires opening this page via localhost or HTTPS (not file:// in some browsers).';
+          throw new Error('No getUserMedia');
+        }
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        $('micBanner').style.display = 'none';
+        return micStream;
+      }
+
+      function startMeter(stream) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const src = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const fill = $('meterFill');
+        const tick = () => {
+          if (!isRecording) {
+            fill.style.width = '0%';
+            fill.classList.remove('hot');
+            return;
+          }
+          analyser.getByteTimeDomainData(data);
+          let peak = 0;
+          for (let i = 0; i < data.length; i++) {
+            const v = Math.abs(data[i] - 128) / 128;
+            if (v > peak) peak = v;
+          }
+          const pct = Math.min(100, Math.round(peak * 180));
+          fill.style.width = `${pct}%`;
+          fill.classList.toggle('hot', pct > 85);
+          meterRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      }
+
+      function downsampleBuffer(buffer, inputRate, targetRate) {
+        if (targetRate === inputRate) return buffer;
+        const ratio = inputRate / targetRate;
+        const newLen = Math.round(buffer.length / ratio);
+        const result = new Float32Array(newLen);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+        while (offsetResult < result.length) {
+          const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+          let accum = 0;
+          let count = 0;
+          for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+            accum += buffer[i];
+            count++;
+          }
+          result[offsetResult] = count ? accum / count : 0;
+          offsetResult++;
+          offsetBuffer = nextOffsetBuffer;
+        }
+        return result;
+      }
+
+      function encodeWav16k(floatChunks, inputRate) {
+        let totalLen = 0;
+        floatChunks.forEach((c) => { totalLen += c.length; });
+        const merged = new Float32Array(totalLen);
+        let offset = 0;
+        floatChunks.forEach((c) => { merged.set(c, offset); offset += c.length; });
+
+        const targetRate = 16000;
+        let samples = downsampleBuffer(merged, inputRate, targetRate);
+
+        // Trim start (150ms) and end (200ms) to cut mouse/spacebar clicks
+        const trimStart = Math.floor(targetRate * 0.15);
+        const trimEnd = Math.floor(targetRate * 0.20);
+        if (samples.length > trimStart + trimEnd + Math.floor(targetRate * 0.2)) {
+          samples = samples.subarray(trimStart, samples.length - trimEnd);
+        }
+
+        // Apply a 15ms fade-in and fade-out so the cut edges never pop
+        const fadeLen = Math.min(Math.floor(targetRate * 0.015), Math.floor(samples.length / 2));
+        for (let i = 0; i < fadeLen; i++) {
+          const gain = i / fadeLen;
+          samples[i] *= gain;
+          samples[samples.length - 1 - i] *= gain;
+        }
+
+        const buffer = new ArrayBuffer(44 + samples.length * 2);
+        const view = new DataView(buffer);
+
+        const writeStr = (pos, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i));
+        };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + samples.length * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true); // PCM
+        view.setUint16(20, 1, true); // linear PCM
+        view.setUint16(22, 1, true); // mono
+        view.setUint32(24, targetRate, true);
+        view.setUint32(28, targetRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, samples.length * 2, true);
+
+        let idx = 44;
+        for (let i = 0; i < samples.length; i++, idx += 2) {
+          const s = Math.max(-1, Math.min(1, samples[i]));
+          view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        }
+        return {
+          blob: new Blob([buffer], { type: 'audio/wav' }),
+          duration: samples.length / targetRate
+        };
+      }
+
+      async function startRecording() {
+        const item = selectedItem();
+        if (!item || isRecording) return;
+        stopAudioPlayback();
+        try {
+          const stream = await ensureMic();
+          isRecording = true;
+          recStartTime = performance.now();
+          $('recTimer').classList.add('live');
+          timerInt = setInterval(() => {
+            $('recTimer').textContent = fmtDur((performance.now() - recStartTime) / 1000);
+          }, 80);
+
+          startMeter(stream);
+
+          if ($('formatSelect').value === 'wav') {
+            wavBuffers = [];
+            wavInputRate = audioCtx.sampleRate;
+            wavSource = audioCtx.createMediaStreamSource(stream);
+            wavProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+            wavProcessor.onaudioprocess = (e) => {
+              if (!isRecording) return;
+              wavBuffers.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+            };
+            wavSource.connect(wavProcessor);
+            wavProcessor.connect(audioCtx.destination);
+          } else {
+            const mime = getNativeMime();
+            recChunks = [];
+            mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+            mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recChunks.push(e.data); };
+            mediaRecorder.start();
+          }
+          renderDeck();
+        } catch (err) {
+          isRecording = false;
+          showToast('Mic permission denied or unavailable.');
+        }
+      }
+
+      async function stopRecording() {
+        const item = selectedItem();
+        if (!isRecording || !item) return;
+        isRecording = false;
+        clearInterval(timerInt);
+        if (meterRaf) cancelAnimationFrame(meterRaf);
+        $('meterFill').style.width = '0%';
+        $('meterFill').classList.remove('hot');
+        $('recTimer').classList.remove('live');
+
+        const elapsed = (performance.now() - recStartTime) / 1000;
+
+        if ($('formatSelect').value === 'wav' && wavProcessor) {
+          wavProcessor.disconnect();
+          wavSource.disconnect();
+          wavProcessor = null;
+          wavSource = null;
+          const { blob, duration } = encodeWav16k(wavBuffers, wavInputRate);
+          wavBuffers = [];
+          await saveClip({
+            key: item.key,
+            blob,
+            ext: 'wav',
+            mime: 'audio/wav',
+            duration,
+            updatedAt: Date.now()
+          });
+          showToast(`Saved ${item.key}.wav`);
+          refreshAll();
+        } else if (mediaRecorder) {
+          await new Promise((resolve) => {
+            mediaRecorder.onstop = async () => {
+              const ext = getNativeExt();
+              const mime = mediaRecorder.mimeType || 'audio/webm';
+              const blob = new Blob(recChunks, { type: mime });
+              recChunks = [];
+              await saveClip({
+                key: item.key,
+                blob,
+                ext,
+                mime,
+                duration: elapsed,
+                updatedAt: Date.now()
+              });
+              showToast(`Saved ${item.key}.${ext}`);
+              resolve();
+            };
+            mediaRecorder.stop();
+          });
+          mediaRecorder = null;
+          refreshAll();
+        }
+      }
+
+      function toggleRecording() {
+        if (isRecording) stopRecording();
+        else startRecording();
+      }
+
+      function moveSelection(delta) {
+        if (isRecording || !filteredItems.length) return;
+        const idx = filteredItems.findIndex((it) => it.key === selectedKey);
+        const nextIdx = Math.max(0, Math.min(filteredItems.length - 1, idx + delta));
+        selectedKey = filteredItems[nextIdx].key;
+        renderDeck();
+        renderChecklist();
+        scrollActiveRowIntoView();
+      }
+
+      function jumpNextUnrecorded() {
+        if (isRecording || !filteredItems.length) return;
+        const idx = filteredItems.findIndex((it) => it.key === selectedKey);
+        for (let offset = 1; offset <= filteredItems.length; offset++) {
+          const cand = filteredItems[(idx + offset) % filteredItems.length];
+          if (!clips.has(cand.key)) {
+            selectedKey = cand.key;
+            renderDeck();
+            renderChecklist();
+            scrollActiveRowIntoView();
+            return;
+          }
+        }
+        showToast('Every item in this filter is recorded! 🎉');
+      }
+
+      // ---------- 8. Pure-JS ZIP Builder (STORE, CRC32 — Zero Dependencies) ----------
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildZip(files) {
+        // files: Array<{ name: string, bytes: Uint8Array }>
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach((f) => {
+          const nameBytes = enc.encode(f.name);
+          const data = f.bytes;
+          const crc = crc32(data);
+
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0, true);
+          lv.setUint16(8, 0, true); // STORE
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, data.length, true);
+          lv.setUint32(22, data.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          new Uint8Array(lh, 30).set(nameBytes);
+          localParts.push(new Uint8Array(lh), data);
+
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, data.length, true);
+          cv.setUint32(24, data.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          new Uint8Array(ch, 46).set(nameBytes);
+          centralParts.push(new Uint8Array(ch));
+
+          offset += lh.byteLength + data.length;
+        });
+
+        let centralSize = 0;
+        centralParts.forEach((p) => { centralSize += p.byteLength; });
+
+        const eocd = new ArrayBuffer(22);
+        const ev = new DataView(eocd);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+      }
+
+      // ---------- 9. Export Modal & Manifest Generation ----------
+      function getExportRecords() {
+        const scope = document.querySelector('input[name="exportScope"]:checked').value;
+        const allowed = scope === 'filtered'
+          ? new Set(filteredItems.map((it) => it.key))
+          : null;
+        return allItems
+          .filter((it) => clips.has(it.key) && (!allowed || allowed.has(it.key)))
+          .map((it) => clips.get(it.key));
+      }
+
+      function generateManifestJs(records) {
+        const forceMp3 = $('manifestMp3Toggle').checked;
+        const lines = records.map((rec) => {
+          const ext = forceMp3 ? 'mp3' : rec.ext;
+          return `  ${JSON.stringify(rec.key)}: 'audio/he/${rec.key}.${ext}'`;
+        });
+        return [
+          '// Generated by find-and-seek/record-studio.html',
+          '// Drop this file into find-and-seek/ and add <script src="audio-manifest.js"><\/script> before app.js in index.html.',
+          'window.FIND_SEEK_AUDIO_MANIFEST = window.FIND_SEEK_AUDIO_MANIFEST || {};',
+          'window.FIND_SEEK_AUDIO_MANIFEST.he = {',
+          lines.join(',\n'),
+          '};',
+          ''
+        ].join('\n');
+      }
+
+      function updateExportModal() {
+        const allCnt = clips.size;
+        const filtCnt = filteredItems.filter((it) => clips.has(it.key)).length;
+        $('scopeAllCnt').textContent = allCnt;
+        $('scopeFilteredCnt').textContent = filtCnt;
+        const recs = getExportRecords();
+        $('manifestPreview').value = generateManifestJs(recs);
+        $('downloadZipBtn').disabled = recs.length === 0;
+        $('downloadManifestBtn').disabled = recs.length === 0;
+        $('copyManifestBtn').disabled = recs.length === 0;
+        $('exportSummary').textContent = recs.length
+          ? `${recs.length} recorded clip${recs.length === 1 ? '' : 's'} ready to export.`
+          : 'Record at least one clip first, then come back here to export.';
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ---------- 10. Event Bindings ----------
+      $('recBtn').onclick = toggleRecording;
+      $('playBtn').onclick = () => { const it = selectedItem(); if (it) playClip(it.key); };
+      $('ttsBtn').onclick = () => speakReference(selectedItem());
+      $('delBtn').onclick = async () => {
+        const it = selectedItem();
+        if (!it || !clips.has(it.key)) return;
+        await deleteClip(it.key);
+        showToast(`Deleted ${it.key}`);
+        refreshAll();
+      };
+      $('prevBtn').onclick = () => moveSelection(-1);
+      $('nextBtn').onclick = () => moveSelection(1);
+      $('nextUnrecBtn').onclick = jumpNextUnrecorded;
+      $('formatSelect').onchange = () => { renderDeck(); renderChecklist(); };
+
+      $('typeTabs').querySelectorAll('.chip').forEach((btn) => {
+        btn.onclick = () => {
+          $('typeTabs').querySelectorAll('.chip').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeType = btn.dataset.type;
+          refreshAll();
+        };
+      });
+      $('sceneFilter').onchange = (e) => { activeScene = e.target.value; populateSectionFilter(); refreshAll(); };
+      $('sectionFilter').onchange = (e) => { activeSection = e.target.value; refreshAll(); };
+      $('statusFilter').onchange = (e) => { activeStatus = e.target.value; refreshAll(); };
+      $('searchInput').oninput = (e) => { searchQuery = e.target.value; refreshAll(); };
+
+      $('openExportBtn').onclick = () => { updateExportModal(); $('exportModal').classList.add('open'); };
+      $('closeExportBtn').onclick = () => $('exportModal').classList.remove('open');
+      $('exportModal').onclick = (e) => { if (e.target === $('exportModal')) $('exportModal').classList.remove('open'); };
+      document.querySelectorAll('input[name="exportScope"]').forEach((r) => { r.onchange = updateExportModal; });
+      $('manifestMp3Toggle').onchange = updateExportModal;
+
+      $('copyManifestBtn').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('manifestPreview').value);
+          showToast('Copied audio-manifest.js!');
+        } catch (e) {
+          $('manifestPreview').select();
+          document.execCommand('copy');
+          showToast('Copied audio-manifest.js!');
+        }
+      };
+
+      $('downloadManifestBtn').onclick = () => {
+        const blob = new Blob([$('manifestPreview').value], { type: 'application/javascript;charset=utf-8' });
+        downloadBlob(blob, 'audio-manifest.js');
+      };
+
+      $('downloadZipBtn').onclick = async () => {
+        const recs = getExportRecords();
+        if (!recs.length) return;
+        const enc = new TextEncoder();
+        const files = [];
+        for (const rec of recs) {
+          const buf = await rec.blob.arrayBuffer();
+          files.push({ name: `audio/he/${rec.key}.${rec.ext}`, bytes: new Uint8Array(buf) });
+        }
+        const manifestText = generateManifestJs(recs);
+        files.push({ name: 'audio-manifest.js', bytes: enc.encode(manifestText) });
+        const readme = [
+          'Find & Seek Audio Pack',
+          '======================',
+          '1. Copy the audio files inside audio/he/ into find-and-seek/audio/he/',
+          '2. Copy audio-manifest.js into find-and-seek/',
+          '3. In find-and-seek/index.html, add this line before <script src="app.js"><\/script>:',
+          '   <script src="audio-manifest.js"><\/script>',
+          ''
+        ].join('\n');
+        files.push({ name: 'README.txt', bytes: enc.encode(readme) });
+        const zipBlob = buildZip(files);
+        downloadBlob(zipBlob, `find-and-seek-audio-he-${recs.length}-clips.zip`);
+        showToast(`Downloaded ZIP with ${recs.length} clips!`);
+      };
+
+      $('clearAllBtn').onclick = async () => {
+        if (!confirm('Delete ALL saved recordings from this browser?')) return;
+        await clearAllClips();
+        updateExportModal();
+        refreshAll();
+        showToast('Cleared all saved clips.');
+      };
+
+      // Keyboard shortcuts (ignored while typing or when export modal is open)
+      document.addEventListener('keydown', (e) => {
+        if ($('exportModal').classList.contains('open')) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.code === 'Space' || e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          toggleRecording();
+        } else if (e.key.toLowerCase() === 'p') {
+          e.preventDefault();
+          const it = selectedItem();
+          if (it && clips.has(it.key)) playClip(it.key);
+        } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          moveSelection(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          moveSelection(-1);
+        }
+      });
+
+      // ---------- 11. Boot ----------
+      (async function init() {
+        db = await openDb();
+        await loadAllClips();
+        initFilters();
+        loadSceneImages();
+        refreshAll();
+      })();
+    })();
+  </script>
+</body>
+</html>
