@@ -65,15 +65,19 @@
 
   renderProfileBar();
 
-  // Mount Online Sync & Backup inside Letter Playground's Parent Settings (#tab-audio)
-  const resetRow = document.querySelector('#tab-audio .danger-row');
+  // Mount Online Sync & Backup inside Letter Playground's Parent Settings (#tab-options)
+  const resetRow = document.querySelector('#tab-options .danger-row');
   if (resetRow && resetRow.parentNode) {
     const holder = document.createElement('div');
     resetRow.parentNode.insertBefore(holder, resetRow);
     sync.mountBackup(holder);
   }
 
+  // Refresh progress & settings live without reloading the page (reloading kicked players back to game select!)
   window.addEventListener('lwg:synced', () => {
-    location.reload();
+    if (window.LWG && typeof window.LWG.refreshFromSync === 'function') {
+      window.LWG.refreshFromSync();
+    }
+    renderProfileBar();
   });
 })();

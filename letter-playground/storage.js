@@ -138,8 +138,14 @@
 
   function saveSettings(settings) {
     try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(sanitizeSettings(settings)));
-    } catch (e) {}
+      const clean = sanitizeSettings(settings);
+      clean.updatedAt = new Date().toISOString();
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(clean));
+      return true;
+    } catch (e) {
+      console.warn('Could not save Letter Playground settings:', e);
+      return false;
+    }
   }
 
   function makeFreshProgress() {

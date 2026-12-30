@@ -1135,6 +1135,7 @@
 
   function persistSettings() {
     settings = storage.sanitizeSettings(settings);
+    settings.updatedAt = new Date().toISOString();
     storage.saveSettings(settings);
     updateSummaryBadges();
   }
@@ -1809,8 +1810,26 @@
   }
 
   // ==========================================================
-  // Initialize
+  // Initialize & Live Sync Refresh Hook
   // ==========================================================
+  function refreshFromSync() {
+    progress = storage.loadProgress();
+    const settingsModalOpen = !dom.settingsModal.classList.contains('hidden');
+    if (!settingsModalOpen) {
+      settings = storage.loadSettings();
+      audio.setPreferredVoices(settings.enVoiceName, settings.heVoiceName);
+      audio.setMusicVolume(settings.musicVolume);
+      audio.setMusicEnabled(settings.musicEnabled);
+      audio.setMuted(settings.muted);
+      updateMuteButtons();
+    }
+    updateSummaryBadges();
+    renderStarMeter(-1);
+    if (!dom.stickerBookModal.classList.contains('hidden')) {
+      renderPrizeBox();
+    }
+  }
+
   function init() {
     resizeFxCanvas();
     initBackdrop();
@@ -1820,6 +1839,9 @@
     renderStarMeter(-1);
     bindEvents();
   }
+
+  window.LWG = window.LWG || {};
+  window.LWG.refreshFromSync = refreshFromSync;
 
   init();
 })();

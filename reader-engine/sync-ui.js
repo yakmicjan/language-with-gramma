@@ -136,7 +136,7 @@
     }
     if (!sessionStorage.getItem('lwg_synced_once')) {
       sessionStorage.setItem('lwg_synced_once', '1');
-      run(true);
+      run(isHome);
     }
     setInterval(() => { if (document.visibilityState === 'visible') run(false); }, 120000);
     document.addEventListener('visibilitychange', () => {

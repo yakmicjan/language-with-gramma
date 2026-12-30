@@ -12,6 +12,7 @@
   const FAMILY_CODE_KEY = 'lwg_family_code_v1';
   const CUSTOM_STORIES_KEY = 'g3r_custom_stories_v1';
   const LWG_PROGRESS_KEY = 'lwg_bubblepop_progress_v1';
+  const LWG_SETTINGS_KEY = 'lwg_bubblepop_settings_v1';
   const SLAB_SCORE_KEY = 'slab_score_v1';
   const PROFILE_COLORS = ['#1b365d', '#0f766e', '#92400e', '#4f46e5', '#9f1239', '#0369a1', '#065f46'];
 
@@ -968,9 +969,11 @@
     const familyCode = getFamilyCode();
     let customStories = [];
     let lwgProgress = null;
+    let lwgSettings = null;
     let slabScore = null;
     try { customStories = JSON.parse(localStorage.getItem(CUSTOM_STORIES_KEY) || '[]') || []; } catch (e) {}
     try { lwgProgress = JSON.parse(localStorage.getItem(LWG_PROGRESS_KEY) || 'null'); } catch (e) {}
+    try { lwgSettings = JSON.parse(localStorage.getItem(LWG_SETTINGS_KEY) || 'null'); } catch (e) {}
     try { slabScore = JSON.parse(localStorage.getItem(SLAB_SCORE_KEY) || 'null'); } catch (e) {}
 
     return {
@@ -980,6 +983,7 @@
       profiles: loadProfiles(),
       customStories,
       letterPlaygroundProgress: lwgProgress,
+      letterPlaygroundSettings: lwgSettings,
       shoreshLabScore: slabScore
     };
   }
@@ -1074,6 +1078,18 @@
         }
       });
       try { localStorage.setItem(LWG_PROGRESS_KEY, JSON.stringify(outLP)); } catch (e) {}
+    }
+
+    // 3b. Merge Letter Playground config settings (newest updatedAt wins)
+    if (incoming.letterPlaygroundSettings && typeof incoming.letterPlaygroundSettings === 'object') {
+      let curSet = null;
+      try { curSet = JSON.parse(localStorage.getItem(LWG_SETTINGS_KEY) || 'null'); } catch (e) {}
+      const incSet = incoming.letterPlaygroundSettings;
+      const curTime = curSet && curSet.updatedAt ? Date.parse(curSet.updatedAt) || 0 : 0;
+      const incTime = incSet.updatedAt ? Date.parse(incSet.updatedAt) || 0 : 0;
+      if (!curSet || incTime > curTime) {
+        try { localStorage.setItem(LWG_SETTINGS_KEY, JSON.stringify(incSet)); } catch (e) {}
+      }
     }
 
     // 4. Smart-merge Shoresh Lab score
