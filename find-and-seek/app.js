@@ -2183,7 +2183,7 @@
     blitzTarget = nextBlitzTarget();
     renderPrompt();
     if (blitzTarget) {
-      speakHebrew(spokenPrompt(blitzTarget), 120, undefined, `prompt_${blitzTarget.id}`);
+      speakHebrew(spokenWord(blitzTarget), 120, undefined, blitzTarget.id);
     }
     blitzTimer = setInterval(() => {
       blitzSecondsLeft -= 1;
@@ -2240,11 +2240,6 @@
     return item.speak || item.he;
   }
 
-  function spokenPrompt(item) {
-    const defForm = item.speakDef || item.def || item.speak || item.he;
-    return `${activeLang.findPrefix} ${defForm}`;
-  }
-
   function speakCurrentTarget(delayMs) {
     const t = currentTarget();
     if (!t) return;
@@ -2253,11 +2248,11 @@
         speakEnglish(t.en, 180);
       }, 'what_is_this');
     } else if (currentPromptStage === 'intro') {
-      speakHebrew(spokenPrompt(t), delayMs, () => {
+      speakHebrew(spokenWord(t), delayMs, () => {
         speakEnglish(t.en, 220);
-      }, `prompt_${t.id}`);
+      }, t.id);
     } else {
-      speakHebrew(spokenPrompt(t), delayMs, undefined, `prompt_${t.id}`);
+      speakHebrew(spokenWord(t), delayMs, undefined, t.id);
     }
   }
 
@@ -2314,7 +2309,7 @@
       if (blitzControls) blitzControls.style.display = 'flex';
       updateBlitzHud();
       if (blitzTarget) {
-        promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${blitzTarget.def || blitzTarget.he}</span>`;
+        promptHe.innerHTML = `<span class="target-word">${blitzTarget.he}</span>`;
         const best = Number(ensureSceneV2(scene.id).bestBlitz) || 0;
         promptSub.textContent = best > 0 ? `⚡ 45s Speed Challenge · Best: ${best}` : '⚡ 45s Speed Challenge — tap fast!';
       }
@@ -2362,7 +2357,7 @@
     scoreChip.textContent = `✓ ${score}`;
 
     // Always display vocalized Hebrew word on tap turns!
-    promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${t.def || t.he}</span>`;
+    promptHe.innerHTML = `<span class="target-word">${t.he}</span>`;
 
     if (showEnText) {
       promptSub.textContent = currentPromptStage === 'intro'
@@ -2581,8 +2576,8 @@
         blitzTarget = nextBlitzTarget();
         if (blitzControls) updateBlitzHud();
         if (blitzTarget) {
-          promptHe.innerHTML = `${activeLang.findPrefix} <span class="target-word">${blitzTarget.def || blitzTarget.he}</span>`;
-          speakHebrew(spokenPrompt(blitzTarget), 70, undefined, `prompt_${blitzTarget.id}`);
+          promptHe.innerHTML = `<span class="target-word">${blitzTarget.he}</span>`;
+          speakHebrew(spokenWord(blitzTarget), 70, undefined, blitzTarget.id);
         }
         setPanelMsg(`⚡ +1 ${hit.item.he} (${hit.item.en})`, 'good');
       } else {
@@ -3455,7 +3450,7 @@
     ensureAudio();
     if (mode === 'seek') speakCurrentTarget(0);
     else if (mode === 'detective') speakCurrentClue(0);
-    else if (mode === 'blitz' && blitzTarget) speakHebrew(spokenPrompt(blitzTarget), 0, undefined, `prompt_${blitzTarget.id}`);
+    else if (mode === 'blitz' && blitzTarget) speakHebrew(spokenWord(blitzTarget), 0, undefined, blitzTarget.id);
     else if (lastExploredItem) speakHebrew(spokenWord(lastExploredItem), 0, undefined, lastExploredItem.id);
     else speakHebrew(activeLang.explorePrompt, 0, undefined, 'explore_prompt');
   };
